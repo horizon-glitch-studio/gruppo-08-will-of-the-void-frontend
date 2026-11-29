@@ -24,7 +24,7 @@ export function PlatformLayout() {
       <TopBar minimal={meta?.immersive} />
       <BonusNotice hidden={meta?.immersive ?? false} />
       <main id="main" className={`container column gap-m ${styles.main}`} data-hub={isHub || undefined} data-immersive={meta?.immersive || undefined}>
-        {meta && <PageHeader title={meta.title} back={meta.immersive ? undefined : back} hideTitle={isHub || meta.immersive} />}
+        {meta && <PageHeader title={meta.title} back={meta.immersive ? undefined : back} hideTitle={isHub || meta.immersive || meta.hideTitle} />}
         <Outlet />
       </main>
       {!isHub && !meta?.immersive && <BottomNav />}

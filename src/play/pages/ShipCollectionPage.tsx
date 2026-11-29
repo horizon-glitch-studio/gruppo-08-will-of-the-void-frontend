@@ -1,15 +1,28 @@
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { cardsService } from '@/shared/api/cards'
+import { Button } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
+import { Field } from '@/shared/components/Field'
+import { CardFace } from '@/shared/components/card/CardFace'
 import { formatDate, formatDateTime } from '@/shared/dates'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { collectionService } from '../api/collection'
+import { LinkTabs } from '../components/LinkTabs'
+import { Pagination } from '../components/Pagination'
 import { plural } from '../labels'
 import { paths } from '../routes/paths'
+import { timeUntil } from '../timeLeft'
+import styles from './ShipCollectionPage.module.css'
 
 const PAGE_SIZE = 20
+
+/**
+ * Largest width of a grid column, about 18.5rem with --_column-min: 12rem (ShipCollectionPage.module.css). Two columns below 40rem.
+ * No min() or max() here: Safari does not support them in sizes.
+ */
+const CARD_SIZES = '(min-width: 40rem) 18.5rem, calc(50vw - 1.5rem)'
 
 /** Reads a whole number from the URL. Returns undefined when it is missing or not valid. */
 function toInt(value: string | null) {
@@ -23,6 +36,7 @@ export function ShipCollectionPage() {
   const [params, setParams] = useSearchParams()
   const { user } = useCurrentUser()
   const timeZone = user?.timezone
+  const [now] = useState(Date.now)
 
   // Everything the user chooses lives in the URL (?tab=archive&factionId=2&rarityId=3&page=1),
   // so a filtered view can be linked, reloaded and reached with the back button.
@@ -65,159 +79,124 @@ export function ShipCollectionPage() {
   const { status, data, errorMessage, reload } = useApiQuery(load)
 
   return (
-    <section>
-      {/* STYLE: tabs "Cards" / "Archive". They are links (not buttons) because the tab is in the URL.
-          The active one is marked with aria-current: the PM can style it with [aria-current='page'].
-          The Archive is called "memory archive" in the game rules. */}
-      <nav aria-label="Collection sections">
-        <Link to={{ search: '' }} aria-current={archive ? undefined : 'page'}>
-          Cards
-        </Link>{' '}
-        <Link to={{ search: '?tab=archive' }} aria-current={archive ? 'page' : undefined}>
-          Archive
-        </Link>
-      </nav>
+    <div className={`column gap-m ${styles.page}`}>
+      <LinkTabs
+        label="Collection sections"
+        tone="ship"
+        tabs={[
+          { label: 'Cards', to: { search: '' }, current: !archive },
+          { label: 'Archive', to: { search: '?tab=archive' }, current: archive },
+        ]}
+      />
 
-      {/* FILTERS: only on the Cards tab. The Archive endpoint has no filters. */}
+      {/* Filters: only on the Cards tab, the Archive endpoint has none. Name search and sorting need the backend (G13). */}
       {!archive && (
-        // STYLE: filter bar. Each filter writes into the URL and goes back to the first page.
-        <form>
-          <label>
-            Faction{' '}
-            <select value={factionId ?? ''} onChange={(event) => update({ factionId: event.target.value || undefined, page: undefined })}>
-              <option value="">All factions</option>
-              {gameData.status === 'success' &&
-                gameData.data.factions.map((faction) => (
-                  <option key={faction.id} value={faction.id}>
-                    {faction.name}
-                  </option>
-                ))}
-            </select>
-          </label>{' '}
-          <label>
-            Rarity{' '}
-            <select value={rarityId ?? ''} onChange={(event) => update({ rarityId: event.target.value || undefined, page: undefined })}>
-              <option value="">All rarities</option>
-              {gameData.status === 'success' &&
-                gameData.data.rarities.map((rarity) => (
-                  <option key={rarity.id} value={rarity.id}>
-                    {rarity.name}
-                  </option>
-                ))}
-            </select>
-          </label>{' '}
-          {/* NOTE: "available in deck" hides cards that cannot be played (for example Wanderers that left).
-              It is mostly useful in the deck editor: remove it from here if the PM does not want it on this page. */}
-          <label>
-            <input type="checkbox" checked={availableInDeck} onChange={(event) => update({ availableInDeck: event.target.checked ? 'true' : undefined, page: undefined })} /> Only cards I can play
+        <form className={styles.filters} onSubmit={(event) => event.preventDefault()}>
+          <Field as="select" label="Faction" value={factionId ?? ''} onChange={(event) => update({ factionId: event.target.value || undefined, page: undefined })}>
+            <option value="">All factions</option>
+            {gameData.status === 'success' &&
+              gameData.data.factions.map((faction) => (
+                <option key={faction.id} value={faction.id}>
+                  {faction.name}
+                </option>
+              ))}
+          </Field>
+          <Field as="select" label="Rarity" value={rarityId ?? ''} onChange={(event) => update({ rarityId: event.target.value || undefined, page: undefined })}>
+            <option value="">All rarities</option>
+            {gameData.status === 'success' &&
+              gameData.data.rarities.map((rarity) => (
+                <option key={rarity.id} value={rarity.id}>
+                  {rarity.name}
+                </option>
+              ))}
+          </Field>
+          <label className={styles.switch}>
+            <input
+              type="checkbox"
+              // No aria-checked: the browser exposes the checked state of the native checkbox (ARIA in HTML)
+              // oxlint-disable-next-line jsx-a11y/role-has-required-aria-props
+              role="switch"
+              checked={availableInDeck}
+              onChange={(event) => update({ availableInDeck: event.target.checked ? 'true' : undefined, page: undefined })}
+            />
+            Only cards I can play
           </label>
-          {/* NOTE: not available yet, because the API does not support them:
-              - search by card name (collection endpoint has no "search", it is gap G13 in docs/frontend-routes-and-api.md);
-              - sort by name, rarity, ATK or DEF (the old design doc asked for it);
-              - filter by ATK/DEF values.
-              If the PM wants them in the design, the backend must add them first. */}
           {hasFilters && (
-            // STYLE: "clear filters" action, shown only when a filter is active.
-            <button type="button" onClick={() => update({ factionId: undefined, rarityId: undefined, availableInDeck: undefined, page: undefined })}>
+            <Button tone="ship" onClick={() => update({ factionId: undefined, rarityId: undefined, availableInDeck: undefined, page: undefined })}>
               Clear filters
-            </button>
+            </Button>
           )}
-          {gameData.status === 'error' && (
-            // The page still works without the menus: the filters just have no options.
-            <p role="alert">Filters could not be loaded.</p>
-          )}
+          {gameData.status === 'error' && <p role="alert">Filters could not be loaded.</p>}
         </form>
       )}
 
-      {/* STYLE: loading state. */}
       {status === 'loading' && <output>Loading…</output>}
-
-      {/* STYLE: error state with a "Try again" button (shared ErrorBox component). */}
       {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
 
       {status === 'success' && (
         <>
-          {/* STYLE: how many cards are shown. `totalItems` counts distinct cards, not copies. */}
-          <p>
+          {/* totalItems counts distinct cards, not copies */}
+          <p className={styles.count}>
             {data.result.totalItems} {plural(data.result.totalItems, archive ? 'archived card' : 'card')}
           </p>
 
           {data.result.items.length === 0 && (
-            // STYLE: empty state. The text is a placeholder: the Void's voice can be used here.
-            <p>{archive ? 'No Wanderer has left your Ship yet.' : hasFilters ? 'No cards match these filters.' : 'You have no cards yet. Open a pack in the Shop.'}</p>
+            <p className={styles.empty}>{archive ? 'No Wanderer has left your Ship yet.' : hasFilters ? 'No cards match these filters.' : 'You have no cards yet. Open a pack in the Shop.'}</p>
           )}
 
-          {/* STYLE: grid of cards. */}
-          {data.kind === 'collection' && (
-            <ul>
+          {data.kind === 'collection' && data.result.items.length > 0 && (
+            <ul className={styles.grid}>
+              {data.result.items.map((item) => {
+                const left = item.expiresAt !== null && new Date(item.expiresAt).getTime() < now
+                return (
+                  <li key={item.card.id} className={styles.item} data-left={left || undefined}>
+                    <Link to={paths.card(item.card.id)} className={styles.cardLink}>
+                      <CardFace card={item.card} headingLevel={2} sizes={CARD_SIZES} />
+                    </Link>
+                    {(item.quantity > 1 || item.expiresAt) && (
+                      <p className={styles.caption}>
+                        {item.quantity > 1 && <span>×{item.quantity} copies</span>}
+                        {/* Wanderer time left: the rules say it must always be visible */}
+                        {item.expiresAt &&
+                          (left ? (
+                            <span>
+                              Left on <time dateTime={item.expiresAt}>{formatDate(item.expiresAt, timeZone)}</time>
+                            </span>
+                          ) : (
+                            <span className={styles.leaving}>
+                              Leaves{' '}
+                              <time dateTime={item.expiresAt} title={formatDateTime(item.expiresAt, timeZone)}>
+                                {timeUntil(item.expiresAt, now)}
+                              </time>
+                            </span>
+                          ))}
+                      </p>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+
+          {/* Archive: Wanderers that left, visible but not playable, so no link to a card screen */}
+          {data.kind === 'archive' && data.result.items.length > 0 && (
+            <ul className={styles.grid}>
               {data.result.items.map((item) => (
-                <li key={item.card.id}>
-                  {/* CARD: the PM's card component goes here. Until then, a plain text summary.
-                      Data available on `item.card`: id, name, description, imageUrl, faction.name, rarity.name, attack, defense. */}
-                  <Link to={paths.card(item.card.id)}>{item.card.name}</Link>
-                  <p>
-                    {item.card.faction.name} · {item.card.rarity.name} · ATK {item.card.attack} / DEF {item.card.defense}
+                <li key={item.id} className={styles.item} data-left>
+                  <CardFace card={item.card} headingLevel={2} sizes={CARD_SIZES} />
+                  <p className={styles.caption}>
+                    <span>
+                      Left on <time dateTime={item.departedAt}>{formatDate(item.departedAt, timeZone)}</time>
+                    </span>
                   </p>
-
-                  {/* STYLE: number of copies owned. Shown only when there is more than one. */}
-                  {item.quantity > 1 && <p>×{item.quantity}</p>}
-
-                  {/* STYLE: Wanderer time left. `expiresAt` is null for every other rarity.
-                      The rules say the time left must always be visible on the card.
-                      For now it shows the date it leaves; a countdown ("2 days left") is up to the PM. */}
-                  {item.expiresAt &&
-                    (new Date(item.expiresAt) < new Date() ? (
-                      <p>
-                        Left on <time dateTime={item.expiresAt}>{formatDate(item.expiresAt, timeZone)}</time>
-                      </p>
-                    ) : (
-                      <p>
-                        Leaves on <time dateTime={item.expiresAt}>{formatDateTime(item.expiresAt, timeZone)}</time>
-                      </p>
-                    ))}
                 </li>
               ))}
             </ul>
           )}
 
-          {/* STYLE: Archive tab. Cards are visible but not playable, so there is no link to a detail page. */}
-          {data.kind === 'archive' && (
-            <ul>
-              {data.result.items.map((item) => (
-                <li key={item.id}>
-                  {/* CARD: same card component as above, in its "not playable" look (the PM decides it). */}
-                  <p>{item.card.name}</p>
-                  <p>
-                    {item.card.faction.name} · {item.card.rarity.name} · ATK {item.card.attack} / DEF {item.card.defense}
-                  </p>
-                  <p>
-                    Arrived <time dateTime={item.arrivedAt}>{formatDate(item.arrivedAt, timeZone)}</time>, left <time dateTime={item.departedAt}>{formatDate(item.departedAt, timeZone)}</time>
-                  </p>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {/* NOTE: cards the Summoner does not own yet (shown in grey in the old design doc, to push people to open packs)
-              are not here: this endpoint returns only owned cards. To show them, the page would also load the full
-              catalog (cardsService.list) and compare. To be decided with the PM and the team. */}
-
-          {/* STYLE: pagination. Page numbers or "Load more" are also possible: only this block changes. */}
-          {data.result.totalPages > 1 && (
-            <nav aria-label="Pagination">
-              <button type="button" disabled={data.result.page <= 0} onClick={() => update({ page: String(data.result.page - 1) })}>
-                Previous
-              </button>{' '}
-              <span>
-                Page {data.result.page + 1} of {data.result.totalPages}
-              </span>{' '}
-              <button type="button" disabled={data.result.page + 1 >= data.result.totalPages} onClick={() => update({ page: String(data.result.page + 1) })}>
-                Next
-              </button>
-            </nav>
-          )}
+          <Pagination page={data.result.page} totalPages={data.result.totalPages} tone="ship" onChange={(next) => update({ page: String(next) })} />
         </>
       )}
-    </section>
+    </div>
   )
 }
