@@ -27,6 +27,7 @@ import { SettingsPage } from '../pages/SettingsPage'
 import { StoryPage } from '../pages/StoryPage'
 import { TutorialPage } from '../pages/TutorialPage'
 import { ShipCollectionCardPage } from '../pages/ShipCollectionCardPage'
+import { ShipPage } from '../pages/ShipPage'
 import { ShipCollectionPage } from '../pages/ShipCollectionPage'
 import { ShipDeckEditorPage } from '../pages/ShipDeckEditorPage'
 import { ShipDecksPage } from '../pages/ShipDecksPage'
@@ -78,9 +79,9 @@ export const router = createBrowserRouter(
             {
               path: 'ship',
               children: [
-                { index: true, element: <Navigate to="collection" replace /> },
-                { path: 'collection', element: <ShipCollectionPage />, handle: meta.collection },
-                { path: 'collection/:cardId', element: <ShipCollectionCardPage />, handle: meta.collectionCard },
+                { index: true, element: <ShipPage />, handle: meta.ship },
+                { path: 'cards', element: <ShipCollectionPage />, handle: meta.cards },
+                { path: 'cards/:cardId', element: <ShipCollectionCardPage />, handle: meta.card },
                 { path: 'decks', element: <ShipDecksPage />, handle: meta.decks },
                 { path: 'decks/new', element: <ShipDeckEditorPage />, handle: meta.deckNew },
                 { path: 'decks/:deckId', element: <ShipDeckEditorPage />, handle: meta.deckEditor },

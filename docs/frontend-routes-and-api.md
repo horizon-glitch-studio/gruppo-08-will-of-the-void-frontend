@@ -65,13 +65,13 @@ Every `/play` route needs login, except Account access.
 | `/play/shop/openings/{openingId}` | the 5 cards, `isNew`, `expiresAt` for Wanderers, guarantee used, new balance | back to the Shop | response of `open`; reload with `GET /users/me/pack-openings/{openingId}` | Full-screen route drawn as a layer over the Shop, with the opening animation. A reload keeps the result. |
 | `/play/shop/history` | past openings; Shard transactions with reason and amount | – | `GET /users/me/pack-openings`, `GET /users/me/shard-transactions` | Paginated, newest first. |
 
-### Ship: collection, decks, trades
+### Ship: cards, decks, trades
 
 | Route | Data shown | Actions | Endpoints | Notes |
 | --- | --- | --- | --- | --- |
-| `/play/ship` | – | – | – | Redirects to `/play/ship/collection`. |
-| `/play/ship/collection` | collection: card, quantity, `expiresAt` (Wanderer time left); **Archive** tab: departed Wanderers with departure date | filter by faction, rarity, name; switch tab | `GET /users/me/collection`, `GET /users/me/archive`, `GET /game-data` | Filters: `factionId`, `rarityId`, `availableInDeck`. Name search: see G13. Archive tab in the URL (`?tab=archive`) so it can be linked. |
-| `/play/ship/collection/{cardId}` | card details, quantity, dates | – | `GET /users/me/collection/{cardId}` | |
+| `/play/ship` | menu: Cards, Decks, Trades | open a section | – | Area menu (`AreaMenu`). |
+| `/play/ship/cards` | collection: card, quantity, `expiresAt` (Wanderer time left); **Archive** tab: departed Wanderers with departure date | filter by faction, rarity, name; switch tab | `GET /users/me/collection`, `GET /users/me/archive`, `GET /game-data` | Filters: `factionId`, `rarityId`, `availableInDeck`. Name search: see G13. Archive tab in the URL (`?tab=archive`) so it can be linked. |
+| `/play/ship/cards/{cardId}` | card details, quantity, dates | – | `GET /users/me/collection/{cardId}` | |
 | `/play/ship/decks` | decks: name, status, `totalCards`, `isDefenseDeck`, `validationErrors` | set or remove defense deck, delete | `GET /users/me/decks`, `PUT`/`DELETE /users/me/decks/{deckId}/defense`, `DELETE /users/me/decks/{deckId}` | Max 20 decks (`DECK_LIMIT_REACHED`). `DEFENSE_DECK_INVALID` if the deck is not `VALID`. |
 | `/play/ship/decks/new`, `/play/ship/decks/{deckId}` | deck editor: cards in deck, collection to add from, live status | save, validate while editing | `POST /users/me/decks`, `GET`/`PUT /users/me/decks/{deckId}`, `POST /users/me/decks/validate`, `GET /users/me/collection?availableInDeck=true` | Invalid decks can be saved as drafts. `validationErrors` gives code, limit and actual value per rule. |
 | `/play/ship/trades` | trades: other player, cards on each side, status, `expiresAt` | accept, reject, cancel | `GET /trades?direction=&status=`, `POST /trades/{id}/accept`, `/reject`, `/cancel` | `TRADE_FAILED`, `TRADE_MIN_COLLECTION`, `TRADE_NOT_PENDING` (status in `details.status`), `EMAIL_NOT_VERIFIED`. |
