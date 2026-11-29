@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useId, useMemo, useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { cardsService, type Card } from '@/shared/api/cards'
 import { ErrorBox } from '@/shared/components/ErrorBox'
@@ -6,9 +6,11 @@ import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { collectionService } from '../api/collection'
 import { decksService } from '../api/decks'
+import { deckErrorText, deckStatusLabel } from '../labels'
 import { paths } from '../routes/paths'
 
 type OwnedItem = Awaited<ReturnType<typeof collectionService.list>>['items'][number]
+type Counter = { name: string; count: number; limit?: number }
 
 /** Loads every playable card of the collection, page by page (the API allows at most 100 per page). */
 async function loadAllOwned(signal: AbortSignal) {
@@ -45,7 +47,7 @@ export function ShipDeckEditorPage() {
       {/* STYLE: error state with a "Try again" button. A deck that does not exist gives a "could not be found" message. */}
       {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
 
-      {/* The editor starts from the loaded data. `key` makes it start again when the route changes (new deck <-> saved deck). */}
+      {/* `key` makes the editor start again when the route changes (new deck <-> saved deck). */}
       {status === 'success' && <DeckEditor key={deckId ?? 'new'} {...data} />}
     </section>
   )
@@ -54,9 +56,12 @@ export function ShipDeckEditorPage() {
 /** The editor itself: name, cards in the deck, collection to add from, live checks and save. */
 function DeckEditor({ owned, deck, gameData }: EditorData) {
   const navigate = useNavigate()
+  const summaryId = useId()
+  const collectionId = useId()
   const [name, setName] = useState(deck?.name ?? '')
   // Cards in the deck: card id -> copies.
   const [quantities, setQuantities] = useState<Record<number, number>>(() => Object.fromEntries((deck?.cards ?? []).map(({ card, quantity }) => [card.id, quantity])))
+  const [search, setSearch] = useState('')
   const [factionFilter, setFactionFilter] = useState('')
   const [rarityFilter, setRarityFilter] = useState('')
   const [validation, setValidation] = useState<Awaited<ReturnType<typeof decksService.validate>>>()
@@ -64,6 +69,7 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
   const { deckRules } = gameData
   const cards = useMemo(() => Object.entries(quantities).map(([id, quantity]) => ({ cardId: Number(id), quantity })), [quantities])
   const total = cards.reduce((sum, item) => sum + item.quantity, 0)
+  const deckFull = total >= deckRules.deckSize
 
   // Card details by id. Cards of a saved deck that can no longer be played (for example a Wanderer that left)
   // are not in the collection list, but they must still be shown so they can be removed.
@@ -73,6 +79,7 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
     for (const { card } of deck?.cards ?? []) map.set(card.id, card)
     return map
   }, [owned, deck])
+  const playableIds = useMemo(() => new Set(owned.map(({ card }) => card.id)), [owned])
 
   // Live check with the server rules, a moment after the last change. If it fails the editor still works:
   // the server checks again when the deck is saved.
@@ -95,9 +102,10 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
     }
   }, [cards])
 
-  const counters = useMemo(() => {
-    const factions = new Map<number, { name: string; count: number; limit?: number }>()
-    const rarities = new Map<number, { name: string; count: number; limit?: number }>()
+  // Cards in the deck per faction and per rarity, with the limits of the rules.
+  const counts = useMemo(() => {
+    const factions = new Map<number, Counter>()
+    const rarities = new Map<number, Counter>()
     for (const [id, quantity] of Object.entries(quantities)) {
       const card = cardsById.get(Number(id))
       if (!card) continue
@@ -108,8 +116,17 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
       rarity.count += quantity
       rarities.set(card.rarity.id, rarity)
     }
-    return { factions: [...factions.values()], rarities: [...rarities.values()] }
+    return { factions, rarities }
   }, [quantities, cardsById, deckRules.maxPerElementalFaction])
+
+  /** True when one more copy of this card respects every hard limit of the rules. */
+  function canAdd(card: Card, copies: number, maxCopies: number) {
+    if (copies >= maxCopies || deckFull) return false
+    const faction = counts.factions.get(card.faction.id)
+    if (faction?.limit !== undefined && faction.count >= faction.limit) return false
+    const rarity = counts.rarities.get(card.rarity.id)
+    return !(rarity?.limit !== undefined && rarity.count >= rarity.limit)
+  }
 
   const inDeck = Object.entries(quantities)
     .flatMap(([id, quantity]) => {
@@ -118,7 +135,13 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
     })
     .sort((a, b) => a.card.name.localeCompare(b.card.name))
 
-  const visibleOwned = owned.filter((item) => (factionFilter === '' || String(item.card.faction.id) === factionFilter) && (rarityFilter === '' || String(item.card.rarity.id) === rarityFilter))
+  const query = search.trim().toLowerCase()
+  const visibleOwned = owned.filter(
+    (item) =>
+      (query === '' || item.card.name.toLowerCase().includes(query)) &&
+      (factionFilter === '' || String(item.card.faction.id) === factionFilter) &&
+      (rarityFilter === '' || String(item.card.rarity.id) === rarityFilter),
+  )
 
   function setCopies(cardId: number, copies: number) {
     setQuantities((previous) => {
@@ -141,69 +164,63 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
     void save.run()
   }
 
+  /** One line of a counter, with the limit written in words when it is passed (not only by color). */
+  const counterLine = (item: Counter) => (
+    <li key={item.name}>
+      {item.name}: {item.count}
+      {item.limit !== undefined ? ` / ${item.limit}` : ''}
+      {item.limit !== undefined && item.count > item.limit ? ' · over the limit' : ''}
+    </li>
+  )
+
   return (
     <form onSubmit={submit}>
       {/* STYLE: deck name field. The header shows "New deck" from the route meta: for a saved deck,
-          the PM can decide to show its name there. */}
+          the PM can decide to show its name there. The API accepts at most 100 characters. */}
       <p>
         <label>
-          Deck name <input name="name" value={name} onChange={(event) => setName(event.target.value)} required aria-invalid={!!save.fieldErrors.name} />
+          Deck name{' '}
+          <input name="name" value={name} maxLength={100} onChange={(event) => setName(event.target.value)} required aria-invalid={!!save.fieldErrors.name} />
         </label>
       </p>
       {save.fieldErrors.name && <p role="alert">{save.fieldErrors.name}</p>}
 
       {/* STYLE: live counters. The rules: exactly {deckSize} cards, a limit of copies per faction and per rarity.
           They are also checked by the server, here they only help while building. */}
-      <section aria-label="Deck summary">
-        <h2>
+      <section aria-labelledby={summaryId}>
+        <h2 id={summaryId}>
           Your deck: {total} / {deckRules.deckSize} cards
         </h2>
-        <ul>
-          {counters.factions.map((item) => (
-            <li key={item.name}>
-              {item.name}: {item.count}
-              {item.limit !== undefined ? ` / ${item.limit}` : ''}
-            </li>
-          ))}
-        </ul>
-        <ul>
-          {counters.rarities.map((item) => (
-            <li key={item.name}>
-              {item.name}: {item.count}
-              {item.limit !== undefined ? ` / ${item.limit}` : ''}
-            </li>
-          ))}
-        </ul>
+        <ul>{[...counts.factions.values()].map(counterLine)}</ul>
+        <ul>{[...counts.rarities.values()].map(counterLine)}</ul>
 
-        {/* STYLE: result of the live check. The API sends INCOMPLETE, VALID or INVALID: only VALID decks can be played,
-            but any deck can be saved. `code` is a raw value from the API, with the limit and the actual value.
-            TODO: map the codes to readable text once the backend list is confirmed. Not shown for an empty deck. */}
+        {/* STYLE: result of the live check. Any deck can be saved, but only a VALID one can be played.
+            Not shown for an empty deck. */}
         {total > 0 && validation && (
           <>
-            <output>{validation.status === 'VALID' ? 'This deck is valid.' : 'This deck is not valid yet.'}</output>{' '}
-            <ul>
-              {validation.validationErrors.map((error, index) => (
-                <li key={`${error.code}-${index}`}>
-                  {error.code}: {error.actual} (limit {error.limit})
-                </li>
-              ))}
-            </ul>
-            )
+            <output>{validation.status === 'VALID' ? 'This deck is valid.' : `Status: ${deckStatusLabel(validation.status)}.`}</output>
+            {validation.validationErrors.length > 0 && (
+              <ul>
+                {validation.validationErrors.map((error, index) => (
+                  <li key={`${error.code}-${index}`}>{deckErrorText(error)}</li>
+                ))}
+              </ul>
+            )}
           </>
         )}
 
-        {/* STYLE: list of the cards in the deck, with a button to remove one copy. */}
+        {/* STYLE: list of the cards in the deck. In the Figma each row has − and + buttons with the number of copies. */}
         {inDeck.length === 0 ? (
-          // STYLE: empty state. The text is a placeholder.
           <p>Add cards from your collection.</p>
         ) : (
           <ul>
             {inDeck.map(({ card, quantity }) => (
               <li key={card.id}>
                 {/* CARD: the PM's card component goes here (small version). Until then, a plain text summary. */}
-                {card.name} · {card.faction.name} · {card.rarity.name} · ATK {card.attack} / DEF {card.defense} · ×{quantity}{' '}
+                {card.name} · {card.faction.name} · {card.rarity.name} · ATK {card.attack} / DEF {card.defense} · ×{quantity}
+                {!playableIds.has(card.id) && ' · No longer playable'}{' '}
                 <button type="button" onClick={() => setCopies(card.id, quantity - 1)}>
-                  Remove one
+                  Remove one<span className="visually-hidden"> {card.name}</span>
                 </button>
               </li>
             ))}
@@ -211,11 +228,15 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
         )}
       </section>
 
-      {/* STYLE: collection to add cards from, with filters. In the old design doc it is on the left and the deck on the right.
-          Adding by drag and drop (also in the old doc) is not done: buttons work with keyboard and screen readers.
-          NOTE: search by card name is not available because the collection endpoint has no "search" (gap G13). */}
-      <section aria-label="Collection">
-        <h2>Collection</h2>
+      {/* STYLE: collection to add cards from. In the Figma: search, faction and rarity filters, a "Deck full" banner.
+          Adding by drag and drop (in the old design doc) is not done: buttons work with keyboard and screen readers.
+          The search runs in the browser, on the cards already loaded. */}
+      <section aria-labelledby={collectionId}>
+        <h2 id={collectionId}>Add from collection</h2>
+        <label>
+          Search cards{' '}
+          <input type="search" value={search} placeholder="Search by name…" onChange={(event) => setSearch(event.target.value)} />
+        </label>{' '}
         <label>
           Faction{' '}
           <select value={factionFilter} onChange={(event) => setFactionFilter(event.target.value)}>
@@ -238,6 +259,10 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
             ))}
           </select>
         </label>
+
+        {/* STYLE: "Deck full" banner from the Figma. */}
+        {deckFull && <p>Deck full. Remove a card to add another.</p>}
+
         {visibleOwned.length === 0 && <p>No cards match these filters.</p>}
         <ul>
           {visibleOwned.map((item) => {
@@ -248,18 +273,20 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
               <li key={item.card.id}>
                 {/* CARD: the PM's card component goes here. Until then, a plain text summary. */}
                 {item.card.name} · {item.card.faction.name} · {item.card.rarity.name} · ATK {item.card.attack} / DEF {item.card.defense} · owned ×{item.quantity} · in deck {copies} / {maxCopies}{' '}
-                <button type="button" disabled={copies >= maxCopies} onClick={() => setCopies(item.card.id, copies + 1)}>
-                  Add
+                <button type="button" disabled={!canAdd(item.card, copies, maxCopies)} onClick={() => setCopies(item.card.id, copies + 1)}>
+                  Add<span className="visually-hidden"> {item.card.name}</span>
                 </button>
               </li>
             )
           })}
         </ul>
         {/* NOTE: all playable cards are loaded at once (up to 100 per request, several requests if needed).
-            For very large collections the PM may want a paginated or "load more" list. */}
+            For very large collections the PM may want a paginated list. */}
       </section>
 
-      {/* STYLE: save button. A deck that is not valid can be saved as a draft, but it cannot be played. */}
+      {/* STYLE: save button. A deck that is not valid can be saved, but it cannot be played.
+          NOTE: unsaved changes are lost when leaving the page. A warning (React Router useBlocker) is still to do.
+          On mobile the page is long: a fixed bar with "30 / 30 · Save" is the plan, up to the PM. */}
       <button type="submit" disabled={save.pending}>
         {save.pending ? 'Saving…' : 'Save deck'}
       </button>
