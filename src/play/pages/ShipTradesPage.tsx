@@ -4,6 +4,8 @@ import { ErrorBox } from '@/shared/components/ErrorBox'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { tradesService } from '../api/trades'
+import { TradeItem, type TradeAction } from '../components/TradeItem'
+import { tradeStatusLabel } from '../labels'
 import { paths } from '../routes/paths'
 
 const PAGE_SIZE = 20
@@ -43,13 +45,14 @@ export function ShipTradesPage() {
   const load = useCallback((signal: AbortSignal) => tradesService.list({ direction, status, page, size: PAGE_SIZE }, signal), [direction, status, page])
   const query = useApiQuery(load)
 
-  const respond = useApiAction(async (tradeId: number, action: 'accept' | 'reject' | 'cancel') => {
-    await tradesService.respond(tradeId, action)
-    query.reload()
+  // The list is reloaded after an error too: a failed trade is closed by the backend (TRADE_FAILED).
+  const respond = useApiAction(async (tradeId: number, action: TradeAction) => {
+    try {
+      await tradesService.respond(tradeId, action)
+    } finally {
+      query.reload()
+    }
   })
-
-  /** Cards of one side of a trade, as text. A side can be empty (a gift). */
-  const describe = (side: { card: { name: string }; quantity: number }[]) => (side.length === 0 ? 'nothing' : side.map(({ card, quantity }) => `${quantity}× ${card.name}`).join(', '))
 
   return (
     <section>
@@ -70,12 +73,11 @@ export function ShipTradesPage() {
           <option value="">All</option>
           {STATUSES.map((item) => (
             <option key={item} value={item}>
-              {item}
+              {tradeStatusLabel(item)}
             </option>
           ))}
         </select>
       </label>{' '}
-      {/* NOTE: the status names are raw values from the API (PENDING, ACCEPTED...). TODO: readable text. */}
       <Link to={paths.tradeNew()}>New trade</Link>
       {query.status === 'loading' && <output>Loading…</output>}
       {/* STYLE: error state with a "Try again" button. */}
@@ -89,50 +91,14 @@ export function ShipTradesPage() {
 
           {/* STYLE: list of trades. In the lore a traded creature moves to another Ship. */}
           <ul>
-            {query.data.items.map((trade) => {
-              const other = direction === 'incoming' ? trade.proposer : trade.recipient
-              return (
-                <li key={trade.id}>
-                  <Link to={paths.trade(trade.id)}>
-                    {direction === 'incoming' ? 'From' : 'To'} {other.username}
-                  </Link>{' '}
-                  <Link to={paths.summoner(other.username)}>Profile</Link>
-                  <p>Status: {trade.status}</p>
-                  {/* In the API the "offered" cards always come from the Summoner who proposed the trade. */}
-                  <p>
-                    {direction === 'incoming' ? 'They offer' : 'You offer'}: {describe(trade.offeredCards)}
-                  </p>
-                  <p>
-                    {direction === 'incoming' ? 'They ask' : 'You ask'}: {describe(trade.requestedCards)}
-                  </p>
-                  <p>
-                    Expires <time dateTime={trade.expiresAt}>{new Date(trade.expiresAt).toLocaleString('en-US')}</time>
-                  </p>
-                  {/* STYLE: actions. Only pending trades can be answered. All buttons are disabled while one request is running.
-                      The rules: a trade needs a verified email on both sides and moves all the cards together or none. */}
-                  {trade.status === 'PENDING' &&
-                    (direction === 'incoming' ? (
-                      <>
-                        <button type="button" disabled={respond.pending} onClick={() => respond.run(trade.id, 'accept')}>
-                          Accept
-                        </button>{' '}
-                        <button type="button" disabled={respond.pending} onClick={() => respond.run(trade.id, 'reject')}>
-                          Reject
-                        </button>
-                      </>
-                    ) : (
-                      <button type="button" disabled={respond.pending} onClick={() => respond.run(trade.id, 'cancel')}>
-                        Cancel trade
-                      </button>
-                    ))}
-                </li>
-              )
-            })}
+            {query.data.items.map((trade) => (
+              <li key={trade.id}>
+                <TradeItem trade={trade} onRespond={(action) => void respond.run(trade.id, action)} pending={respond.pending} linkToDetail />
+              </li>
+            ))}
           </ul>
 
-          {/* STYLE: error of the last action. Codes such as TRADE_FAILED, TRADE_MIN_COLLECTION, TRADE_NOT_PENDING and
-              EMAIL_NOT_VERIFIED are not mapped yet in src/shared/api/error-message.ts, so a generic message appears.
-              Add them there if the PM wants specific texts. */}
+          {/* STYLE: error of the last action. */}
           {respond.errorMessage && <ErrorBox message={respond.errorMessage} />}
 
           {/* STYLE: pagination. */}

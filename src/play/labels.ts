@@ -11,6 +11,15 @@ const SHARD_REASON: Record<string, string> = {
   PACK_PURCHASE: 'Pack purchase',
 }
 
+const TRADE_STATUS: Record<string, string> = {
+  PENDING: 'Waiting for an answer',
+  ACCEPTED: 'Accepted',
+  REJECTED: 'Rejected',
+  CANCELLED: 'Cancelled',
+  EXPIRED: 'Expired',
+  FAILED: 'Failed',
+}
+
 const GUARANTEE: Record<string, string> = { CHAMPION: 'Champion or higher', ELECT: 'Elect', WANDERER: 'Wanderer' }
 
 /** Looks a value up in a table of texts. A value that is not in the table is shown as it is. */
@@ -26,6 +35,11 @@ export function deckStatusLabel(status: string) {
 /** Readable reason of a Shard transaction. */
 export function shardReasonLabel(reason: string) {
   return lookup(SHARD_REASON, reason)
+}
+
+/** Readable trade status. */
+export function tradeStatusLabel(status: string) {
+  return lookup(TRADE_STATUS, status)
 }
 
 /** Readable name of a pack guarantee. */
