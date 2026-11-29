@@ -20,6 +20,7 @@ export interface PageMeta {
 const hub: PageMeta = { title: 'Hub', path: paths.hub, isHub: true }
 
 const shop: PageMeta = { title: 'Shop', path: paths.shop, parent: hub }
+const shopPacks: PageMeta = { title: 'Packs', path: paths.shopPacks, parent: shop }
 const ship: PageMeta = { title: 'Ship', path: paths.ship, parent: hub }
 const cards: PageMeta = { title: 'Cards', path: paths.cards, parent: ship }
 const decks: PageMeta = { title: 'Decks', path: paths.decks, parent: ship }
@@ -34,7 +35,9 @@ const community: PageMeta = { title: 'Community', path: paths.community, parent:
 export const meta = {
   hub,
   shop,
-  packOpening: { title: 'Pack opening', parent: shop },
+  shopPacks,
+  shopShards: { title: 'Shards', parent: shop },
+  packOpening: { title: 'Pack opening', parent: shopPacks },
   shopHistory: { title: 'History', parent: shop },
   ship,
   cards,

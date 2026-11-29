@@ -37,7 +37,9 @@ import { ShipTradeNewPage } from '../pages/ShipTradeNewPage'
 import { ShipTradesPage } from '../pages/ShipTradesPage'
 import { ShopHistoryPage } from '../pages/ShopHistoryPage'
 import { ShopPackOpeningPage } from '../pages/ShopPackOpeningPage'
+import { ShopPacksPage } from '../pages/ShopPacksPage'
 import { ShopPage } from '../pages/ShopPage'
+import { ShopShardsPage } from '../pages/ShopShardsPage'
 import { meta } from './meta'
 
 /** Development only: card preview with the mock catalog, no session needed. Left out of the production build. */
@@ -73,6 +75,8 @@ export const router = createBrowserRouter(
               path: 'shop',
               children: [
                 { index: true, element: <ShopPage />, handle: meta.shop },
+                { path: 'packs', element: <ShopPacksPage />, handle: meta.shopPacks },
+                { path: 'shards', element: <ShopShardsPage />, handle: meta.shopShards },
                 { path: 'openings/:openingId', element: <ShopPackOpeningPage />, handle: meta.packOpening },
                 { path: 'history', element: <ShopHistoryPage />, handle: meta.shopHistory },
               ],

@@ -10,6 +10,8 @@ export const paths = {
   resetPassword: '/reset-password',
   verifyEmail: '/verify-email',
   shop: '/shop',
+  shopPacks: '/shop/packs',
+  shopShards: '/shop/shards',
   shopHistory: '/shop/history',
   shopOpening: (openingId: string | number) => `/shop/openings/${openingId}`,
   ship: '/ship',
