@@ -66,3 +66,34 @@
 .button[data-size='lg'] {
   font-size: var(--text-h4);
 }
+
+/* ---------- Round icon button (ring arrows, example pager, back to top, deck stepper) ---------- */
+
+/* Colors can be set from outside: --round-color (border), --round-hover (border on hover), --round-fill (background) */
+.round-button {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--round-color, var(--color-border-strong));
+  border-radius: var(--radius-full);
+  background: var(--round-fill, var(--color-surface));
+  color: var(--color-text);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-base) var(--ease-out),
+    background-color var(--duration-base) var(--ease-out);
+}
+
+/* Hover effects only with a mouse or trackpad: on touch screens :hover stays on the last element tapped */
+@media (hover: hover) {
+  .round-button:hover:not(:disabled) {
+    border-color: var(--round-hover, var(--color-text));
+  }
+}
+
+.round-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

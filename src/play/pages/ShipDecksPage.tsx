@@ -1,4 +1,4 @@
-import { CheckCircleIcon, CircleDashedIcon, PencilSimpleIcon, PlusIcon, ShieldIcon, TrashIcon, WarningCircleIcon } from '@phosphor-icons/react'
+import { PencilSimpleIcon, PlusIcon, ShieldIcon, TrashIcon } from '@phosphor-icons/react'
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { cardsService } from '@/shared/api/cards'
@@ -10,14 +10,12 @@ import { Panel } from '@/shared/components/Panel'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { decksService, type Deck } from '../api/decks'
+import { DeckStatusIcon } from '../components/DeckStatusIcon'
 import { deckErrorText, deckStatusLabel } from '../labels'
 import { paths } from '../routes/paths'
 import styles from './ShipDecksPage.module.css'
 
 type DeckAction = 'setDefense' | 'remove'
-
-/** Icon of each deck status, next to its label: the status never relies on color alone. */
-const STATUS_ICON = { VALID: CheckCircleIcon, INCOMPLETE: CircleDashedIcon, INVALID: WarningCircleIcon }
 
 /** Orders of the list, kept in the URL so it survives a visit to the editor. The API sends the decks by creation. */
 const SORTS = {
@@ -109,7 +107,6 @@ export function ShipDecksPage() {
 
           <ul className={styles.list}>
             {decks.map((deck) => {
-              const StatusIcon = STATUS_ICON[deck.status] ?? WarningCircleIcon
               return (
                 <li key={deck.id}>
                   <Panel as="article" id={`deck-panel-${deck.id}`} tabIndex={-1} tone="ship" className={styles.deck} aria-labelledby={`deck-${deck.id}`}>
@@ -127,7 +124,7 @@ export function ShipDecksPage() {
                     </div>
 
                     <p className={styles.status} data-status={deck.status}>
-                      <StatusIcon size={20} weight="bold" aria-hidden="true" />
+                      <DeckStatusIcon status={deck.status} />
                       {deckStatusLabel(deck.status)}
                       <span className={styles.size}>
                         {deck.totalCards}

@@ -15,7 +15,7 @@ interface DeckDraft {
 /** Status of a deck: only a VALID deck can be played. */
 export type DeckStatus = 'INCOMPLETE' | 'VALID' | 'INVALID'
 
-interface Validation {
+export interface Validation {
   status: DeckStatus
   totalCards: number
   validationErrors: { code: string; cardId: number | null; rarityId: number | null; factionId: number | null; limit: number; actual: number }[]

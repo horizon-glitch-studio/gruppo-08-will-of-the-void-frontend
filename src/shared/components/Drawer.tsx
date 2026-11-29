@@ -8,6 +8,8 @@ interface DrawerProps {
   id: string
   title: string
   side?: 'left' | 'right'
+  /** Shown at the top in place of the title, next to the close button (the deck editor puts Save there). The title stays for screen readers. */
+  header?: ReactNode
   children: ReactNode
 }
 
@@ -16,7 +18,7 @@ interface DrawerProps {
  * Styles in src/styles/components/drawer.css, shared with the static pages.
  * Closes with its close button, Esc, a click outside, or when the route changes.
  */
-export function Drawer({ id, title, side = 'left', children }: DrawerProps) {
+export function Drawer({ id, title, side = 'left', header, children }: DrawerProps) {
   const ref = useRef<HTMLElement>(null)
   const { pathname } = useLocation()
   const shownPath = useRef(pathname)
@@ -32,9 +34,10 @@ export function Drawer({ id, title, side = 'left', children }: DrawerProps) {
   return (
     <section ref={ref} id={id} popover="auto" aria-labelledby={titleId} className="drawer" data-side={side}>
       <div className="drawer-header">
-        <h2 id={titleId} className="drawer-title">
+        <h2 id={titleId} className={header ? 'visually-hidden' : 'drawer-title'}>
           {title}
         </h2>
+        {header}
         <button type="button" popoverTarget={id} popoverTargetAction="hide" className="drawer-close" aria-label="Close">
           <XIcon size={24} weight="bold" aria-hidden="true" />
         </button>

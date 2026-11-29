@@ -1,0 +1,164 @@
+/*
+ * Deck editor: name, then the collection and the deck.
+ * Wide screens (64rem): collection on the left, deck panel on the right, sticky under the top bar.
+ * Small screens: the collection takes the page, the deck opens in a drawer from a bar fixed at the bottom.
+ */
+
+.top {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+
+.name {
+  flex: 1 1 auto;
+  max-inline-size: 32rem;
+}
+
+/* Save by the name only on wide screens: on small ones it is in the bottom bar and in the drawer */
+@media (width < 64rem) {
+  .topSave {
+    display: none;
+  }
+}
+
+.layout {
+  display: grid;
+  gap: var(--space-l);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--text-h4);
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Collection ---------- */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-s) var(--space-m);
+}
+
+.filters > :global(.column) {
+  flex: 1 1 10rem;
+  max-inline-size: 16rem;
+}
+
+.view {
+  display: flex;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.full {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin: 0;
+  color: var(--color-ship);
+  font-weight: var(--weight-bold);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(10rem, calc(50% - var(--space-s) / 2)), 1fr));
+  gap: var(--space-l) var(--space-s);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.pickCard[data-can-add] {
+  cursor: pointer;
+}
+
+/* The art zooms on hover, as in Cards, only where a click adds a copy */
+@media (hover: hover) {
+  .pickCard[data-can-add]:hover :global(.game-card-art) {
+    --_zoom: 4cqi;
+  }
+}
+
+/* A card that cannot be added and is not in the deck: dimmed, still readable */
+.pick[data-maxed] .pickCard {
+  opacity: 0.5;
+}
+
+.pickControls {
+  display: flex;
+  justify-content: center;
+}
+
+/* ---------- Small screens: bar at the bottom, deck in the drawer ---------- */
+
+.side {
+  display: none;
+}
+
+.bar {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: var(--z-header);
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  /* Out to the screen edges and down over the bottom padding of <main>: a sticky bar stops where its form ends, so nothing may stay under it */
+  margin-inline: calc(var(--space-s) * -1);
+  margin-block-end: calc(var(--space-m) * -1);
+  padding: var(--space-xs) var(--space-s) calc(var(--space-xs) + env(safe-area-inset-bottom, 0px));
+  border-block-start: var(--border-width) solid var(--color-ship);
+  background: var(--color-surface-raised);
+}
+
+.barStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  margin: 0 auto 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Wide screens: deck panel beside the collection ---------- */
+
+@media (width >= 64rem) {
+  .editor {
+    --_sticky-top: calc(var(--space-s) * 2 + 4.25rem);
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    align-items: start;
+  }
+
+  .side {
+    display: block;
+    position: sticky;
+    inset-block-start: var(--_sticky-top);
+  }
+
+  /* The deck list scrolls inside the panel, so count, status and save stay in view */
+  .panel :global(.panel-content) {
+    max-block-size: calc(100dvh - var(--_sticky-top) - var(--space-m));
+    overflow-y: auto;
+  }
+
+  .bar {
+    display: none;
+  }
+}

@@ -1,0 +1,32 @@
+/* − copies +: round buttons, as the arrows of the card ring on the home page */
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+/* .round-button (button.css) in the ship color: the fill lights up on hover */
+.step {
+  --round-color: var(--color-ship);
+  --round-hover: var(--color-ship);
+  --round-fill: var(--color-surface-raised);
+}
+
+@media (hover: hover) {
+  .step:not(:disabled):hover {
+    --round-fill: color-mix(in oklch, var(--color-ship) 30%, var(--color-surface-raised));
+  }
+}
+
+.copies {
+  min-inline-size: 5ch;
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.max {
+  color: var(--color-text-muted);
+  font-weight: var(--weight-regular);
+}

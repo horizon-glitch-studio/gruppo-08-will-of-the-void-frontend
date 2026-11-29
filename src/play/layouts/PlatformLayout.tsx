@@ -27,7 +27,7 @@ export function PlatformLayout() {
         {meta && <PageHeader title={meta.title} back={meta.immersive ? undefined : back} hideTitle={isHub || meta.immersive || meta.hideTitle} />}
         <Outlet />
       </main>
-      {!isHub && !meta?.immersive && <BottomNav />}
+      {!isHub && !meta?.immersive && !meta?.hideNav && <BottomNav />}
     </div>
   )
 }
