@@ -35,6 +35,7 @@ Environment variables (`.env.example`):
 | `VITE_SITE_URL`        | Published site address, no trailing slash (canonical links, link previews, sitemap)                                                      |
 | `VITE_ASSETS_BASE_URL` | Host of the card images, no trailing slash. Empty: `VITE_API_BASE_URL` without `/api/v1`                                                 |
 | `VITE_MOCK_CARDS`      | `true`: card catalog from `src/shared/api/mock/cards.json` (built from the card CSV by `npm run cards-json -- <csv>`) instead of the API |
+| `VITE_MOCK_ARENA`      | `true`: sample season, standings, completed battles and their Summoner profiles. Sign in as usual.                                       |
 
 The backend builds the links in verification and password-reset emails from its `APP_FRONTEND_URL`, which must end with `/play` (for example `http://localhost:5173/play`).
 

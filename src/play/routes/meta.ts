@@ -27,6 +27,7 @@ const decks: PageMeta = { title: 'Decks', path: paths.decks, parent: ship }
 const trades: PageMeta = { title: 'Trades', path: paths.trades, parent: ship }
 const arena: PageMeta = { title: 'Arena', path: paths.arena, parent: hub }
 const fight: PageMeta = { title: 'Fight', path: paths.arenaFight, parent: arena }
+const leaderboard: PageMeta = { title: 'Leaderboard', path: paths.leaderboard, parent: arena }
 const battle: PageMeta = { title: 'Battle', path: (params) => paths.battle(params.battleId ?? ''), parent: arena }
 const profile: PageMeta = { title: 'Profile', path: paths.profile, parent: hub, narrow: true }
 const community: PageMeta = { title: 'Community', path: paths.community, parent: hub }
@@ -57,11 +58,11 @@ export const meta = {
   battle,
   replay: { title: 'Replay', parent: battle },
   battleHistory: { title: 'Battle history', parent: arena },
-  leaderboard: { title: 'Leaderboard', parent: arena },
+  leaderboard,
   profile,
   friends: { title: 'Friends', parent: profile },
   community,
-  summoner: { title: 'Summoner', parent: community },
+  summoner: { title: 'Summoner', parent: leaderboard, narrow: true },
   settings: { title: 'Settings', parent: hub, narrow: true },
   story: { title: 'Story', parent: hub, immersive: true },
   tutorial: { title: 'Tutorial', path: paths.tutorial, parent: hub },

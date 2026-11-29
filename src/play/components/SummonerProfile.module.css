@@ -1,0 +1,142 @@
+.identityRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+/* Name and details next to the avatar, or under it when the text is very large */
+.identityRow > div {
+  flex: 1 1 8em;
+  min-width: 0;
+}
+
+/* Initial of the username in a circle, until the preset avatars have images */
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: clamp(3rem, 12vw, 5rem);
+  box-shadow:
+    0 0 0 3px var(--color-surface),
+    0 0 0 4px var(--color-link);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-end));
+  color: var(--color-text);
+  font-size: var(--text-h3);
+  font-weight: var(--weight-bold);
+}
+
+.name {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(1.45rem, 5vw, 2.25rem);
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin: 0;
+  font-weight: var(--weight-semibold);
+}
+
+.since {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* The win rate spans the grid above the four battle totals. */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xs);
+  margin: 0;
+}
+
+@media (min-width: 37rem) {
+  .stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-3xs);
+  padding: var(--space-s);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+}
+
+.stats dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.stats dd {
+  align-items: center;
+  margin: 0;
+  font-size: var(--text-h4);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Icon or advantage sign before the number, in a fixed box so the numbers line up */
+.mark {
+  display: grid;
+  place-items: center;
+  inline-size: 1.25em;
+  color: var(--color-accent);
+  font-size: var(--text-base);
+  line-height: 1;
+}
+
+.identity {
+  --_padding: var(--space-m);
+  --_fill: radial-gradient(ellipse at 0 -10%, var(--color-surface-raised), var(--color-surface) 74%);
+}
+
+.stats > .rate {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  border-color: color-mix(in srgb, var(--color-accent) 30%, var(--color-border));
+  background: linear-gradient(90deg, var(--color-surface-raised), var(--color-surface));
+}
+
+.rate dd {
+  font-size: var(--text-h3);
+}
+
+.rate .measure {
+  grid-column: 1 / -1;
+}
+
+.measure meter {
+  display: block;
+  inline-size: 100%;
+  block-size: 0.5rem;
+  margin-block-start: var(--space-3xs);
+  accent-color: var(--color-accent);
+}
+
+.rate meter::-webkit-meter-bar {
+  border: 0;
+  background: var(--color-border);
+}
+
+.rate meter::-webkit-meter-optimum-value {
+  background: linear-gradient(90deg, var(--color-accent-end), var(--color-link));
+}
+
+.rate meter::-moz-meter-bar {
+  background: linear-gradient(90deg, var(--color-accent-end), var(--color-link));
+}
