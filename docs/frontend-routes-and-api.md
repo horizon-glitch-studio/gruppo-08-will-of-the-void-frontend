@@ -55,23 +55,25 @@ Every `/play` route needs login, except Account access.
 
 | Route | Data shown | Actions | Endpoints | Notes |
 | --- | --- | --- | --- | --- |
-| `/play` | top bar; pending challenges and trades as badges on Arena and Ship | open Story and Tutorial | `GET /users/me`, `GET /users/me/notifications/unread-count` | Tutorial is client-side. |
+| `/play` | top bar; pending challenges and trades as badges on Arena and Ship (TBD: today only on the area menus) | open Story and Tutorial | `GET /users/me`, `GET /users/me/notifications/unread-count` | Tutorial is client-side. |
 
 ### Shop and packs
 
 | Route | Data shown | Actions | Endpoints | Notes |
 | --- | --- | --- | --- | --- |
-| `/play/shop` | Shard balance; packs on sale: name, kind, cost, event dates, odds per slot, guarantees, event Wanderer cards | buy and open a pack | `GET /packs`, `POST /packs/{packTypeId}/open` | `INSUFFICIENT_SHARDS` carries `shardBalance` and `shardCost`. `Idempotency-Key` is not implemented: disable the button while the request is running, or a double click buys two packs. |
-| `/play/shop/openings/{openingId}` | the 5 cards, `isNew`, `expiresAt` for Wanderers, guarantee used, new balance | back to the Shop | response of `open`; reload with `GET /users/me/pack-openings/{openingId}` | Full-screen route drawn as a layer over the Shop, with the opening animation. A reload keeps the result. |
+| `/play/shop` | menu: Packs, Shards, History | open a section | – | Area menu (`AreaMenu`) on the starry sky of the hub. |
+| `/play/shop/packs` | Shard balance; packs on sale: name, kind, cost, event dates, odds per slot, guarantees, event Wanderer cards | buy and open a pack | `GET /packs`, `POST /packs/{packTypeId}/open` | `INSUFFICIENT_SHARDS` carries `shardBalance` and `shardCost`. `Idempotency-Key` is not implemented: disable the button while the request is running, or a double click buys two packs. |
+| `/play/shop/openings/{openingId}` | the 5 cards, `isNew`, `expiresAt` for Wanderers, guarantee used, new balance | back to Packs | response of `open`; reload with `GET /users/me/pack-openings/{openingId}` | Full-screen route drawn as a layer over the Shop, with the opening animation. A reload keeps the result. |
 | `/play/shop/history` | past openings; Shard transactions with reason and amount | – | `GET /users/me/pack-openings`, `GET /users/me/shard-transactions` | Paginated, newest first. |
+| `/play/shop/shards` | Shard balance; how to earn Shards | – | `GET /users/me` | Shards cannot be bought yet: the purchase comes here from month 13 of the product plan. The bonus amounts are not shown, no endpoint returns them. |
 
-### Ship: collection, decks, trades
+### Ship: cards, decks, trades
 
 | Route | Data shown | Actions | Endpoints | Notes |
 | --- | --- | --- | --- | --- |
-| `/play/ship` | – | – | – | Redirects to `/play/ship/collection`. |
-| `/play/ship/collection` | collection: card, quantity, `expiresAt` (Wanderer time left); **Archive** tab: departed Wanderers with departure date | filter by faction, rarity, name; switch tab | `GET /users/me/collection`, `GET /users/me/archive`, `GET /game-data` | Filters: `factionId`, `rarityId`, `availableInDeck`. Name search: see G13. Archive tab in the URL (`?tab=archive`) so it can be linked. |
-| `/play/ship/collection/{cardId}` | card details, quantity, dates | – | `GET /users/me/collection/{cardId}` | |
+| `/play/ship` | menu: Cards, Decks, Trades; trades waiting for an answer as a badge | open a section | `GET /trades?direction=incoming&status=PENDING&size=1` (`totalItems`) | Area menu (`AreaMenu`). |
+| `/play/ship/cards` | collection: card, quantity, `expiresAt` (Wanderer time left); **Archive** tab: departed Wanderers with departure date | filter by faction, rarity, name; switch tab | `GET /users/me/collection`, `GET /users/me/archive`, `GET /game-data` | Filters: `factionId`, `rarityId`, `availableInDeck`. Name search: see G13. Archive tab in the URL (`?tab=archive`) so it can be linked. |
+| `/play/ship/cards/{cardId}` | card details, quantity, dates | – | `GET /users/me/collection/{cardId}` | |
 | `/play/ship/decks` | decks: name, status, `totalCards`, `isDefenseDeck`, `validationErrors` | set or remove defense deck, delete | `GET /users/me/decks`, `PUT`/`DELETE /users/me/decks/{deckId}/defense`, `DELETE /users/me/decks/{deckId}` | Max 20 decks (`DECK_LIMIT_REACHED`). `DEFENSE_DECK_INVALID` if the deck is not `VALID`. |
 | `/play/ship/decks/new`, `/play/ship/decks/{deckId}` | deck editor: cards in deck, collection to add from, live status | save, validate while editing | `POST /users/me/decks`, `GET`/`PUT /users/me/decks/{deckId}`, `POST /users/me/decks/validate`, `GET /users/me/collection?availableInDeck=true` | Invalid decks can be saved as drafts. `validationErrors` gives code, limit and actual value per rule. |
 | `/play/ship/trades` | trades: other player, cards on each side, status, `expiresAt` | accept, reject, cancel | `GET /trades?direction=&status=`, `POST /trades/{id}/accept`, `/reject`, `/cancel` | `TRADE_FAILED`, `TRADE_MIN_COLLECTION`, `TRADE_NOT_PENDING` (status in `details.status`), `EMAIL_NOT_VERIFIED`. |
@@ -82,10 +84,11 @@ Every `/play` route needs login, except Account access.
 
 | Route | Data shown | Actions | Endpoints | Notes |
 | --- | --- | --- | --- | --- |
-| `/play/arena` | modes Friend, Quick, Ranked; defense deck status; shield until | choose a mode | `GET /users/me` (`defenseDeckId`, `protectedUntil`), `GET /users/me/decks/{id}` | Ranked needs a valid defense deck. |
-| `/play/arena/quick`, `/play/arena/ranked` | 5 opponents: username, avatar, trophies, Orbit, already attacked; refresh cooldown | refresh list, attack with a chosen deck | `GET /matchmaking/opponents?mode=`, `POST /matchmaking/opponents/refresh`, `POST /matchmaking/opponents/{opponentId}/battle` | **gap** (G4). Errors: `OPPONENT_ALREADY_ATTACKED`, `MATCHMAKING_COOLDOWN`, `DECK_INVALID`. |
-| `/play/arena/friend` | friends list | challenge a friend with a chosen deck | `GET /friends`, `POST /battles/friend` | 201 `PLAYED` (instant) or `PENDING` (challenge). |
-| `/play/arena/challenges` | pending challenges received and sent, expiry | accept with a deck, reject, cancel | **gap** (G3) for the list; `POST /battles/{id}/accept`, `/reject`, `/cancel` | |
+| `/play/arena` | menu: Fight, Leaderboard, Battle history; challenges received as a badge on Fight | open a section | `GET /users/me/battles?status=PENDING&size=100` | Area menu (`AreaMenu`). The received challenges are the PENDING battles where the player is the opponent: the backend has no filter for them. |
+| `/play/arena/fight` | attacking deck; modes Ranked, Quick, Friend; Challenges with the received ones as a badge; defense deck status; shield until | choose a mode | `GET /users/me` (`defenseDeckId`, `protectedUntil`), `GET /users/me/decks/{id}` | Ranked needs a valid defense deck. |
+| `/play/arena/fight/quick`, `/play/arena/fight/ranked` | 5 opponents: username, avatar, trophies, Orbit, already attacked; refresh cooldown | refresh list, attack with a chosen deck | `GET /matchmaking/opponents?mode=`, `POST /matchmaking/opponents/refresh`, `POST /matchmaking/opponents/{opponentId}/battle` | **gap** (G4). Errors: `OPPONENT_ALREADY_ATTACKED`, `MATCHMAKING_COOLDOWN`, `DECK_INVALID`. |
+| `/play/arena/fight/friend` | friends list | challenge a friend with a chosen deck | `GET /friends`, `POST /battles/friend` | 201 `PLAYED` (instant) or `PENDING` (challenge). |
+| `/play/arena/fight/challenges` | pending challenges received and sent, expiry | accept with a deck, reject, cancel | **gap** (G3) for the list; `POST /battles/{id}/accept`, `/reject`, `/cancel` | |
 | `/play/arena/battles/{battleId}` | result: winner, final Energy, Trophy change | rematch (Friend, Quick) | `GET /battles/{battleId}`, `GET /battles/{battleId}/result`, `POST /battles/{battleId}/rematch` | **gap** (G7). |
 | `/play/arena/battles/{battleId}/replay` | both decks, every clash and round: cards, ATK, DEF, advantage, Energy | play, pause, step | `GET /battles/{battleId}/replay` | **gap** (G7). Replays last 90 days: show a message when expired. |
 | `/play/arena/history` | past battles: mode, opponent, outcome, date | filter by mode and outcome | `GET /users/me/battles` | Paginated, newest first. |

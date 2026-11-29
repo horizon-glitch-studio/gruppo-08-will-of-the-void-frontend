@@ -149,14 +149,12 @@ export function ShipCollectionPage() {
                 <li key={item.card.id}>
                   {/* CARD: the PM's card component goes here. Until then, a plain text summary.
                       Data available on `item.card`: id, name, description, imageUrl, faction.name, rarity.name, attack, defense. */}
-                  <Link to={paths.collectionCard(item.card.id)}>{item.card.name}</Link>
+                  <Link to={paths.card(item.card.id)}>{item.card.name}</Link>{' '}
                   <p>
                     {item.card.faction.name} · {item.card.rarity.name} · ATK {item.card.attack} / DEF {item.card.defense}
                   </p>
-
                   {/* STYLE: number of copies owned. Shown only when there is more than one. */}
                   {item.quantity > 1 && <p>×{item.quantity}</p>}
-
                   {/* STYLE: Wanderer time left. `expiresAt` is null for every other rarity.
                       The rules say the time left must always be visible on the card.
                       For now it shows the date it leaves; a countdown ("2 days left") is up to the PM. */}

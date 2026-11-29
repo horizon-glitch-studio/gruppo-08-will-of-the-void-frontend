@@ -28,6 +28,8 @@
   --_fill: var(--color-surface);
   --_border: var(--border-width);
   --_cut: 1rem;
+  /* Space between the border and the content. Read by content that reaches the border, as the area menu illustrations */
+  --_padding: var(--space-s);
 
   --_glow: 12px;
   --_glow-strength: 35%;
@@ -40,7 +42,7 @@
 .panel-shape {
   display: block;
   position: relative;
-  padding: var(--space-s) calc(var(--_cut) + var(--space-s));
+  padding: var(--_padding) calc(var(--_cut) + var(--_padding));
   background: linear-gradient(to right, var(--_color), var(--_color-end));
   clip-path: var(--_outline);
 }
@@ -79,7 +81,7 @@
 }
 
 .panel[data-shape='chamfered'] .panel-shape {
-  padding: var(--space-s);
+  padding: var(--_padding);
 }
 
 .panel[data-tone='shop'] {

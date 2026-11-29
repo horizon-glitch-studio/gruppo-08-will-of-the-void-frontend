@@ -5,6 +5,7 @@ import { PlatformLayout } from '../layouts/PlatformLayout'
 import { RequireAuth } from '../layouts/RequireAuth'
 import { ArenaBattlePage } from '../pages/ArenaBattlePage'
 import { ArenaChallengesPage } from '../pages/ArenaChallengesPage'
+import { ArenaFightPage } from '../pages/ArenaFightPage'
 import { ArenaFriendPage } from '../pages/ArenaFriendPage'
 import { ArenaHistoryPage } from '../pages/ArenaHistoryPage'
 import { ArenaLeaderboardPage } from '../pages/ArenaLeaderboardPage'
@@ -27,6 +28,7 @@ import { SettingsPage } from '../pages/SettingsPage'
 import { StoryPage } from '../pages/StoryPage'
 import { TutorialPage } from '../pages/TutorialPage'
 import { ShipCollectionCardPage } from '../pages/ShipCollectionCardPage'
+import { ShipPage } from '../pages/ShipPage'
 import { ShipCollectionPage } from '../pages/ShipCollectionPage'
 import { ShipDeckEditorPage } from '../pages/ShipDeckEditorPage'
 import { ShipDecksPage } from '../pages/ShipDecksPage'
@@ -35,7 +37,9 @@ import { ShipTradeNewPage } from '../pages/ShipTradeNewPage'
 import { ShipTradesPage } from '../pages/ShipTradesPage'
 import { ShopHistoryPage } from '../pages/ShopHistoryPage'
 import { ShopPackOpeningPage } from '../pages/ShopPackOpeningPage'
+import { ShopPacksPage } from '../pages/ShopPacksPage'
 import { ShopPage } from '../pages/ShopPage'
+import { ShopShardsPage } from '../pages/ShopShardsPage'
 import { meta } from './meta'
 
 /** Development only: card preview with the mock catalog, no session needed. Left out of the production build. */
@@ -71,6 +75,8 @@ export const router = createBrowserRouter(
               path: 'shop',
               children: [
                 { index: true, element: <ShopPage />, handle: meta.shop },
+                { path: 'packs', element: <ShopPacksPage />, handle: meta.shopPacks },
+                { path: 'shards', element: <ShopShardsPage />, handle: meta.shopShards },
                 { path: 'openings/:openingId', element: <ShopPackOpeningPage />, handle: meta.packOpening },
                 { path: 'history', element: <ShopHistoryPage />, handle: meta.shopHistory },
               ],
@@ -78,9 +84,9 @@ export const router = createBrowserRouter(
             {
               path: 'ship',
               children: [
-                { index: true, element: <Navigate to="collection" replace /> },
-                { path: 'collection', element: <ShipCollectionPage />, handle: meta.collection },
-                { path: 'collection/:cardId', element: <ShipCollectionCardPage />, handle: meta.collectionCard },
+                { index: true, element: <ShipPage />, handle: meta.ship },
+                { path: 'cards', element: <ShipCollectionPage />, handle: meta.cards },
+                { path: 'cards/:cardId', element: <ShipCollectionCardPage />, handle: meta.card },
                 { path: 'decks', element: <ShipDecksPage />, handle: meta.decks },
                 { path: 'decks/new', element: <ShipDeckEditorPage />, handle: meta.deckNew },
                 { path: 'decks/:deckId', element: <ShipDeckEditorPage />, handle: meta.deckEditor },
@@ -93,10 +99,16 @@ export const router = createBrowserRouter(
               path: 'arena',
               children: [
                 { index: true, element: <ArenaPage />, handle: meta.arena },
-                { path: 'quick', element: <ArenaQuickPage />, handle: meta.arenaQuick },
-                { path: 'ranked', element: <ArenaRankedPage />, handle: meta.arenaRanked },
-                { path: 'friend', element: <ArenaFriendPage />, handle: meta.arenaFriend },
-                { path: 'challenges', element: <ArenaChallengesPage />, handle: meta.challenges },
+                {
+                  path: 'fight',
+                  children: [
+                    { index: true, element: <ArenaFightPage />, handle: meta.fight },
+                    { path: 'quick', element: <ArenaQuickPage />, handle: meta.arenaQuick },
+                    { path: 'ranked', element: <ArenaRankedPage />, handle: meta.arenaRanked },
+                    { path: 'friend', element: <ArenaFriendPage />, handle: meta.arenaFriend },
+                    { path: 'challenges', element: <ArenaChallengesPage />, handle: meta.challenges },
+                  ],
+                },
                 { path: 'battles/:battleId', element: <ArenaBattlePage />, handle: meta.battle },
                 { path: 'battles/:battleId/replay', element: <ArenaReplayPage />, handle: meta.replay },
                 { path: 'history', element: <ArenaHistoryPage />, handle: meta.battleHistory },

@@ -20,10 +20,13 @@ export interface PageMeta {
 const hub: PageMeta = { title: 'Hub', path: paths.hub, isHub: true }
 
 const shop: PageMeta = { title: 'Shop', path: paths.shop, parent: hub }
-const collection: PageMeta = { title: 'Collection', path: paths.collection, parent: hub }
-const decks: PageMeta = { title: 'Decks', path: paths.decks, parent: hub }
-const trades: PageMeta = { title: 'Trades', path: paths.trades, parent: hub }
+const shopPacks: PageMeta = { title: 'Packs', path: paths.shopPacks, parent: shop }
+const ship: PageMeta = { title: 'Ship', path: paths.ship, parent: hub }
+const cards: PageMeta = { title: 'Cards', path: paths.cards, parent: ship }
+const decks: PageMeta = { title: 'Decks', path: paths.decks, parent: ship }
+const trades: PageMeta = { title: 'Trades', path: paths.trades, parent: ship }
 const arena: PageMeta = { title: 'Arena', path: paths.arena, parent: hub }
+const fight: PageMeta = { title: 'Fight', path: paths.arenaFight, parent: arena }
 const battle: PageMeta = { title: 'Battle', path: (params) => paths.battle(params.battleId ?? ''), parent: arena }
 const profile: PageMeta = { title: 'Profile', path: paths.profile, parent: hub, narrow: true }
 const community: PageMeta = { title: 'Community', path: paths.community, parent: hub }
@@ -32,10 +35,13 @@ const community: PageMeta = { title: 'Community', path: paths.community, parent:
 export const meta = {
   hub,
   shop,
-  packOpening: { title: 'Pack opening', parent: shop },
+  shopPacks,
+  shopShards: { title: 'Shards', parent: shop },
+  packOpening: { title: 'Pack opening', parent: shopPacks },
   shopHistory: { title: 'History', parent: shop },
-  collection,
-  collectionCard: { title: 'Card', parent: collection },
+  ship,
+  cards,
+  card: { title: 'Card', parent: cards },
   decks,
   deckNew: { title: 'New deck', parent: decks },
   deckEditor: { title: 'Deck editor', parent: decks },
@@ -43,10 +49,11 @@ export const meta = {
   tradeNew: { title: 'New trade', parent: trades },
   trade: { title: 'Trade', parent: trades },
   arena,
-  arenaQuick: { title: 'Quick match', parent: arena },
-  arenaRanked: { title: 'Ranked match', parent: arena },
-  arenaFriend: { title: 'Friend match', parent: arena },
-  challenges: { title: 'Challenges', parent: arena },
+  fight,
+  arenaQuick: { title: 'Quick match', parent: fight },
+  arenaRanked: { title: 'Ranked match', parent: fight },
+  arenaFriend: { title: 'Friend match', parent: fight },
+  challenges: { title: 'Challenges', parent: fight },
   battle,
   replay: { title: 'Replay', parent: battle },
   battleHistory: { title: 'Battle history', parent: arena },
