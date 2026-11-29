@@ -1,0 +1,265 @@
+/*
+ * Area menu: one card per destination, every gap --space-m.
+ * Narrow space: one column, illustration beside the text, every card the same (the featured one too). Wide space: cards side by side, illustration on top.
+ * Wide space: the cards are centered in the height left by the bars and the page header.
+ *
+ * Illustrations: square files cropped with object-fit. They reach the border of the card, clipped by its cut corners,
+ * and fade into the card with a mask on their box, so the image turns transparent toward the text.
+ * On the open sides the clip stays 2px outside the image: an edge drawn across the image would leave a thin line of its pixels.
+ */
+
+/* Takes the free height of the page (main is a flex column), used only by the featured layout. Elsewhere the content stays at the top */
+.menu {
+  container: area-menu / inline-size;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-l);
+  padding-block: var(--space-s);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-m);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Every card fills its grid cell */
+.card,
+.smallCard {
+  height: 100%;
+  color: var(--color-text);
+  text-decoration: none;
+  transition:
+    --_glow var(--duration-base) var(--ease-out),
+    --_glow-strength var(--duration-base) var(--ease-out);
+}
+
+.card > :global(.panel-shape),
+.smallCard > :global(.panel-shape) {
+  height: 100%;
+}
+
+/* --_bleed: distance from the content to the inner edge of the border, the illustration moves out by this much */
+.card {
+  --_bleed: calc(var(--_padding) - var(--_border));
+}
+
+/* Text */
+
+.text {
+  display: grid;
+  align-content: center;
+  gap: var(--space-3xs);
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--_color);
+  font-size: 1.5rem;
+}
+
+.title {
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-size: var(--text-h4);
+  font-weight: var(--weight-black);
+  line-height: var(--leading-tight);
+  text-transform: uppercase;
+}
+
+.description {
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+  line-height: var(--leading-normal);
+}
+
+.note {
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+}
+
+/*
+ * Illustration beside the text, on the right: 7rem wide, from the top to the bottom border, fading to the left.
+ * At least 4:3. A very tall card (long description, large text) makes it taller than 3:4: better than an edge in the middle of the card.
+ */
+.card :global(.panel-content) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7rem;
+  gap: var(--space-s);
+  height: 100%;
+}
+
+.media {
+  order: 2;
+  display: block;
+  position: relative;
+  min-height: calc((7rem + var(--_bleed)) * 3 / 4);
+  margin: calc(-1 * var(--_bleed)) calc(-1 * var(--_bleed)) calc(-1 * var(--_bleed)) 0;
+  overflow: hidden;
+  clip-path: polygon(-2px 0, calc(100% - var(--_cut)) 0, 100% var(--_cut), 100% calc(100% - var(--_cut)), calc(100% - var(--_cut)) 100%, -2px 100%);
+  /* The fade is on the box, not on the image: the zoom moves the image under it, so the fade always ends at 0% on the edge */
+  mask-image: linear-gradient(to left, black 45%, transparent);
+}
+
+/*
+ * The box gives the size, .zoom fills it and the image fills .zoom.
+ * The hover zoom moves the edges of .zoom out (inset) instead of scaling: a scale or transform puts the image on its own layer,
+ * and Safari then drops the glow (drop-shadow) of the card around it (WebKit bug 219729).
+ * The zoom is on a span, not on the image: Safari resolves the percentage height of an absolute image in a grid item
+ * against the wrong box (WebKit bug 245496), so the image would grow in width only.
+ */
+.zoom {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transition: inset var(--duration-base) var(--ease-out);
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Small destinations: same text as the others, without illustration */
+
+.smallCard :global(.panel-content) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  height: 100%;
+}
+
+.smallCard .text {
+  flex: 1;
+  min-width: 0;
+}
+
+/*
+ * Very narrow space, as a small screen with large text: no room beside the text, the illustration goes on top.
+ * Container queries in rem follow the text size, so this applies earlier when the text is larger.
+ */
+@container area-menu (width < 20rem) {
+  .card :global(.panel-content) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .media {
+    order: 0;
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+    margin: calc(-1 * var(--_bleed)) calc(-1 * var(--_bleed)) 0;
+    clip-path: polygon(var(--_cut) 0, calc(100% - var(--_cut)) 0, 100% var(--_cut), 100% calc(100% + 2px), 0 calc(100% + 2px), 0 var(--_cut));
+    mask-image: linear-gradient(to top, transparent, black 45%);
+  }
+
+  .text {
+    position: relative;
+    margin-top: calc(-1 * var(--space-l));
+  }
+}
+
+/*
+ * Wide space: cards side by side, illustration on top.
+ * The list takes the free height of the page, never more than its cards need. Size container: its content adds nothing
+ * to the height of the page, so a low page shrinks the illustrations instead of scrolling.
+ * Rows go from 0 up to their content (a square illustration and its text, the small cards at their own height);
+ * past that, the rows are centered in the list (align-content). The cards of a row are equally tall.
+ */
+@container area-menu (width >= 48rem) {
+  .list {
+    flex: 1;
+    container-type: size;
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: minmax(0, auto);
+    align-content: center;
+  }
+
+  .small {
+    grid-column: 1 / -1;
+  }
+
+  /* Cards with an illustration: containers, the illustration is sized on the card width (cqi) */
+  .list > li:not(.featured, .small) {
+    container-type: inline-size;
+  }
+
+  /* Illustration and text in a column: the illustration takes the height the text leaves, cropped by object-fit */
+  .card :global(.panel-content) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Square at most (the card width without the two borders), smaller when the page is low */
+  .media {
+    order: 0;
+    flex: 1 1 auto;
+    height: calc(100cqi - 2 * var(--_border));
+    min-height: 0;
+    margin: calc(-1 * var(--_bleed)) calc(-1 * var(--_bleed)) 0;
+    clip-path: polygon(var(--_cut) 0, calc(100% - var(--_cut)) 0, 100% var(--_cut), 100% calc(100% + 2px), 0 calc(100% + 2px), 0 var(--_cut));
+    mask-image: linear-gradient(to top, transparent, black 45%);
+  }
+
+  .text {
+    position: relative;
+    align-content: start;
+    margin-top: calc(-1 * var(--space-l));
+  }
+
+  .smallCard .text {
+    margin-top: 0;
+  }
+
+  /*
+   * Featured layout, columns 4fr 3fr: one row per card beside the featured one (--_beside, set by AreaMenu).
+   * The featured card takes the left column across those rows, as tall as the cards beside it.
+   */
+  .list[data-featured] {
+    grid-template-columns: 4fr 3fr;
+    grid-template-rows: repeat(var(--_beside), minmax(0, auto));
+  }
+
+  .list[data-featured] > li {
+    grid-column: 2;
+  }
+
+  /* Size container: its content adds nothing to the rows, so the cards beside it set the height */
+  .list[data-featured] > .featured {
+    grid-row: 1 / -1;
+    grid-column: 1;
+    container-type: size;
+  }
+
+  /* Featured illustration: the height the text leaves, whatever its shape */
+  .featured .media {
+    flex: 1 1 0;
+    height: auto;
+  }
+}
+
+@media (hover: hover) {
+  .card:hover,
+  .smallCard:hover {
+    --_glow: 22px;
+    --_glow-strength: 65%;
+  }
+
+  /* 4% larger, 2% past each edge: inset in % follows the height for top and bottom and the width for the sides, so it stays centered */
+  .card:hover .zoom {
+    inset: -2%;
+  }
+}

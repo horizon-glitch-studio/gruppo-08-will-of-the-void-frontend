@@ -12,7 +12,10 @@ export type PanelProps<E extends ElementType> = {
   as?: E
   shape?: PanelShape
   tone?: Tone
-  /** Inner wrappers as span instead of div: needed when the Panel is a button or a link. */
+  /**
+   * Inner wrappers as span instead of div, for content that allows only inline elements: a button, or a link inside a paragraph.
+   * A link inside a block (a list item, a section) can keep the div wrappers, and hold headings and paragraphs.
+   */
   inline?: boolean
   className?: string
   children: ReactNode
