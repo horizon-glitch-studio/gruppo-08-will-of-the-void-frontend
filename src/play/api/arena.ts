@@ -3,12 +3,12 @@ import { queryString, type ApiId, type PageQuery, type PageResponse } from '@/sh
 import type { Orbit } from '@/shared/orbits'
 
 type MatchmakingMode = 'QUICK' | 'RANKED'
-type BattleMode = 'FRIEND' | MatchmakingMode
+export type BattleMode = 'FRIEND' | MatchmakingMode
 type BattleStatus = 'PENDING' | 'REJECTED' | 'EXPIRED' | 'CANCELLED' | 'PLAYED'
 type BattleOutcome = 'CHALLENGER_WIN' | 'OPPONENT_WIN' | 'DRAW'
 type PlayerRef = { id: number; username: string }
 
-interface Battle {
+export interface Battle {
   id: number
   mode: BattleMode
   status: BattleStatus
@@ -33,7 +33,7 @@ interface BattleFilters extends PageQuery {
   to?: string
 }
 
-interface BattleResult {
+export interface BattleResult {
   battleId: number
   mode: BattleMode
   outcome: BattleOutcome
