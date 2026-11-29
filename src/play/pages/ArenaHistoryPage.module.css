@@ -1,0 +1,132 @@
+.filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xs);
+  max-inline-size: 32rem;
+}
+
+.filters select {
+  min-inline-size: 0;
+  width: 100%;
+}
+
+.battles {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+}
+
+.battle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'identity action' 'score score';
+  align-items: center;
+  gap: var(--space-xs) var(--space-s);
+}
+
+.identity {
+  grid-area: identity;
+}
+
+.rival,
+.summary,
+.score,
+.score dd {
+  margin: 0;
+}
+
+.rival a {
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+  text-decoration-color: var(--color-link);
+  text-underline-offset: 0.2em;
+}
+
+.identity time,
+.summary,
+.score dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3xs) var(--space-2xs);
+  font-weight: var(--weight-semibold);
+}
+
+.outcome {
+  padding: 0.1em 0.55em;
+  border-radius: 1em;
+  color: var(--outcome-color, var(--color-text));
+  background: color-mix(in srgb, var(--outcome-color, var(--color-link)) 12%, var(--color-surface));
+}
+
+.outcome[data-outcome='WIN'],
+.score [data-change='gain'] {
+  --outcome-color: var(--color-success);
+}
+
+.outcome[data-outcome='LOSS'],
+.score [data-change='loss'] {
+  --outcome-color: var(--color-danger);
+}
+
+.score {
+  grid-area: score;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xs);
+  padding-block-start: var(--space-xs);
+  border-block-start: 1px solid var(--color-border);
+  font-variant-numeric: tabular-nums;
+}
+
+.score > div + div {
+  padding-inline-start: var(--space-xs);
+  border-inline-start: 1px solid var(--color-border);
+}
+
+.score dt {
+  margin-block-end: var(--space-3xs);
+  font-size: var(--text-xs);
+}
+
+.score dd {
+  color: var(--outcome-color, var(--color-text));
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+}
+
+.action {
+  grid-area: action;
+}
+
+.action :global(.button-label) {
+  flex-direction: row-reverse;
+}
+
+@media (max-width: 25rem) {
+  .action :global(.button-label) > [aria-hidden] {
+    display: none;
+  }
+
+  .action :global(.button-text) {
+    font-size: var(--text-sm);
+  }
+}
+
+@media (min-width: 51rem) {
+  .battle {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.8fr) auto;
+    grid-template-areas: 'identity score action';
+  }
+
+  .score {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+}

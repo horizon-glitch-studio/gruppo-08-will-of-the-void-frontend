@@ -1,0 +1,122 @@
+.result {
+  width: 100%;
+  max-inline-size: 56rem;
+  margin-inline: auto;
+}
+
+.panel {
+  --_padding: clamp(var(--space-s), 4vw, var(--space-l));
+  --_fill: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface) 78%);
+}
+
+.hero {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2xs);
+  padding-block: var(--space-s) var(--space-m);
+  text-align: center;
+}
+
+.hero > *,
+.note {
+  margin: 0;
+}
+
+.mode {
+  padding: 0.2em 0.75em;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-s);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.hero h2 {
+  font-size: clamp(1.45rem, 4vw, 2.65rem);
+  text-wrap: balance;
+}
+
+.hero[data-outcome='WIN'] h2 {
+  color: var(--color-success);
+}
+
+.hero[data-outcome='LOSS'] h2 {
+  color: var(--color-danger);
+}
+
+.opponent {
+  color: var(--color-text-muted);
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.scores {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2xs);
+  inline-size: min(100%, 28rem);
+  margin-block-start: var(--space-s);
+}
+
+.scores p,
+.facts > div {
+  padding: var(--space-xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+}
+
+.scores p {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: var(--space-3xs);
+  padding-inline: var(--space-3xs);
+  margin: 0;
+}
+
+.scores p > span {
+  grid-column: 1;
+  line-height: 1.25;
+}
+
+.scores p > span:last-child {
+  grid-row: 1;
+  font-size: clamp(2rem, 8vw, 3.4rem);
+  font-weight: var(--weight-bold);
+}
+
+.versus {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--space-xs);
+  padding-block-start: var(--space-m);
+  margin: 0;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.facts > div {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3xs);
+}
+
+.facts dt,
+.note {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+}
+
+.actions {
+  justify-content: center;
+}
