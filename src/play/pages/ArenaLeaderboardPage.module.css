@@ -1,0 +1,113 @@
+.season {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-s);
+}
+
+.season h2,
+.season p,
+.rewards dl {
+  margin: 0;
+}
+
+.seasonIcon {
+  color: var(--color-link);
+}
+
+.muted,
+.standings small {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.filter {
+  width: min(100%, 24rem);
+}
+
+.rewards summary {
+  padding-block: var(--space-2xs);
+  cursor: pointer;
+  font-weight: var(--weight-semibold);
+}
+
+.rewards dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-m);
+  margin-block-start: var(--space-xs);
+}
+
+.rewards dd {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.standings {
+  --_padding: var(--space-s);
+}
+
+.standings table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.standings :is(th, td) {
+  padding: var(--space-xs);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.standings thead th {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.standings tbody tr {
+  border-block-start: 1px solid var(--color-border);
+}
+
+.standings tr > :last-child {
+  text-align: end;
+}
+
+.standings small {
+  display: block;
+  font-weight: var(--weight-regular);
+}
+
+.seasonPanel {
+  --_fill: radial-gradient(ellipse at 0 0, var(--color-surface-raised), var(--color-surface) 68%);
+  --_glow-strength: 22%;
+}
+
+.rewards {
+  border-block-start: 1px solid var(--color-border);
+}
+
+.standings tbody a {
+  color: var(--color-text);
+  text-decoration-color: var(--color-link);
+  text-underline-offset: 0.2em;
+}
+
+.standings .rank {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+
+.rank[data-leading] {
+  color: var(--color-noble-gas);
+}
+
+.standings tbody td:last-child {
+  font-weight: var(--weight-semibold);
+}
+
+.standings tr[data-current] {
+  background: linear-gradient(90deg, var(--color-surface-raised), var(--color-surface));
+}
+
+.standings tr[data-current] > :first-child {
+  box-shadow: inset 3px 0 var(--color-accent);
+}
