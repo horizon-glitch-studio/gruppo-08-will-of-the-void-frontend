@@ -92,25 +92,43 @@
 
 /* ---------- Art and border ---------- */
 
-/* The whole card, cut at the corners like the border */
+/* Art zoom: 0 everywhere; a page sets it on hover (e.g. the card grid of the Ship). Registered so it can transition */
+@property --_zoom {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+/*
+ * The whole card, cut at the corners like the border. A box that holds the image (CardFace) or stays empty (no image, card back).
+ * The zoom moves the edges of the box out (inset) and the image fills it. Not scale: a scaled image gets its own layer,
+ * and Safari then draws the glass blur and the rarity glow on top of it badly (WebKit bug 219729).
+ * Not the size of the image itself: Safari ignores a percentage height on an absolute image and grows it in width only.
+ */
 .game-card-art {
   position: absolute;
-  inset: 0;
+  inset: calc(var(--_zoom) * -1);
   z-index: -2;
+  background: radial-gradient(circle at 50% 35%, color-mix(in oklch, var(--_from) 35%, transparent), transparent 70%), var(--color-bg);
+  /* The box grows by --_zoom on every side and the shape moves in by the same amount: the art zooms, the cut corners stay put */
+  clip-path: polygon(
+    var(--_zoom) calc(var(--_zoom) + var(--_cut)),
+    calc(var(--_zoom) + var(--_cut)) var(--_zoom),
+    calc(100% - var(--_zoom) - var(--_cut)) var(--_zoom),
+    calc(100% - var(--_zoom)) calc(var(--_zoom) + var(--_cut)),
+    calc(100% - var(--_zoom)) calc(100% - var(--_zoom) - var(--_cut)),
+    calc(100% - var(--_zoom) - var(--_cut)) calc(100% - var(--_zoom)),
+    calc(var(--_zoom) + var(--_cut)) calc(100% - var(--_zoom)),
+    var(--_zoom) calc(100% - var(--_zoom) - var(--_cut))
+  );
+  transition: --_zoom var(--duration-base) var(--ease-out);
+}
+
+.game-card-art-image {
+  display: block;
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
-  background: radial-gradient(circle at 50% 35%, color-mix(in oklch, var(--_from) 35%, transparent), transparent 70%), var(--color-bg);
-  clip-path: polygon(
-    0 var(--_cut),
-    var(--_cut) 0,
-    calc(100% - var(--_cut)) 0,
-    100% var(--_cut),
-    100% calc(100% - var(--_cut)),
-    calc(100% - var(--_cut)) 100%,
-    var(--_cut) 100%,
-    0 calc(100% - var(--_cut))
-  );
 }
 
 .game-card-frame {

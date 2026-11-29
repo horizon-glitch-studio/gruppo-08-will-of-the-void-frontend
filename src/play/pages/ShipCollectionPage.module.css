@@ -64,6 +64,17 @@
   border-radius: var(--radius-s);
 }
 
+/* The art zooms inside the card. Not for departed Wanderers: they are no longer playable */
+@media (hover: hover) {
+  .item:not([data-left]) .cardLink:hover :global(.game-card-art) {
+    --_zoom: 4cqi;
+  }
+}
+
+.item:not([data-left]) .cardLink:focus-visible :global(.game-card-art) {
+  --_zoom: 4cqi;
+}
+
 .cardLink:focus-visible {
   outline: 2px solid var(--color-ship);
   outline-offset: 4px;
