@@ -18,7 +18,7 @@ export function ShopPackOpeningPage() {
       {status === 'success' && (
         <>
           {/* STYLE: intro text from the Figma ("Five answers to your call"), in the Void's voice. */}
-          <p>All five drawn cards join your collection. Duplicates remain as copies.</p>
+          <p>The drawn cards join your collection. Duplicates remain as copies.</p>
 
           {/* STYLE: list of the drawn cards, one per slot. The opening animation is up to the PM.
               NOTE: the list is an <ol> because the order of the slots matters, but the API does not return the slot number,

@@ -1,18 +1,29 @@
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { useParams } from 'react-router'
 import { cardsService } from '@/shared/api/cards'
+import { formatDate, formatDateTime } from '@/shared/dates'
 import { ErrorBox } from '@/shared/components/ErrorBox'
+import { CardFace } from '@/shared/components/card/CardFace'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
+import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { collectionService } from '../api/collection'
+import { usePageTitle } from '../hooks/usePageTitle'
+
+/** Bonus of an advantage, for example "+3 ATK". */
+function bonus({ type, value }: { type: string; value: number }) {
+  return `+${value} ${type === 'ATTACK' ? 'ATK' : type === 'DEFENSE' ? 'DEF' : type}`
+}
 
 /** Card screen: one owned card in detail, with its copies and the factions it prevails over or is overpowered by. */
 export function ShipCollectionCardPage() {
   const { cardId = '' } = useParams()
+  const { user } = useCurrentUser()
   const load = useCallback((signal: AbortSignal) => collectionService.get(cardId, signal), [cardId])
   const { status, data, errorMessage, reload } = useApiQuery(load)
+  usePageTitle(status === 'success' ? data.card.name : undefined)
 
   // Factions and advantages come from the public game rules. If this call fails, the page still shows the card
-  // and only the "Strong against / Weak against" block is left out.
+  // and only the matchups are left out.
   const gameData = useApiQuery(cardsService.getGameData)
 
   const card = status === 'success' ? data.card : undefined
@@ -21,61 +32,53 @@ export function ShipCollectionCardPage() {
   const nameOf = (factionId: number) => factions.find((faction) => faction.id === factionId)?.name ?? ''
 
   // Inert factions (Gem, Noble Gas) never give or receive an advantage, so both lists are empty for them.
-  const prevailsOver = card ? advantages.filter((item) => item.dominantFactionId === card.faction.id).map((item) => nameOf(item.dominatedFactionId)) : []
-  const overpoweredBy = card ? advantages.filter((item) => item.dominatedFactionId === card.faction.id).map((item) => nameOf(item.dominantFactionId)) : []
+  const prevailsOver = card ? advantages.filter((item) => item.dominantFactionId === card.faction.id).map((item) => `${nameOf(item.dominatedFactionId)} (${bonus(item)})`) : []
+  const overpoweredBy = card ? advantages.filter((item) => item.dominatedFactionId === card.faction.id).map((item) => `${nameOf(item.dominantFactionId)} (${bonus(item)})`) : []
+  const [now] = useState(Date.now)
+  const left = data?.expiresAt && new Date(data.expiresAt).getTime() < now
 
-  // TODO(PM): page title = card name, needs PageHeader support
   return (
     <section>
       {status === 'loading' && <output>Loading…</output>}
 
-      {/* STYLE: error state with a "Try again" button. A card the Summoner does not own gives a "could not be found" message. */}
+      {/* A card the Summoner does not own gives a "could not be found" message. */}
       {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
 
       {status === 'success' && (
         <>
-          {/* CARD: the PM's card component goes here, in its large version.
-              Until then, a plain text summary.
-              Data available on `data.card`: id, name, description, imageUrl, faction.name, rarity.name, attack, defense. */}
-          {/* TODO: cardImage() + imageAlt when the cards branch is merged */}
-          <h2>{data.card.name}</h2>
-          <p>
-            {data.card.faction.name} · {data.card.rarity.name}
-          </p>
-          <p>
-            ATK {data.card.attack} / DEF {data.card.defense}
-          </p>
+          <CardFace card={data.card} headingLevel={2} sizes="(min-width: 40rem) 20rem, 80vw" loading="eager" />
 
-          {/* STYLE: description text. It can be empty. */}
-          {data.card.description && <p>{data.card.description}</p>}
-
-          {/* STYLE: copies owned and the date the card arrived. */}
           <p>
             Copies owned: {data.quantity}
             <br />
-            Arrived on <time dateTime={data.acquiredAt}>{new Date(data.acquiredAt).toLocaleDateString('en-US')}</time>
+            Arrived on <time dateTime={data.acquiredAt}>{formatDate(data.acquiredAt, user.timezone)}</time>
           </p>
 
-          {/* STYLE: Wanderer time left. `expiresAt` is null for every other rarity.
-              The rules say the time left must always be visible. For now it shows the date it leaves:
-              a countdown ("2 days left") is up to the PM. */}
+          {/* Wanderer time left: expiresAt is null for every other rarity. The rules say it must always be visible. */}
           {data.expiresAt && (
             <p>
-              Leaves on <time dateTime={data.expiresAt}>{new Date(data.expiresAt).toLocaleString('en-US')}</time>
+              {left ? 'Left on' : 'Leaves on'} <time dateTime={data.expiresAt}>{formatDateTime(data.expiresAt, user.timezone)}</time>
             </p>
           )}
 
-          {/* STYLE: faction matchups. Only shown for elemental factions. The bonus value (+3 ATK) is still to be
-              confirmed by tests in the game rules, so it is not written here. */}
+          {/* Faction matchups, with the terms of the rules. Only elemental factions have them. */}
           {(prevailsOver.length > 0 || overpoweredBy.length > 0) && (
-            <section aria-label="Faction matchups">
-              <h2>Matchups</h2>
-              <p>Strong against: {prevailsOver.join(', ')}</p>
-              <p>Weak against: {overpoweredBy.join(', ')}</p>
+            <section aria-labelledby="matchups">
+              <h2 id="matchups" className="h3">
+                Matchups
+              </h2>
+              {prevailsOver.length > 0 && (
+                <p>
+                  <span aria-hidden="true">▲ </span>Prevails over: {prevailsOver.join(', ')}
+                </p>
+              )}
+              {overpoweredBy.length > 0 && (
+                <p>
+                  <span aria-hidden="true">▼ </span>Overpowered by: {overpoweredBy.join(', ')}
+                </p>
+              )}
             </section>
           )}
-
-          {/* NOTE: not available yet, because the API does not support it: which of the Summoner's decks contain this card. */}
         </>
       )}
     </section>

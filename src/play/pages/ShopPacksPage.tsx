@@ -4,6 +4,7 @@ import { ErrorBox } from '@/shared/components/ErrorBox'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
+import { formatDate } from '@/shared/dates'
 import { shopService } from '../api/shop'
 import { paths } from '../routes/paths'
 
@@ -66,7 +67,7 @@ export function ShopPacksPage() {
               {/* Event pack only: end date and Wanderer cards. Not in the Figma, remove if not wanted. */}
               {pack.availableUntil && (
                 <p>
-                  {ended ? 'Ended on' : 'Available until'} {new Date(pack.availableUntil).toLocaleDateString('en-US')}
+                  {ended ? 'Ended on' : 'Available until'} {formatDate(pack.availableUntil, user.timezone)}
                 </p>
               )}
               {pack.eventCards.length > 0 && <p>Wanderers: {pack.eventCards.map((card) => card.name).join(', ')}</p>}
