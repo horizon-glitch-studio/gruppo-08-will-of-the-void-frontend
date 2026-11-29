@@ -8,6 +8,7 @@ import { AreaMenu } from '../components/AreaMenu'
 import { DeckSelect } from '../components/DeckSelect'
 import { areaImages } from '../content/areaImages'
 import { useDeckParam, withDeck } from '../hooks/useDeckParam'
+import { useReceivedChallengesCount } from '../hooks/usePendingCounts'
 import { paths } from '../routes/paths'
 
 const icon = { size: 24, weight: 'bold' } as const
@@ -27,6 +28,7 @@ export function ArenaFightPage() {
   const { status, data: decks, errorMessage, reload } = useApiQuery(decksService.list)
   const [chosenId, setChosenId] = useDeckParam()
   const [now] = useState(Date.now)
+  const challenges = useReceivedChallengesCount()
 
   if (status === 'loading') return <output>Loading…</output>
   if (status === 'error') return <ErrorBox message={errorMessage} onRetry={reload} />
@@ -79,6 +81,7 @@ export function ArenaFightPage() {
           description: 'Requests you sent and received.',
           icon: <HourglassMediumIcon {...icon} />,
           size: 'small',
+          badge: challenges ? { count: challenges, label: 'challenges waiting for your answer' } : undefined,
         },
       ]}
     >

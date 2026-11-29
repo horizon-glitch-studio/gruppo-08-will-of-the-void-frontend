@@ -55,7 +55,7 @@ Every `/play` route needs login, except Account access.
 
 | Route | Data shown | Actions | Endpoints | Notes |
 | --- | --- | --- | --- | --- |
-| `/play` | top bar; pending challenges and trades as badges on Arena and Ship | open Story and Tutorial | `GET /users/me`, `GET /users/me/notifications/unread-count` | Tutorial is client-side. |
+| `/play` | top bar; pending challenges and trades as badges on Arena and Ship (TBD: today only on the area menus) | open Story and Tutorial | `GET /users/me`, `GET /users/me/notifications/unread-count` | Tutorial is client-side. |
 
 ### Shop and packs
 
@@ -71,7 +71,7 @@ Every `/play` route needs login, except Account access.
 
 | Route | Data shown | Actions | Endpoints | Notes |
 | --- | --- | --- | --- | --- |
-| `/play/ship` | menu: Cards, Decks, Trades | open a section | – | Area menu (`AreaMenu`). |
+| `/play/ship` | menu: Cards, Decks, Trades; trades waiting for an answer as a badge | open a section | `GET /trades?direction=incoming&status=PENDING&size=1` (`totalItems`) | Area menu (`AreaMenu`). |
 | `/play/ship/cards` | collection: card, quantity, `expiresAt` (Wanderer time left); **Archive** tab: departed Wanderers with departure date | filter by faction, rarity, name; switch tab | `GET /users/me/collection`, `GET /users/me/archive`, `GET /game-data` | Filters: `factionId`, `rarityId`, `availableInDeck`. Name search: see G13. Archive tab in the URL (`?tab=archive`) so it can be linked. |
 | `/play/ship/cards/{cardId}` | card details, quantity, dates | – | `GET /users/me/collection/{cardId}` | |
 | `/play/ship/decks` | decks: name, status, `totalCards`, `isDefenseDeck`, `validationErrors` | set or remove defense deck, delete | `GET /users/me/decks`, `PUT`/`DELETE /users/me/decks/{deckId}/defense`, `DELETE /users/me/decks/{deckId}` | Max 20 decks (`DECK_LIMIT_REACHED`). `DEFENSE_DECK_INVALID` if the deck is not `VALID`. |
@@ -84,8 +84,8 @@ Every `/play` route needs login, except Account access.
 
 | Route | Data shown | Actions | Endpoints | Notes |
 | --- | --- | --- | --- | --- |
-| `/play/arena` | menu: Fight, Leaderboard, Battle history | open a section | – | Area menu (`AreaMenu`). |
-| `/play/arena/fight` | attacking deck; modes Ranked, Quick, Friend; Challenges; defense deck status; shield until | choose a mode | `GET /users/me` (`defenseDeckId`, `protectedUntil`), `GET /users/me/decks/{id}` | Ranked needs a valid defense deck. |
+| `/play/arena` | menu: Fight, Leaderboard, Battle history; challenges received as a badge on Fight | open a section | `GET /users/me/battles?status=PENDING&size=100` | Area menu (`AreaMenu`). The received challenges are the PENDING battles where the player is the opponent: the backend has no filter for them. |
+| `/play/arena/fight` | attacking deck; modes Ranked, Quick, Friend; Challenges with the received ones as a badge; defense deck status; shield until | choose a mode | `GET /users/me` (`defenseDeckId`, `protectedUntil`), `GET /users/me/decks/{id}` | Ranked needs a valid defense deck. |
 | `/play/arena/fight/quick`, `/play/arena/fight/ranked` | 5 opponents: username, avatar, trophies, Orbit, already attacked; refresh cooldown | refresh list, attack with a chosen deck | `GET /matchmaking/opponents?mode=`, `POST /matchmaking/opponents/refresh`, `POST /matchmaking/opponents/{opponentId}/battle` | **gap** (G4). Errors: `OPPONENT_ALREADY_ATTACKED`, `MATCHMAKING_COOLDOWN`, `DECK_INVALID`. |
 | `/play/arena/fight/friend` | friends list | challenge a friend with a chosen deck | `GET /friends`, `POST /battles/friend` | 201 `PLAYED` (instant) or `PENDING` (challenge). |
 | `/play/arena/fight/challenges` | pending challenges received and sent, expiry | accept with a deck, reject, cancel | **gap** (G3) for the list; `POST /battles/{id}/accept`, `/reject`, `/cancel` | |
