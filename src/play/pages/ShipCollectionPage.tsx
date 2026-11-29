@@ -2,8 +2,11 @@ import { useCallback } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { cardsService } from '@/shared/api/cards'
 import { ErrorBox } from '@/shared/components/ErrorBox'
+import { formatDate, formatDateTime } from '@/shared/dates'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
+import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { collectionService } from '../api/collection'
+import { plural } from '../labels'
 import { paths } from '../routes/paths'
 
 const PAGE_SIZE = 20
@@ -18,6 +21,8 @@ function toInt(value: string | null) {
 /** Collection screen: owned cards with filters, and the Archive tab with the Wanderers that left. */
 export function ShipCollectionPage() {
   const [params, setParams] = useSearchParams()
+  const { user } = useCurrentUser()
+  const timeZone = user?.timezone
 
   // Everything the user chooses lives in the URL (?tab=archive&factionId=2&rarityId=3&page=1),
   // so a filtered view can be linked, reloaded and reached with the back button.
@@ -26,6 +31,7 @@ export function ShipCollectionPage() {
   const rarityId = toInt(params.get('rarityId'))
   const availableInDeck = params.get('availableInDeck') === 'true'
   const page = toInt(params.get('page'))
+  const hasFilters = factionId !== undefined || rarityId !== undefined || availableInDeck
 
   /** Changes some URL parameters. A value of undefined removes the parameter. */
   function update(changes: Record<string, string | undefined>) {
@@ -110,7 +116,7 @@ export function ShipCollectionPage() {
               - sort by name, rarity, ATK or DEF (the old design doc asked for it);
               - filter by ATK/DEF values.
               If the PM wants them in the design, the backend must add them first. */}
-          {(factionId !== undefined || rarityId !== undefined || availableInDeck) && (
+          {hasFilters && (
             // STYLE: "clear filters" action, shown only when a filter is active.
             <button type="button" onClick={() => update({ factionId: undefined, rarityId: undefined, availableInDeck: undefined, page: undefined })}>
               Clear filters
@@ -133,13 +139,12 @@ export function ShipCollectionPage() {
         <>
           {/* STYLE: how many cards are shown. `totalItems` counts distinct cards, not copies. */}
           <p>
-            {data.result.totalItems} {archive ? 'archived cards' : 'cards'}
+            {data.result.totalItems} {plural(data.result.totalItems, archive ? 'archived card' : 'card')}
           </p>
 
           {data.result.items.length === 0 && (
             // STYLE: empty state. The text is a placeholder: the Void's voice can be used here.
-            // Without filters on the Cards tab this means the Summoner owns nothing, which should not happen (starter deck).
-            <p>{archive ? 'No Wanderer has left your Ship yet.' : 'No cards match these filters.'}</p>
+            <p>{archive ? 'No Wanderer has left your Ship yet.' : hasFilters ? 'No cards match these filters.' : 'You have no cards yet. Open a pack in the Shop.'}</p>
           )}
 
           {/* STYLE: grid of cards. */}
@@ -149,20 +154,27 @@ export function ShipCollectionPage() {
                 <li key={item.card.id}>
                   {/* CARD: the PM's card component goes here. Until then, a plain text summary.
                       Data available on `item.card`: id, name, description, imageUrl, faction.name, rarity.name, attack, defense. */}
-                  <Link to={paths.card(item.card.id)}>{item.card.name}</Link>{' '}
+                  <Link to={paths.card(item.card.id)}>{item.card.name}</Link>
                   <p>
                     {item.card.faction.name} · {item.card.rarity.name} · ATK {item.card.attack} / DEF {item.card.defense}
                   </p>
+
                   {/* STYLE: number of copies owned. Shown only when there is more than one. */}
                   {item.quantity > 1 && <p>×{item.quantity}</p>}
+
                   {/* STYLE: Wanderer time left. `expiresAt` is null for every other rarity.
                       The rules say the time left must always be visible on the card.
                       For now it shows the date it leaves; a countdown ("2 days left") is up to the PM. */}
-                  {item.expiresAt && (
-                    <p>
-                      Leaves on <time dateTime={item.expiresAt}>{new Date(item.expiresAt).toLocaleString('en-US')}</time>
-                    </p>
-                  )}
+                  {item.expiresAt &&
+                    (new Date(item.expiresAt) < new Date() ? (
+                      <p>
+                        Left on <time dateTime={item.expiresAt}>{formatDate(item.expiresAt, timeZone)}</time>
+                      </p>
+                    ) : (
+                      <p>
+                        Leaves on <time dateTime={item.expiresAt}>{formatDateTime(item.expiresAt, timeZone)}</time>
+                      </p>
+                    ))}
                 </li>
               ))}
             </ul>
@@ -179,8 +191,7 @@ export function ShipCollectionPage() {
                     {item.card.faction.name} · {item.card.rarity.name} · ATK {item.card.attack} / DEF {item.card.defense}
                   </p>
                   <p>
-                    Arrived <time dateTime={item.arrivedAt}>{new Date(item.arrivedAt).toLocaleDateString('en-US')}</time>, left{' '}
-                    <time dateTime={item.departedAt}>{new Date(item.departedAt).toLocaleDateString('en-US')}</time>
+                    Arrived <time dateTime={item.arrivedAt}>{formatDate(item.arrivedAt, timeZone)}</time>, left <time dateTime={item.departedAt}>{formatDate(item.departedAt, timeZone)}</time>
                   </p>
                 </li>
               ))}
