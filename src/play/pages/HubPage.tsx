@@ -1,6 +1,6 @@
 import { RocketLaunchIcon, ShoppingCartSimpleIcon } from '@phosphor-icons/react'
 import { ButtonLink } from '@/shared/components/Button'
-import { Starfield } from '../components/hub/Starfield'
+import { Starfield } from '../components/Starfield'
 import { StoryButton } from '../components/hub/StoryButton'
 import { VoidLink } from '../components/hub/VoidLink'
 import { paths } from '../routes/paths'
