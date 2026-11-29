@@ -59,14 +59,12 @@ export function ShipDecksPage() {
             {data.map((deck) => (
               <li key={deck.id}>
                 <Link to={paths.deck(deck.id)}>{deck.name}</Link>
-
                 {/* STYLE: deck status. The API sends INCOMPLETE, VALID or INVALID: only VALID decks can be played.
                     It should not rely on color alone. */}
                 <p>
                   {deckStatusLabel(deck.status)} · {deck.totalCards}
                   {deckSize !== undefined ? ` / ${deckSize}` : ''} cards
                 </p>
-
                 {deck.validationErrors.length > 0 && (
                   <ul>
                     {deck.validationErrors.map((error, index) => (
@@ -74,11 +72,9 @@ export function ShipDecksPage() {
                     ))}
                   </ul>
                 )}
-
                 {/* STYLE: defense deck badge. The defense deck is the one other Summoners face in Ranked:
                     without a valid one, the Summoner cannot play Ranked. */}
                 {deck.isDefenseDeck && <p>Defense deck</p>}
-
                 {/* STYLE: deck actions. All buttons are disabled while one request is running.
                     The deck name is hidden text for screen readers, so "Edit" and "Delete" say which deck they are about. */}
                 <Link to={paths.deck(deck.id)}>

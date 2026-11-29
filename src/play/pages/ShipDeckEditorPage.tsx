@@ -179,8 +179,7 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
           the PM can decide to show its name there. The API accepts at most 100 characters. */}
       <p>
         <label>
-          Deck name{' '}
-          <input name="name" value={name} maxLength={100} onChange={(event) => setName(event.target.value)} required aria-invalid={!!save.fieldErrors.name} />
+          Deck name <input name="name" value={name} maxLength={100} onChange={(event) => setName(event.target.value)} required aria-invalid={!!save.fieldErrors.name} />
         </label>
       </p>
       {save.fieldErrors.name && <p role="alert">{save.fieldErrors.name}</p>}
@@ -234,8 +233,7 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
       <section aria-labelledby={collectionId}>
         <h2 id={collectionId}>Add from collection</h2>
         <label>
-          Search cards{' '}
-          <input type="search" value={search} placeholder="Search by name…" onChange={(event) => setSearch(event.target.value)} />
+          Search cards <input type="search" value={search} placeholder="Search by name…" onChange={(event) => setSearch(event.target.value)} />
         </label>{' '}
         <label>
           Faction{' '}
@@ -259,10 +257,8 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
             ))}
           </select>
         </label>
-
         {/* STYLE: "Deck full" banner from the Figma. */}
         {deckFull && <p>Deck full. Remove a card to add another.</p>}
-
         {visibleOwned.length === 0 && <p>No cards match these filters.</p>}
         <ul>
           {visibleOwned.map((item) => {
