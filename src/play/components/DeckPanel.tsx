@@ -1,8 +1,8 @@
 import { useId } from 'react'
-import { cardImage } from '@/shared/api/card-images'
 import type { Card } from '@/shared/api/cards'
 import type { DeckStatus, Validation } from '../api/decks'
 import { deckErrorText, deckStatusLabel } from '../labels'
+import { CardThumb } from './CardThumb'
 import { CopyStepper } from './CopyStepper'
 import styles from './DeckPanel.module.css'
 import { DeckStatusIcon } from './DeckStatusIcon'
@@ -11,12 +11,6 @@ import { DeckStatusIcon } from './DeckStatusIcon'
 export type Counter = { name: string; count: number; limit?: number }
 
 export type Row = { card: Card; copies: number; max?: number; canAdd: boolean; playable: boolean }
-
-/** Small square crop of the card art, for the rows. Decorative: the name is written next to it. */
-function CardThumb({ card }: { card: Card }) {
-  const image = cardImage(card.imageUrl)
-  return <span className={styles.thumb}>{image && <img src={image.src} srcSet={image.srcSet} sizes="3rem" alt="" loading="lazy" decoding="async" />}</span>
-}
 
 /** One card as a compact row: art, name, rarity and faction, − copies +. Used for the deck and for the collection without images. */
 function CardRow({ row, onChange }: { row: Row; onChange: (copies: number) => void }) {

@@ -1,12 +1,18 @@
 import { useCallback } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { PlusIcon } from '@phosphor-icons/react'
+import { useSearchParams } from 'react-router'
+import { ButtonLink } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
+import { Field } from '@/shared/components/Field'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { tradesService } from '../api/trades'
+import { LinkTabs } from '../components/LinkTabs'
+import { Pagination } from '../components/Pagination'
 import { TradeItem, type TradeAction } from '../components/TradeItem'
 import { tradeStatusLabel } from '../labels'
 import { paths } from '../routes/paths'
+import styles from './ShipTradesPage.module.css'
 
 const PAGE_SIZE = 20
 const STATUSES = ['PENDING', 'ACCEPTED', 'REJECTED', 'CANCELLED', 'EXPIRED', 'FAILED'] as const
@@ -55,68 +61,49 @@ export function ShipTradesPage() {
   })
 
   return (
-    <section>
-      {/* STYLE: tabs "Received" / "Sent". They are links because the tab is in the URL.
-          The active one is marked with aria-current: the PM can style it with [aria-current='page']. */}
-      <nav aria-label="Trade direction">
-        <Link to={{ search: '' }} aria-current={direction === 'incoming' ? 'page' : undefined}>
-          Received
-        </Link>{' '}
-        <Link to={{ search: '?direction=outgoing' }} aria-current={direction === 'outgoing' ? 'page' : undefined}>
-          Sent
-        </Link>
-      </nav>
-      {/* STYLE: status filter and "New trade" action. */}
-      <label>
-        Status{' '}
-        <select value={status ?? ''} onChange={(event) => update({ status: event.target.value || undefined, page: undefined })}>
+    <div className={`column gap-m ${styles.page}`}>
+      <LinkTabs
+        label="Trade direction"
+        tone="ship"
+        tabs={[
+          { label: 'Received', to: { search: '' }, current: direction === 'incoming' },
+          { label: 'Sent', to: { search: '?direction=outgoing' }, current: direction === 'outgoing' },
+        ]}
+      />
+
+      <div className={styles.toolbar}>
+        <Field as="select" label="Status" value={status ?? ''} onChange={(event) => update({ status: event.target.value || undefined, page: undefined })}>
           <option value="">All</option>
           {STATUSES.map((item) => (
             <option key={item} value={item}>
               {tradeStatusLabel(item)}
             </option>
           ))}
-        </select>
-      </label>{' '}
-      <Link to={paths.tradeNew()}>New trade</Link>
+        </Field>
+        <ButtonLink to={paths.tradeNew()} variant="primary" tone="ship" icon={<PlusIcon size={20} weight="bold" />}>
+          New trade
+        </ButtonLink>
+      </div>
+
       {query.status === 'loading' && <output>Loading…</output>}
-      {/* STYLE: error state with a "Try again" button. */}
       {query.status === 'error' && <ErrorBox message={query.errorMessage} onRetry={query.reload} />}
       {query.status === 'success' && (
         <>
-          {query.data.items.length === 0 && (
-            // STYLE: empty state. The text is a placeholder: the Void's voice can be used here.
-            <p>{direction === 'incoming' ? 'No trades received.' : 'No trades sent.'}</p>
-          )}
+          {query.data.items.length === 0 && <p className={styles.empty}>{status ? 'No trades with this status.' : direction === 'incoming' ? 'No trades received.' : 'No trades sent.'}</p>}
 
-          {/* STYLE: list of trades. In the lore a traded creature moves to another Ship. */}
-          <ul>
+          {respond.errorMessage && <ErrorBox message={respond.errorMessage} />}
+
+          <ul className={styles.list}>
             {query.data.items.map((trade) => (
               <li key={trade.id}>
-                <TradeItem trade={trade} onRespond={(action) => void respond.run(trade.id, action)} pending={respond.pending} linkToDetail />
+                <TradeItem trade={trade} onRespond={(action) => void respond.run(trade.id, action)} pending={respond.pending} />
               </li>
             ))}
           </ul>
 
-          {/* STYLE: error of the last action. */}
-          {respond.errorMessage && <ErrorBox message={respond.errorMessage} />}
-
-          {/* STYLE: pagination. */}
-          {query.data.totalPages > 1 && (
-            <nav aria-label="Pagination">
-              <button type="button" disabled={query.data.page <= 0} onClick={() => update({ page: String(query.data.page - 1) })}>
-                Previous
-              </button>{' '}
-              <span>
-                Page {query.data.page + 1} of {query.data.totalPages}
-              </span>{' '}
-              <button type="button" disabled={query.data.page + 1 >= query.data.totalPages} onClick={() => update({ page: String(query.data.page + 1) })}>
-                Next
-              </button>
-            </nav>
-          )}
+          <Pagination page={query.data.page} totalPages={query.data.totalPages} tone="ship" onChange={(next) => update({ page: next === 0 ? undefined : String(next) })} />
         </>
       )}
-    </section>
+    </div>
   )
 }

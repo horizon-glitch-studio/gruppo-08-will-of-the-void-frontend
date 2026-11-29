@@ -26,21 +26,6 @@
   border-block-end: 1px solid color-mix(in oklch, var(--color-ship) 25%, transparent);
 }
 
-.thumb {
-  inline-size: 3rem;
-  block-size: 3rem;
-  overflow: hidden;
-  background: var(--color-surface-raised);
-}
-
-.thumb img {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-  object-position: 50% 25%;
-}
-
 .rowText {
   display: flex;
   flex-direction: column;

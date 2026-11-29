@@ -29,11 +29,11 @@ export function ShipTradeDetailPage() {
   usePageTitle(other && `Trade with ${other.username}`)
 
   return (
-    <section>
+    <div className="column gap-m">
       {query.status === 'loading' && <output>Loading…</output>}
       {query.status === 'error' && <ErrorBox message={query.errorMessage} onRetry={query.reload} />}
-      {trade && <TradeItem trade={trade} onRespond={(action) => void respond.run(action)} pending={respond.pending} />}
       {respond.errorMessage && <ErrorBox message={respond.errorMessage} />}
-    </section>
+      {trade && <TradeItem trade={trade} variant="detail" onRespond={(action) => void respond.run(action)} pending={respond.pending} />}
+    </div>
   )
 }
