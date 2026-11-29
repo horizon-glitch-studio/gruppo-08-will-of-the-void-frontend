@@ -1,0 +1,121 @@
+/* Decks: order and "New deck", the counter, then one panel per deck. One column on a phone, as many columns of at least 22rem as fit on wider screens. */
+
+.page {
+  padding-block-end: var(--space-l);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+
+.toolbar > :global(.column) {
+  flex: 0 1 16rem;
+}
+
+.count {
+  margin: 0;
+}
+
+.count,
+.empty,
+.hint,
+.size {
+  color: var(--color-text-muted);
+}
+
+.empty {
+  padding-block: var(--space-xl);
+  text-align: center;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr));
+  gap: var(--space-m);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list > li {
+  display: grid;
+}
+
+/* Panels in a row share the height: the frame and its content stretch with the grid cell */
+.deck,
+.deck > :global(.panel-shape) {
+  display: grid;
+}
+
+.deck > :global(.panel-shape) > :global(.panel-content) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2xs) var(--space-s);
+}
+
+.name {
+  margin: 0;
+  font-size: var(--text-h4);
+  overflow-wrap: anywhere;
+}
+
+.defense {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  color: var(--color-ship);
+  font-weight: var(--weight-bold);
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3xs) var(--space-2xs);
+  margin: 0;
+  font-weight: var(--weight-semibold);
+}
+
+.status[data-status='VALID'] > svg {
+  color: var(--color-ship);
+}
+
+.size {
+  font-weight: var(--weight-regular);
+}
+
+.size::before {
+  content: '· ';
+}
+
+.errors {
+  margin: 0;
+  padding-inline-start: 1.25em;
+  color: var(--color-text-muted);
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+/* Actions at the bottom of the panel, so they line up across a row of decks */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  margin-block-start: auto;
+  padding-block-start: var(--space-2xs);
+}
