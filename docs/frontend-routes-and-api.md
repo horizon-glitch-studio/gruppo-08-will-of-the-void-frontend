@@ -82,10 +82,11 @@ Every `/play` route needs login, except Account access.
 
 | Route | Data shown | Actions | Endpoints | Notes |
 | --- | --- | --- | --- | --- |
-| `/play/arena` | modes Friend, Quick, Ranked; defense deck status; shield until | choose a mode | `GET /users/me` (`defenseDeckId`, `protectedUntil`), `GET /users/me/decks/{id}` | Ranked needs a valid defense deck. |
-| `/play/arena/quick`, `/play/arena/ranked` | 5 opponents: username, avatar, trophies, Orbit, already attacked; refresh cooldown | refresh list, attack with a chosen deck | `GET /matchmaking/opponents?mode=`, `POST /matchmaking/opponents/refresh`, `POST /matchmaking/opponents/{opponentId}/battle` | **gap** (G4). Errors: `OPPONENT_ALREADY_ATTACKED`, `MATCHMAKING_COOLDOWN`, `DECK_INVALID`. |
-| `/play/arena/friend` | friends list | challenge a friend with a chosen deck | `GET /friends`, `POST /battles/friend` | 201 `PLAYED` (instant) or `PENDING` (challenge). |
-| `/play/arena/challenges` | pending challenges received and sent, expiry | accept with a deck, reject, cancel | **gap** (G3) for the list; `POST /battles/{id}/accept`, `/reject`, `/cancel` | |
+| `/play/arena` | menu: Fight, Leaderboard, Battle history | open a section | – | Area menu (`AreaMenu`). |
+| `/play/arena/fight` | attacking deck; modes Ranked, Quick, Friend; Challenges; defense deck status; shield until | choose a mode | `GET /users/me` (`defenseDeckId`, `protectedUntil`), `GET /users/me/decks/{id}` | Ranked needs a valid defense deck. |
+| `/play/arena/fight/quick`, `/play/arena/fight/ranked` | 5 opponents: username, avatar, trophies, Orbit, already attacked; refresh cooldown | refresh list, attack with a chosen deck | `GET /matchmaking/opponents?mode=`, `POST /matchmaking/opponents/refresh`, `POST /matchmaking/opponents/{opponentId}/battle` | **gap** (G4). Errors: `OPPONENT_ALREADY_ATTACKED`, `MATCHMAKING_COOLDOWN`, `DECK_INVALID`. |
+| `/play/arena/fight/friend` | friends list | challenge a friend with a chosen deck | `GET /friends`, `POST /battles/friend` | 201 `PLAYED` (instant) or `PENDING` (challenge). |
+| `/play/arena/fight/challenges` | pending challenges received and sent, expiry | accept with a deck, reject, cancel | **gap** (G3) for the list; `POST /battles/{id}/accept`, `/reject`, `/cancel` | |
 | `/play/arena/battles/{battleId}` | result: winner, final Energy, Trophy change | rematch (Friend, Quick) | `GET /battles/{battleId}`, `GET /battles/{battleId}/result`, `POST /battles/{battleId}/rematch` | **gap** (G7). |
 | `/play/arena/battles/{battleId}/replay` | both decks, every clash and round: cards, ATK, DEF, advantage, Energy | play, pause, step | `GET /battles/{battleId}/replay` | **gap** (G7). Replays last 90 days: show a message when expired. |
 | `/play/arena/history` | past battles: mode, opponent, outcome, date | filter by mode and outcome | `GET /users/me/battles` | Paginated, newest first. |

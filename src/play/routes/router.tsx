@@ -5,6 +5,7 @@ import { PlatformLayout } from '../layouts/PlatformLayout'
 import { RequireAuth } from '../layouts/RequireAuth'
 import { ArenaBattlePage } from '../pages/ArenaBattlePage'
 import { ArenaChallengesPage } from '../pages/ArenaChallengesPage'
+import { ArenaFightPage } from '../pages/ArenaFightPage'
 import { ArenaFriendPage } from '../pages/ArenaFriendPage'
 import { ArenaHistoryPage } from '../pages/ArenaHistoryPage'
 import { ArenaLeaderboardPage } from '../pages/ArenaLeaderboardPage'
@@ -94,10 +95,16 @@ export const router = createBrowserRouter(
               path: 'arena',
               children: [
                 { index: true, element: <ArenaPage />, handle: meta.arena },
-                { path: 'quick', element: <ArenaQuickPage />, handle: meta.arenaQuick },
-                { path: 'ranked', element: <ArenaRankedPage />, handle: meta.arenaRanked },
-                { path: 'friend', element: <ArenaFriendPage />, handle: meta.arenaFriend },
-                { path: 'challenges', element: <ArenaChallengesPage />, handle: meta.challenges },
+                {
+                  path: 'fight',
+                  children: [
+                    { index: true, element: <ArenaFightPage />, handle: meta.fight },
+                    { path: 'quick', element: <ArenaQuickPage />, handle: meta.arenaQuick },
+                    { path: 'ranked', element: <ArenaRankedPage />, handle: meta.arenaRanked },
+                    { path: 'friend', element: <ArenaFriendPage />, handle: meta.arenaFriend },
+                    { path: 'challenges', element: <ArenaChallengesPage />, handle: meta.challenges },
+                  ],
+                },
                 { path: 'battles/:battleId', element: <ArenaBattlePage />, handle: meta.battle },
                 { path: 'battles/:battleId/replay', element: <ArenaReplayPage />, handle: meta.replay },
                 { path: 'history', element: <ArenaHistoryPage />, handle: meta.battleHistory },

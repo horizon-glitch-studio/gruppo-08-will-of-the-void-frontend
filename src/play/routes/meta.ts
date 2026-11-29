@@ -25,6 +25,7 @@ const cards: PageMeta = { title: 'Cards', path: paths.cards, parent: ship }
 const decks: PageMeta = { title: 'Decks', path: paths.decks, parent: ship }
 const trades: PageMeta = { title: 'Trades', path: paths.trades, parent: ship }
 const arena: PageMeta = { title: 'Arena', path: paths.arena, parent: hub }
+const fight: PageMeta = { title: 'Fight', path: paths.arenaFight, parent: arena }
 const battle: PageMeta = { title: 'Battle', path: (params) => paths.battle(params.battleId ?? ''), parent: arena }
 const profile: PageMeta = { title: 'Profile', path: paths.profile, parent: hub, narrow: true }
 const community: PageMeta = { title: 'Community', path: paths.community, parent: hub }
@@ -45,10 +46,11 @@ export const meta = {
   tradeNew: { title: 'New trade', parent: trades },
   trade: { title: 'Trade', parent: trades },
   arena,
-  arenaQuick: { title: 'Quick match', parent: arena },
-  arenaRanked: { title: 'Ranked match', parent: arena },
-  arenaFriend: { title: 'Friend match', parent: arena },
-  challenges: { title: 'Challenges', parent: arena },
+  fight,
+  arenaQuick: { title: 'Quick match', parent: fight },
+  arenaRanked: { title: 'Ranked match', parent: fight },
+  arenaFriend: { title: 'Friend match', parent: fight },
+  challenges: { title: 'Challenges', parent: fight },
   battle,
   replay: { title: 'Replay', parent: battle },
   battleHistory: { title: 'Battle history', parent: arena },
