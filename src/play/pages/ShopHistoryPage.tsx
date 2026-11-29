@@ -4,7 +4,7 @@ import { ErrorBox } from '@/shared/components/ErrorBox'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { shopService } from '../api/shop'
-import { guaranteeLabel, shardReasonLabel } from '..labels'
+import { guaranteeLabel, shardReasonLabel } from '../labels'
 import { paths } from '../routes/paths'
 
 const PAGE_SIZE = 20
