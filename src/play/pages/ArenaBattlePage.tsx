@@ -1,27 +1,23 @@
 import { useCallback, useEffect } from 'react'
 import { useParams } from 'react-router'
 import { arenaService } from '@/play/api/arena'
+import { mockArenaEnabled, mockBattleResult } from '@/play/api/mock/arena'
 import { ButtonLink } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Panel } from '@/shared/components/Panel'
 import { Stat } from '@/shared/components/Stat'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
+import { battleModeLabel, battleOutcome, formatTrophyDelta } from '../content/battles'
 import { paths } from '../routes/paths'
 
-const modeLabel = { FRIEND: 'Friend', QUICK: 'Quick', RANKED: 'Ranked' } as const
+import styles from './ArenaBattlePage.module.css'
 const verdict = { WIN: 'The Void remembers your victory', LOSS: 'The Void remembers your defeat', DRAW: 'The Void remembers a draw' } as const
-
-/**
- * Readable end reasons. The backend codes are not documented yet: the rules know two endings, the win threshold (MATCH-12) and deck exhaustion (MATCH-13 to 16).
- * Add each code here once the backend confirms it; until then the code itself is shown in plain words (DECK_EXHAUSTED → "Deck exhausted").
- */
-const endReasonLabel: Record<string, string> = {}
 
 function formatEndReason(reason: string | null) {
   if (!reason) return '–'
   const words = reason.toLowerCase().replaceAll('_', ' ')
-  return endReasonLabel[reason] ?? words.charAt(0).toUpperCase() + words.slice(1)
+  return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
 /** Battle result screen. */
@@ -29,14 +25,22 @@ export function ArenaBattlePage() {
   const { battleId = '' } = useParams()
   const { user, reload: reloadUser } = useCurrentUser()
 
-  const load = useCallback((signal: AbortSignal) => arenaService.result(battleId, signal), [battleId])
+  const mockUser = mockArenaEnabled && battleId.startsWith('-') ? user : undefined
+  const sample = mockUser !== undefined
+  const load = useCallback(
+    (signal: AbortSignal) => {
+      const fixture = mockUser ? mockBattleResult(mockUser, battleId) : undefined
+      return fixture ? Promise.resolve(fixture) : arenaService.result(battleId, signal)
+    },
+    [battleId, mockUser],
+  )
   const { status, data: result, errorMessage, reload } = useApiQuery(load)
 
   const ranked = status === 'success' && result.mode === 'RANKED'
 
   useEffect(() => {
-    if (ranked) void reloadUser()
-  }, [ranked, reloadUser])
+    if (ranked && !sample) void reloadUser().catch(() => undefined)
+  }, [ranked, reloadUser, sample])
 
   if (status === 'loading') return <output>Loading…</output>
   if (status === 'error') return <ErrorBox message={errorMessage} onRetry={reload} />
@@ -44,46 +48,55 @@ export function ArenaBattlePage() {
   const isChallenger = result.challenger.player.id === user.id
   const mine = isChallenger ? result.challenger : result.opponent
   const theirs = isChallenger ? result.opponent : result.challenger
-  const outcome = result.outcome === 'DRAW' ? 'DRAW' : (result.outcome === 'CHALLENGER_WIN') === isChallenger ? 'WIN' : 'LOSS'
+  const outcome = battleOutcome(result.outcome, isChallenger)
   const delta = mine.trophiesDelta
 
   return (
-    <section aria-labelledby="battle-verdict" className="column gap-m">
-      <Panel as="div" tone="arena">
+    <section aria-labelledby="battle-verdict" className={`column gap-m ${styles.result}`}>
+      <Panel tone="arena" className={styles.panel}>
         <div className="column gap-s">
-          <h2 id="battle-verdict" className="h3">
-            {verdict[outcome]}
-          </h2>
-          <dl className="column gap-2xs">
-            <dt>Opponent</dt>
-            <dd>{theirs.player.username}</dd>
-            <dt>Mode</dt>
-            <dd>{modeLabel[result.mode]}</dd>
-            <dt>Win reason</dt>
-            <dd>{formatEndReason(result.endReason)}</dd>
-            <dt>Trophies</dt>
-            <dd>{ranked && delta !== null ? (delta > 0 ? `+${delta}` : delta) : 'No change'}</dd>
-            <dt>Match rewards</dt>
-            <dd>{ranked ? 'Season participation recorded' : 'No Shards or Trophies'}</dd>
+          <header className={styles.hero} data-outcome={outcome}>
+            <p className={styles.mode}>{battleModeLabel[result.mode]}</p>
+            <h2 id="battle-verdict">{verdict[outcome]}</h2>
+            <p className={styles.opponent}>vs. {theirs.player.username}</p>
+            <div className={styles.scores}>
+              <Stat label="Your Energy" value={mine.energy} />
+              <span className={styles.versus} aria-hidden="true">
+                VS
+              </span>
+              <Stat label="Opponent Energy" value={theirs.energy} />
+            </div>
+          </header>
+          <dl className={styles.facts}>
+            <div>
+              <dt>End reason</dt>
+              <dd>{formatEndReason(result.endReason)}</dd>
+            </div>
+            <div>
+              <dt>Trophies</dt>
+              <dd>{ranked && delta !== null ? formatTrophyDelta(delta) : 'No change'}</dd>
+            </div>
+            <div>
+              <dt>Match rewards</dt>
+              <dd>{ranked ? 'Season participation recorded' : 'No Shards or Trophies'}</dd>
+            </div>
           </dl>
-          <div className="row gap-m">
-            <Stat label="Your Energy" value={mine.energy} />
-            <Stat label="Opponent Energy" value={theirs.energy} />
-          </div>
-          <p>Both Summoners started at 0 Energy. The server shuffled and simulated the match without player decisions.</p>
+          <p className={styles.note}>{sample ? 'Sample battle result.' : 'Both Summoners started at 0 Energy. The server shuffled and simulated the match without player decisions.'}</p>
         </div>
       </Panel>
-      <div className="column gap-s">
-        <ButtonLink to={paths.replay(battleId)} variant="primary" tone="arena">
-          Watch replay
-        </ButtonLink>
+      <div className={`row gap-s ${styles.actions}`}>
+        {!sample && (
+          <ButtonLink to={paths.replay(battleId)} variant="primary" tone="arena">
+            Watch replay
+          </ButtonLink>
+        )}
         {ranked && (
           <ButtonLink to={paths.leaderboard} tone="arena">
             View leaderboard
           </ButtonLink>
         )}
         <ButtonLink to={paths.battleHistory} tone="arena">
-          Match history
+          Battle history
         </ButtonLink>
       </div>
     </section>

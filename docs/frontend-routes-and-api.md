@@ -91,8 +91,8 @@ Every `/play` route needs login, except Account access.
 | `/play/arena/fight/challenges` | pending challenges received and sent, expiry | accept with a deck, reject, cancel | **gap** (G3) for the list; `POST /battles/{id}/accept`, `/reject`, `/cancel` | |
 | `/play/arena/battles/{battleId}` | result: winner, final Energy, Trophy change | rematch (Friend, Quick) | `GET /battles/{battleId}`, `GET /battles/{battleId}/result`, `POST /battles/{battleId}/rematch` | **gap** (G7). |
 | `/play/arena/battles/{battleId}/replay` | both decks, every clash and round: cards, ATK, DEF, advantage, Energy | play, pause, step | `GET /battles/{battleId}/replay` | **gap** (G7). Replays last 90 days: show a message when expired. |
-| `/play/arena/history` | past battles: mode, opponent, outcome, date | filter by mode and outcome | `GET /users/me/battles` | Paginated, newest first. |
-| `/play/arena/leaderboard` | season, global or per Orbit ranking | switch Orbit | `GET /leaderboard?orbit=`, `GET /seasons/current` | **gap** (G8). |
+| `/play/arena/history` | completed battles: mode, opponent, outcome, date, Energy and Trophy change | filter by mode and outcome, open a saved result or Summoner | `GET /users/me/battles?status=PLAYED` | Paginated, newest first. |
+| `/play/arena/leaderboard` | current season, rewards, global or per-Orbit ranking | switch Orbit, open a Summoner profile | `GET /leaderboard?orbit=`, `GET /seasons/current` | Paginated. Equal Trophy totals share a position. See G8 for the current player’s rank outside the page. |
 
 ### Profile, community, settings, notifications
 
@@ -127,7 +127,7 @@ The contract has no backoffice routes yet. The backend reserves `/api/v1/backoff
 5. **G5 Avatars.** The schema says the frontend reads active avatars from the API, but no route lists them. Proposal: `GET /avatars`, public, ordered by `sort_order`.
 6. **G6 Backoffice.** No routes yet. At least card catalog CRUD with the CARD-08 checks (brief requirement), card image upload, pack types and events.
 7. **G7 Result and replay.** Define the response of `GET /battles/{id}`, `/result` and `/replay`: participants, decks, every clash and round with cards, ATK, effective ATK, DEF before and after, advantage, Energy gained; final Energy, outcome, Trophy change; the error when a replay is past 90 days.
-8. **G8 Leaderboard.** Define the entry fields (position, username, avatar, trophies, Orbit) and how a player sees their own position when it is not on the current page.
+8. **G8 Leaderboard.** The API returns position, username, avatar, Trophies and Orbit per entry. A dedicated lookup is still needed for the current Summoner’s position outside the loaded page.
 9. **G9 Season.** Define the fields of `GET /seasons/current` (number, start, end).
 10. **G10 Friends.** Solved, except the online status: items have friendship id, player id, username, avatar, trophies and date (backend `FriendshipResponses`). Online status waits for G2.
 11. **G11 Trade proposal.** To propose a trade the player must see the other player's tradeable cards. Proposal: `GET /users/{username}/collection?tradeable=true`, for logged-in players. Check that this fits the privacy policy.

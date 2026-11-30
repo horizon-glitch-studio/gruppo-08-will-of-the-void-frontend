@@ -28,12 +28,13 @@ npm run dev            # development server on http://localhost:5173
 
 Environment variables (`.env.example`):
 
-| Variable               | Description                                                                              |
-| ---------------------- | ---------------------------------------------------------------------------------------- |
-| `VITE_API_BASE_URL`    | Backend API base URL, `/api/v1` included, no trailing slash                              |
-| `VITE_GTM_ID`          | Google Tag Manager container (`GTM-XXXXXXX`). Empty: GTM is not loaded                   |
-| `VITE_SITE_URL`        | Published site address, no trailing slash (canonical links, link previews, sitemap)      |
-| `VITE_ASSETS_BASE_URL` | Host of the card images, no trailing slash. Empty: `VITE_API_BASE_URL` without `/api/v1` |
+| Variable               | Description                                                                                        |
+| ---------------------- | -------------------------------------------------------------------------------------------------- |
+| `VITE_API_BASE_URL`    | Backend API base URL, `/api/v1` included, no trailing slash                                        |
+| `VITE_GTM_ID`          | Google Tag Manager container (`GTM-XXXXXXX`). Empty: GTM is not loaded                             |
+| `VITE_SITE_URL`        | Published site address, no trailing slash (canonical links, link previews, sitemap)                |
+| `VITE_ASSETS_BASE_URL` | Host of the card images, no trailing slash. Empty: `VITE_API_BASE_URL` without `/api/v1`           |
+| `VITE_MOCK_ARENA`      | `true`: sample season, standings, completed battles and their Summoner profiles. Sign in as usual. |
 
 The backend builds the links in verification and password-reset emails from its `APP_FRONTEND_URL`, which must end with `/play` (for example `http://localhost:5173/play`).
 

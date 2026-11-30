@@ -8,6 +8,7 @@ import { CardFace } from '@/shared/components/card/CardFace'
 import { formatDateTime } from '@/shared/dates'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import type { Trade, TradeStatus } from '../api/trades'
+import { useBackToHere } from '../hooks/usePageMeta'
 import { tradeStatusLabel } from '../labels'
 import { paths } from '../routes/paths'
 import { CardThumb } from './CardThumb'
@@ -80,6 +81,7 @@ function TradeSide({ title, cards, variant }: { title: string; cards: Trade['off
  */
 export function TradeItem({ trade, onRespond, pending = false, variant = 'list' }: TradeItemProps) {
   const { user } = useCurrentUser()
+  const backHere = useBackToHere()
   // Answer to confirm in the dialog. Kept after closing, so the text does not change while the dialog fades out
   const [confirming, setConfirming] = useState(false)
   const [answer, setAnswer] = useState<'accept' | 'reject'>('accept')
@@ -118,7 +120,7 @@ export function TradeItem({ trade, onRespond, pending = false, variant = 'list' 
         {closed ? `${tradeStatusLabel(trade.status)} on ` : 'Expires '}
         <time dateTime={closed || trade.expiresAt}>{formatDateTime(closed || trade.expiresAt, user.timezone)}</time>
         {' · '}
-        <Link to={paths.summoner(other.username)}>
+        <Link to={paths.summoner(other.username)} state={backHere}>
           Profile<span className="visually-hidden"> of {other.username}</span>
         </Link>
       </p>
