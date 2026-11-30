@@ -90,7 +90,6 @@ export function ArenaBattlePage() {
             Watch replay
           </ButtonLink>
         )}
-        {/* Rematch: not available yet, so no button until it exists */}
         {ranked && (
           <ButtonLink to={paths.leaderboard} tone="arena">
             View leaderboard

@@ -1,0 +1,96 @@
+/* Cards: tabs, filters, then a grid of cards. Two columns on a phone, as many columns of at least 12rem as fit on wider screens. */
+
+.page {
+  padding-block-end: var(--space-l);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-s) var(--space-m);
+}
+
+.filters > :global(.column) {
+  flex: 1 1 10rem;
+  max-inline-size: 16rem;
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-block-size: 2.75rem;
+}
+
+.count,
+.empty {
+  color: var(--color-text-muted);
+}
+
+.empty {
+  padding-block: var(--space-xl);
+  text-align: center;
+}
+
+.grid {
+  /* If --_column-min changes, update CARD_SIZES in ShipCollectionPage.tsx */
+  --_column-min: 12rem;
+
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--_column-min), calc(50% - var(--space-s) / 2)), 1fr));
+  gap: var(--space-l) var(--space-s);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2xs);
+}
+
+/* A Wanderer that left: still shown, dimmed */
+.item[data-left] :global(.game-card) {
+  filter: saturate(0.5);
+  opacity: 0.75;
+}
+
+.cardLink {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-s);
+}
+
+/* The art zooms inside the card. Not for departed Wanderers: they are no longer playable */
+@media (hover: hover) {
+  .item:not([data-left]) .cardLink:hover :global(.game-card-art) {
+    --_zoom: 4cqi;
+  }
+}
+
+.item:not([data-left]) .cardLink:focus-visible :global(.game-card-art) {
+  --_zoom: 4cqi;
+}
+
+.cardLink:focus-visible {
+  outline: 2px solid var(--color-ship);
+  outline-offset: 4px;
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3xs) var(--space-s);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+.leaving {
+  color: var(--color-ship);
+  font-weight: var(--weight-bold);
+}

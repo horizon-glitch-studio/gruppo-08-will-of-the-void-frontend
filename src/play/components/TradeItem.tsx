@@ -1,0 +1,180 @@
+import { ArrowsLeftRightIcon, CheckCircleIcon, ClockCountdownIcon, HourglassMediumIcon, ProhibitIcon, WarningCircleIcon, XCircleIcon } from '@phosphor-icons/react'
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { Button } from '@/shared/components/Button'
+import { Modal } from '@/shared/components/Modal'
+import { Panel } from '@/shared/components/Panel'
+import { CardFace } from '@/shared/components/card/CardFace'
+import { formatDateTime } from '@/shared/dates'
+import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
+import type { Trade, TradeStatus } from '../api/trades'
+import { tradeStatusLabel } from '../labels'
+import { paths } from '../routes/paths'
+import { CardThumb } from './CardThumb'
+import styles from './TradeItem.module.css'
+
+export type TradeAction = 'accept' | 'reject' | 'cancel'
+
+/** Icon of each status, always next to its label. */
+const STATUS_ICONS: Record<TradeStatus, typeof HourglassMediumIcon> = {
+  PENDING: HourglassMediumIcon,
+  ACCEPTED: CheckCircleIcon,
+  REJECTED: XCircleIcon,
+  CANCELLED: ProhibitIcon,
+  EXPIRED: ClockCountdownIcon,
+  FAILED: WarningCircleIcon,
+}
+
+/** Width of a card on the trade screen: two per row on a phone; on wider screens a card grows up to 18rem before another fits beside it. */
+const CARD_SIZES = '(min-width: 48rem) 18rem, calc(50vw - 1.5rem)'
+
+interface TradeItemProps {
+  trade: Trade
+  /** Runs an answer. Left out where the trade is shown without actions. */
+  onRespond?: (action: TradeAction) => void
+  pending?: boolean
+  /** List: compact rows of cards and a link to the trade screen. Detail: whole cards. */
+  variant?: 'list' | 'detail'
+}
+
+/** Cards of one side of a trade. A side can be empty (a gift). */
+function TradeSide({ title, cards, variant }: { title: string; cards: Trade['offeredCards']; variant: 'list' | 'detail' }) {
+  return (
+    <div className={styles.side}>
+      <h3 className={styles.sideTitle}>{title}</h3>
+      {cards.length === 0 ? (
+        <p className={styles.muted}>Nothing</p>
+      ) : variant === 'detail' ? (
+        <ul className={styles.cards}>
+          {cards.map(({ card, quantity }) => (
+            <li key={card.id}>
+              <CardFace card={card} headingLevel={4} sizes={CARD_SIZES} />
+              <p className={styles.quantity}>× {quantity}</p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <ul className={styles.rows}>
+          {cards.map(({ card, quantity }) => (
+            <li key={card.id} className={styles.row}>
+              <CardThumb card={card} />
+              <span className={styles.rowText}>
+                <span className={styles.rowName}>{card.name}</span>
+                <span className={styles.muted}>
+                  {card.rarity.name} · {card.faction.name}
+                </span>
+              </span>
+              <span className={styles.quantity}>× {quantity}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+/**
+ * One trade, from the point of view of the Summoner: the other player, the cards on each side, the status and its date,
+ * and the answers while it is pending. Used by the trade list and by the trade screen.
+ * In the API the offered cards always come from the proposer. Accepting and rejecting ask for confirmation: a trade cannot be undone.
+ */
+export function TradeItem({ trade, onRespond, pending = false, variant = 'list' }: TradeItemProps) {
+  const { user } = useCurrentUser()
+  // Answer to confirm in the dialog. Kept after closing, so the text does not change while the dialog fades out
+  const [confirming, setConfirming] = useState(false)
+  const [answer, setAnswer] = useState<'accept' | 'reject'>('accept')
+  const askConfirmation = (action: 'accept' | 'reject') => {
+    setAnswer(action)
+    setConfirming(true)
+  }
+  const sent = trade.proposer.id === user.id
+  const other = sent ? trade.recipient : trade.proposer
+  const label = `${sent ? 'To' : 'From'} ${other.username}`
+  const closed = trade.status !== 'PENDING' && trade.closedAt
+  const StatusIcon = STATUS_ICONS[trade.status] ?? WarningCircleIcon
+  const headingId = `trade-${trade.id}`
+
+  const sides = (look: 'list' | 'detail') => [
+    <TradeSide key="offer" title={sent ? 'You offer' : 'They offer'} cards={trade.offeredCards} variant={look} />,
+    <TradeSide key="ask" title={sent ? 'You ask' : 'They ask'} cards={trade.requestedCards} variant={look} />,
+  ]
+  const [offer, ask] = sides(variant)
+
+  return (
+    <Panel as="article" tone="ship" className={styles.trade} data-variant={variant} aria-labelledby={headingId}>
+      <div className={styles.head}>
+        {/* On the trade screen the page title already names the other Summoner */}
+        <h2 id={headingId} className={variant === 'list' ? styles.name : 'visually-hidden'}>
+          {variant === 'list' ? <Link to={paths.trade(trade.id)}>{label}</Link> : label}
+        </h2>
+        <p className={styles.status} data-status={trade.status}>
+          <StatusIcon size={20} weight="bold" aria-hidden="true" />
+          {tradeStatusLabel(trade.status)}
+        </p>
+      </div>
+
+      <p className={styles.meta}>
+        {/* Pending: when it expires. Closed: when it closed */}
+        {closed ? `${tradeStatusLabel(trade.status)} on ` : 'Expires '}
+        <time dateTime={closed || trade.expiresAt}>{formatDateTime(closed || trade.expiresAt, user.timezone)}</time>
+        {' · '}
+        <Link to={paths.summoner(other.username)}>
+          Profile<span className="visually-hidden"> of {other.username}</span>
+        </Link>
+      </p>
+
+      <div className={styles.sides}>
+        {offer}
+        <ArrowsLeftRightIcon className={styles.arrows} size={24} weight="bold" aria-hidden="true" />
+        {ask}
+      </div>
+
+      {onRespond && trade.status === 'PENDING' && (
+        <div className={styles.actions}>
+          {sent ? (
+            <Button tone="danger" disabled={pending} onClick={() => onRespond('cancel')}>
+              Cancel trade<span className="visually-hidden"> {label}</span>
+            </Button>
+          ) : (
+            <>
+              <Button tone="ship" variant="primary" disabled={pending} onClick={() => askConfirmation('accept')}>
+                Accept<span className="visually-hidden"> trade {label}</span>
+              </Button>
+              <Button tone="ship" disabled={pending} onClick={() => askConfirmation('reject')}>
+                Reject<span className="visually-hidden"> trade {label}</span>
+              </Button>
+            </>
+          )}
+        </div>
+      )}
+
+      {onRespond && !sent && (
+        <Modal open={confirming} onClose={() => setConfirming(false)} title={answer === 'reject' ? 'Reject this trade?' : 'Accept this trade?'}>
+          <div className="column gap-s">
+            <p>
+              {answer === 'reject'
+                ? `The trade from ${other.username} closes and no cards move. A trade cannot be undone.`
+                : `The cards move between your Ship and the Ship of ${other.username}. A trade cannot be undone.`}
+            </p>
+            {/* Compact rows in the dialog, also on the trade screen */}
+            <div className={styles.confirmSides}>{sides('list')}</div>
+            <div className="row gap-s">
+              <Button onClick={() => setConfirming(false)}>Not now</Button>
+              <Button
+                tone={answer === 'reject' ? 'danger' : 'ship'}
+                variant="primary"
+                disabled={pending}
+                onClick={() => {
+                  setConfirming(false)
+                  onRespond(answer)
+                }}
+              >
+                {answer === 'reject' ? 'Reject trade' : 'Accept trade'}
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </Panel>
+  )
+}

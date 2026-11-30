@@ -40,17 +40,19 @@ export function CardFace({ card, headingLevel = 3, sizes = '(min-width: 40rem) 1
     <article className={className ? `game-card ${className}` : 'game-card'} data-faction={faction} data-rank={rank} aria-labelledby={`${id}-name`}>
       <div className="game-card-face">
         {image ? (
-          <img
-            className="game-card-art"
-            src={image.src}
-            srcSet={image.srcSet}
-            sizes={sizes}
-            width={CARD_IMAGE_SIZE.width}
-            height={CARD_IMAGE_SIZE.height}
-            alt={card.imageAlt ?? ''}
-            loading={loading}
-            decoding="async"
-          />
+          <div className="game-card-art">
+            <img
+              className="game-card-art-image"
+              src={image.src}
+              srcSet={image.srcSet}
+              sizes={sizes}
+              width={CARD_IMAGE_SIZE.width}
+              height={CARD_IMAGE_SIZE.height}
+              alt={card.imageAlt ?? ''}
+              loading={loading}
+              decoding="async"
+            />
+          </div>
         ) : (
           <div className="game-card-art" />
         )}

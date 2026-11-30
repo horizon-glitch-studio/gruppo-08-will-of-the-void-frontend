@@ -1,0 +1,17 @@
+/* Square crop of the card art */
+
+.thumb {
+  display: block;
+  inline-size: 3rem;
+  block-size: 3rem;
+  overflow: hidden;
+  background: var(--color-surface-raised);
+}
+
+.thumb img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
+}

@@ -1,18 +1,23 @@
 import { useState } from 'react'
-import type { Card } from '@/shared/api/cards'
-import cards from '@/shared/api/mock/cards.json'
+import { cardsService } from '@/shared/api/cards'
 import { Button } from '@/shared/components/Button'
 import { CardBack } from '@/shared/components/card/CardBack'
 import { CardFace } from '@/shared/components/card/CardFace'
 import { CardFlip } from '@/shared/components/card/CardFlip'
+import { ErrorBox } from '@/shared/components/ErrorBox'
+import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import styles from './DevCardsPage.module.css'
 
-const catalog = cards as Card[]
+/** The whole slot 1 in one page (66 cards, the API allows up to 100). */
+const loadCatalog = (signal: AbortSignal) => cardsService.list({ size: 100, sort: 'id' }, signal)
 /** A pack-sized sample for the flip: one card per rarity step up to Elect. */
-const pack = ['Sparkit', 'Kobblor', 'Wolfrost', 'Magnetark', 'Adamantis'].map((name) => catalog.find((card) => card.name === name)).filter((card) => card !== undefined)
+const packNames = ['Sparkit', 'Kobblor', 'Wolfrost', 'Magnetark', 'Adamantis']
 
-/** Development only (/play/dev/cards?width=240): front, back and flip of the cards from the mock catalog, at a chosen width. */
+/** Development only (/play/dev/cards?width=240): front, back and flip of the cards of the catalog API, at a chosen width. */
 export function DevCardsPage() {
+  const query = useApiQuery(loadCatalog)
+  const catalog = query.data?.items ?? []
+  const pack = packNames.map((name) => catalog.find((card) => card.name === name)).filter((card) => card !== undefined)
   // ?width=300 sets the starting width, to compare sizes or share a view
   const [width, setWidth] = useState(() => Number(new URLSearchParams(location.search).get('width')) || 240)
   const [revealed, setRevealed] = useState(0)
@@ -26,6 +31,8 @@ export function DevCardsPage() {
         Card width: {width}px
         <input type="range" min={120} max={480} step={10} value={width} onChange={(event) => setWidth(Number(event.target.value))} />
       </label>
+      {query.status === 'loading' && <output>Loading the catalog…</output>}
+      {query.status === 'error' && <ErrorBox message={query.errorMessage} onRetry={query.reload} />}
 
       <section className="column gap-s">
         <h2>Pack opening</h2>

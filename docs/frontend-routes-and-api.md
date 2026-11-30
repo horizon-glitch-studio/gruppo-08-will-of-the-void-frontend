@@ -72,7 +72,7 @@ Every `/play` route needs login, except Account access.
 | Route | Data shown | Actions | Endpoints | Notes |
 | --- | --- | --- | --- | --- |
 | `/play/ship` | menu: Cards, Decks, Trades; trades waiting for an answer as a badge | open a section | `GET /trades?direction=incoming&status=PENDING&size=1` (`totalItems`) | Area menu (`AreaMenu`). |
-| `/play/ship/cards` | collection: card, quantity, `expiresAt` (Wanderer time left); **Archive** tab: departed Wanderers with departure date | filter by faction, rarity, name; switch tab | `GET /users/me/collection`, `GET /users/me/archive`, `GET /game-data` | Filters: `factionId`, `rarityId`, `availableInDeck`. Name search: see G13. Archive tab in the URL (`?tab=archive`) so it can be linked. |
+| `/play/ship/cards` | collection: card, quantity, `expiresAt` (Wanderer time left); **Archive** tab: departed Wanderers with departure date | search by name, filter by faction and rarity, sort by faction (default), arrival, rarity or copies; switch tab | `GET /users/me/collection` (every page), `GET /users/me/archive`, `GET /game-data` | The Cards tab loads the whole collection once, then searches, filters, sorts and paginates in the browser. Only `availableInDeck` goes to the backend, which decides which cards are playable. Every choice is in the URL (`?q=`, `factionId`, `rarityId`, `sort`, `page`, `tab=archive`) so a view can be linked. The Archive is paginated by the backend. |
 | `/play/ship/cards/{cardId}` | card details, quantity, dates | – | `GET /users/me/collection/{cardId}` | |
 | `/play/ship/decks` | decks: name, status, `totalCards`, `isDefenseDeck`, `validationErrors` | set or remove defense deck, delete | `GET /users/me/decks`, `PUT`/`DELETE /users/me/decks/{deckId}/defense`, `DELETE /users/me/decks/{deckId}` | Max 20 decks (`DECK_LIMIT_REACHED`). `DEFENSE_DECK_INVALID` if the deck is not `VALID`. |
 | `/play/ship/decks/new`, `/play/ship/decks/{deckId}` | deck editor: cards in deck, collection to add from, live status | save, validate while editing | `POST /users/me/decks`, `GET`/`PUT /users/me/decks/{deckId}`, `POST /users/me/decks/validate`, `GET /users/me/collection?availableInDeck=true` | Invalid decks can be saved as drafts. `validationErrors` gives code, limit and actual value per rule. |
@@ -122,17 +122,17 @@ The contract has no backoffice routes yet. The backend reserves `/api/v1/backoff
 
 1. **G1 Public season and event.** The home page needs, without login, the current season (number, end date) and the active event pack (name, dates, Wanderer cards). Today `GET /seasons/current` and `GET /packs` require login. Proposal: make `GET /seasons/current` public and add a public `GET /events/current`.
 2. **G2 Presence.** The contract asks for a heartbeat every 30 s but defines no route. Proposal: `POST /users/me/heartbeat`, 204.
-3. **G3 Pending challenges.** There is no way to list challenges waiting for an answer. Proposal: `GET /users/me/battles?status=PENDING&direction=incoming|outgoing`, or `GET /battles/challenges`.
+3. **G3 Pending challenges.** Partly solved: `GET /users/me` has `pendingChallengesReceived` (count). There is still no way to list only the received ones. Proposal: `GET /users/me/battles?status=PENDING&direction=incoming|outgoing`.
 4. **G4 Opponent list.** Define the entry fields (opponent id, username, avatar, trophies, Orbit, already attacked), whether `refresh` takes `mode`, and the seconds left before the next refresh.
 5. **G5 Avatars.** The schema says the frontend reads active avatars from the API, but no route lists them. Proposal: `GET /avatars`, public, ordered by `sort_order`.
 6. **G6 Backoffice.** No routes yet. At least card catalog CRUD with the CARD-08 checks (brief requirement), card image upload, pack types and events.
 7. **G7 Result and replay.** Define the response of `GET /battles/{id}`, `/result` and `/replay`: participants, decks, every clash and round with cards, ATK, effective ATK, DEF before and after, advantage, Energy gained; final Energy, outcome, Trophy change; the error when a replay is past 90 days.
 8. **G8 Leaderboard.** The API returns position, username, avatar, Trophies and Orbit per entry. A dedicated lookup is still needed for the current Summoner’s position outside the loaded page.
 9. **G9 Season.** Define the fields of `GET /seasons/current` (number, start, end).
-10. **G10 Friends.** Define the fields of `GET /friends` and `GET /friend-requests` items, including online status.
+10. **G10 Friends.** Solved, except the online status: items have friendship id, player id, username, avatar, trophies and date (backend `FriendshipResponses`). Online status waits for G2.
 11. **G11 Trade proposal.** To propose a trade the player must see the other player's tradeable cards. Proposal: `GET /users/{username}/collection?tradeable=true`, for logged-in players. Check that this fits the privacy policy.
-12. **G12 Card images.** `imageUrl` is a relative path: confirm the host that serves it and whether more sizes are available for `srcset`.
-13. **G13 Collection search.** `GET /cards` has `search` by name, `GET /users/me/collection` does not. The deck editor and the trade screen need it.
+12. **G12 Card images.** Solved: the backend serves `<imageUrl>-320w.webp`, `-640w.webp` and `-848w.webp` from its own host, public; `imageAlt` is the alt text (API contract, cards). See `cardImage()`.
+13. **G13 Collection search.** `GET /cards` has `search` by name, `GET /users/me/collection` does not. Workaround: the collection screen and the deck editor load the whole collection, 100 cards per page (one request while the catalog stays under 100 cards), and search by name in the browser; the collection screen also filters, sorts and paginates there. Only `availableInDeck` still goes to the backend, which decides which cards are playable. Proposal: `search` on `GET /users/me/collection`, so a large collection does not have to load whole.
 14. **G14 Summoner search.** The community page needs a search by partial username (paginated, active accounts only).
 
 ## 7. Ideas for after the MVP

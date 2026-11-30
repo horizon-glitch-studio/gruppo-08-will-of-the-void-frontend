@@ -1,15 +1,17 @@
 /**
- * Builds the mock card catalog from the card CSV (Drive: wotv-cards-slot-1.csv), in the shape of GET /api/v1/cards.
+ * Builds the card catalog of the static site from the card CSV (Drive: wotv-cards-slot-1.csv), in the shape of GET /api/v1/cards.
+ * The home page renders its cards from it at build time (src/static/cards.tsx), without calling the API.
+ * The backend loads the same CSV in its migration V5__add_cards_slot_1.sql.
  *
  * Usage: npm run cards-json -- <path to the CSV>
- * Output: src/shared/api/mock/cards.json, read only when VITE_MOCK_CARDS=true.
+ * Output: src/static/cards.json.
  * Columns used: name, faction, rarity, atk, def, description, alt, image. The other columns are working notes.
  * Ids follow the CSV order. Faction and rarity ids follow the insert order of the backend migration V2__reference_data.sql.
- * Run it again when the CSV changes; delete the mock once the backend serves the cards.
+ * Run it again when the CSV changes, together with a new backend migration.
  */
 import { readFile, writeFile } from 'node:fs/promises'
 
-const OUTPUT = 'src/shared/api/mock/cards.json'
+const OUTPUT = 'src/static/cards.json'
 
 /** V2__reference_data.sql: name, inert. */
 const FACTIONS = [

@@ -28,14 +28,13 @@ npm run dev            # development server on http://localhost:5173
 
 Environment variables (`.env.example`):
 
-| Variable               | Description                                                                                                                              |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `VITE_API_BASE_URL`    | Backend API base URL, `/api/v1` included, no trailing slash                                                                              |
-| `VITE_GTM_ID`          | Google Tag Manager container (`GTM-XXXXXXX`). Empty: GTM is not loaded                                                                   |
-| `VITE_SITE_URL`        | Published site address, no trailing slash (canonical links, link previews, sitemap)                                                      |
-| `VITE_ASSETS_BASE_URL` | Host of the card images, no trailing slash. Empty: `VITE_API_BASE_URL` without `/api/v1`                                                 |
-| `VITE_MOCK_CARDS`      | `true`: card catalog from `src/shared/api/mock/cards.json` (built from the card CSV by `npm run cards-json -- <csv>`) instead of the API |
-| `VITE_MOCK_ARENA`      | `true`: sample season, standings, completed battles and their Summoner profiles. Sign in as usual.                                       |
+| Variable               | Description                                                                                        |
+| ---------------------- | -------------------------------------------------------------------------------------------------- |
+| `VITE_API_BASE_URL`    | Backend API base URL, `/api/v1` included, no trailing slash                                        |
+| `VITE_GTM_ID`          | Google Tag Manager container (`GTM-XXXXXXX`). Empty: GTM is not loaded                             |
+| `VITE_SITE_URL`        | Published site address, no trailing slash (canonical links, link previews, sitemap)                |
+| `VITE_ASSETS_BASE_URL` | Host of the card images, no trailing slash. Empty: `VITE_API_BASE_URL` without `/api/v1`           |
+| `VITE_MOCK_ARENA`      | `true`: sample season, standings, completed battles and their Summoner profiles. Sign in as usual. |
 
 The backend builds the links in verification and password-reset emails from its `APP_FRONTEND_URL`, which must end with `/play` (for example `http://localhost:5173/play`).
 
@@ -76,6 +75,7 @@ The site runs on Cloudflare Workers with static assets, at [willofthevoid.horizo
 - `wrangler.jsonc`: serves `dist/` and answers unknown paths with the custom `404.html`.
 - `public/_redirects`: rewrites `/play/*` and `/admin/*` to their `index.html`, so direct links and reloads open the app.
 - `VITE_API_BASE_URL` is set as a build variable in the Cloudflare dashboard, because Vite reads it at build time.
+- The home page cards come from `src/static/cards.json` at build time (`npm run cards-json -- <csv>`), so the build never needs the backend.
 
 ## Conventions
 

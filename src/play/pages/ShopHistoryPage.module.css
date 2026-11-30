@@ -1,0 +1,86 @@
+/* History: opened packs and Shard transactions, one under the other, side by side on wide screens. Rows with the Shards on the right. */
+
+.page {
+  padding-block-end: var(--space-l);
+}
+
+.sections {
+  display: grid;
+  gap: var(--space-l);
+}
+
+@media (width >= 64rem) {
+  .sections {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-h4);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-s);
+  padding-block: var(--space-xs);
+  border-block-end: 1px solid color-mix(in oklch, var(--color-shop) 25%, transparent);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+  min-inline-size: 0;
+}
+
+.name {
+  font-weight: var(--weight-bold);
+  overflow-wrap: break-word;
+}
+
+.muted,
+.date {
+  color: var(--color-text-muted);
+}
+
+.date {
+  font-size: var(--text-sm);
+}
+
+.link {
+  align-self: start;
+  font-size: var(--text-sm);
+}
+
+.amount {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  margin: 0;
+  padding-block: var(--space-m);
+  color: var(--color-text-muted);
+}
+
+.note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}

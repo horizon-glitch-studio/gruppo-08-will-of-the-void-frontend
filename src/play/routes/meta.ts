@@ -15,6 +15,10 @@ export interface PageMeta {
   narrow?: boolean
   /** Full-screen content (the story): minimal top bar, no visible heading or back link (the page has its own) and no bottom navigation, to leave the height to the content. */
   immersive?: boolean
+  /** Heading only for screen readers, when the page shows the same name right below (the card screen). */
+  hideTitle?: boolean
+  /** Task screen with its own bar at the bottom (the deck editor): no bottom navigation. */
+  hideNav?: boolean
 }
 
 const hub: PageMeta = { title: 'Hub', path: paths.hub, isHub: true }
@@ -42,10 +46,10 @@ export const meta = {
   shopHistory: { title: 'History', parent: shop },
   ship,
   cards,
-  card: { title: 'Card', parent: cards },
+  card: { title: 'Card', parent: cards, hideTitle: true },
   decks,
-  deckNew: { title: 'New deck', parent: decks },
-  deckEditor: { title: 'Deck editor', parent: decks },
+  deckNew: { title: 'New deck', parent: decks, hideNav: true },
+  deckEditor: { title: 'Edit deck', parent: decks, hideNav: true },
   trades,
   tradeNew: { title: 'New trade', parent: trades },
   trade: { title: 'Trade', parent: trades },
