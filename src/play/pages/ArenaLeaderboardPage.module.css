@@ -76,11 +76,6 @@
   font-weight: var(--weight-regular);
 }
 
-.seasonPanel {
-  --_fill: radial-gradient(ellipse at 0 0, var(--color-surface-raised), var(--color-surface) 68%);
-  --_glow-strength: 22%;
-}
-
 .rewards {
   border-block-start: 1px solid var(--color-border);
 }
@@ -96,18 +91,14 @@
   font-weight: var(--weight-bold);
 }
 
-.rank[data-leading] {
-  color: var(--color-noble-gas);
-}
-
 .standings tbody td:last-child {
   font-weight: var(--weight-semibold);
 }
 
 .standings tr[data-current] {
-  background: linear-gradient(90deg, var(--color-surface-raised), var(--color-surface));
+  background: var(--color-surface-raised);
 }
 
 .standings tr[data-current] > :first-child {
-  box-shadow: inset 3px 0 var(--color-accent);
+  box-shadow: inset 3px 0 var(--color-arena);
 }

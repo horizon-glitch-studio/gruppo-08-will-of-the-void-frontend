@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import type { BattleStats, PublicProfile } from '@/shared/api/users'
 import { Panel } from '@/shared/components/Panel'
 import { orbitName } from '@/shared/orbits'
-import { summonerDateFormat } from '../content/summonerDates'
+import { formatDate } from '@/shared/dates'
 import styles from './SummonerProfile.module.css'
 
 const numbers = new Intl.NumberFormat('en-US')
@@ -29,7 +29,7 @@ export function SummonerIdentity({ player, timeZone }: { player: PublicProfile; 
               {numbers.format(player.trophies)} trophies
             </span>
           </p>
-          <p className={styles.since}>Summoner since {summonerDateFormat(timeZone).format(new Date(player.createdAt))}</p>
+          <p className={styles.since}>Summoner since {formatDate(player.createdAt, timeZone)}</p>
         </div>
       </div>
     </Panel>
@@ -56,22 +56,22 @@ export function BattleRecord({ stats }: { stats: BattleStats }) {
           )}
         </div>
         <Record label="Battles" mark={<SwordIcon size={20} weight="bold" />} value={numbers.format(stats.matchesPlayed)} />
-        <Record label="Wins" mark="▲" value={numbers.format(stats.wins)} />
-        <Record label="Losses" mark="▼" value={numbers.format(stats.losses)} />
-        <Record label="Draws" mark="=" value={numbers.format(stats.draws)} />
+        <Record label="Wins" mark="▲" outcome="WIN" value={numbers.format(stats.wins)} />
+        <Record label="Losses" mark="▼" outcome="LOSS" value={numbers.format(stats.losses)} />
+        <Record label="Draws" mark="=" outcome="DRAW" value={numbers.format(stats.draws)} />
       </dl>
     </section>
   )
 }
 
 /** One number of the battle record. The mark is the Arena icon or the advantage signs of the rulebook (▲ ▼ =), only decoration. */
-function Record({ label, mark, value }: { label: string; mark?: ReactNode; value: string }) {
+function Record({ label, mark, outcome, value }: { label: string; mark?: ReactNode; outcome?: 'WIN' | 'LOSS' | 'DRAW'; value: string }) {
   return (
     <div>
       <dt>{label}</dt>
       <dd className="row gap-2xs">
         {mark && (
-          <span className={styles.mark} aria-hidden="true">
+          <span className={styles.mark} data-outcome={outcome} aria-hidden="true">
             {mark}
           </span>
         )}

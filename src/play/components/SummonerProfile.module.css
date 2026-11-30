@@ -98,9 +98,21 @@
   line-height: 1;
 }
 
+/* Wins, losses and draws in the outcome colors of the tokens, as in the battle screens */
+.mark[data-outcome='WIN'] {
+  color: var(--color-victory);
+}
+
+.mark[data-outcome='LOSS'] {
+  color: var(--color-defeat);
+}
+
+.mark[data-outcome='DRAW'] {
+  color: var(--color-draw);
+}
+
 .identity {
   --_padding: var(--space-m);
-  --_fill: radial-gradient(ellipse at 0 -10%, var(--color-surface-raised), var(--color-surface) 74%);
 }
 
 .stats > .rate {
@@ -108,8 +120,6 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  border-color: color-mix(in srgb, var(--color-accent) 30%, var(--color-border));
-  background: linear-gradient(90deg, var(--color-surface-raised), var(--color-surface));
 }
 
 .rate dd {
@@ -134,9 +144,9 @@
 }
 
 .rate meter::-webkit-meter-optimum-value {
-  background: linear-gradient(90deg, var(--color-accent-end), var(--color-link));
+  background: linear-gradient(to right, var(--color-accent), var(--color-accent-end));
 }
 
 .rate meter::-moz-meter-bar {
-  background: linear-gradient(90deg, var(--color-accent-end), var(--color-link));
+  background: linear-gradient(to right, var(--color-accent), var(--color-accent-end));
 }

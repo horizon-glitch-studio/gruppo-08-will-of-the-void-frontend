@@ -5,13 +5,14 @@ import { ButtonLink } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Field } from '@/shared/components/Field'
 import { Panel } from '@/shared/components/Panel'
+import { formatDateTime } from '@/shared/dates'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { arenaService, type Battle, type BattleMode } from '../api/arena'
 import { mockArenaEnabled, mockBattleHistory, mockPage } from '../api/mock/arena'
-import { ArenaPagination } from '../components/arena/ArenaPagination'
+import { Pagination } from '../components/Pagination'
 import { battleModeLabel as modes, battleOutcome, battleOutcomeLabel as outcomes, formatTrophyDelta } from '../content/battles'
-import { summonerDateFormat } from '../content/summonerDates'
+import { useBackToHere } from '../hooks/usePageMeta'
 import { paths } from '../routes/paths'
 import styles from './ArenaHistoryPage.module.css'
 
@@ -81,7 +82,7 @@ function BattleList({ mode, result }: { mode?: BattleMode; result?: Outcome }) {
     [mode, result, page, user],
   )
   const { status, data, errorMessage, reload } = useApiQuery(load)
-  const dates = summonerDateFormat(user.timezone, { dateStyle: 'medium', timeStyle: 'short' })
+  const backHere = useBackToHere()
 
   if (status === 'loading') return <output>Loading battles…</output>
   if (status === 'error') return <ErrorBox message={errorMessage} onRetry={reload} />
@@ -101,28 +102,30 @@ function BattleList({ mode, result }: { mode?: BattleMode; result?: Outcome }) {
     <>
       <ul className={`list-plain ${styles.battles}`} aria-label="Completed battles">
         {data.items.map((battle) => (
-          <BattleCard key={battle.id} battle={battle} playerId={user.id} dates={dates} />
+          <BattleCard key={battle.id} battle={battle} playerId={user.id} timeZone={user.timezone} backHere={backHere} />
         ))}
       </ul>
-      <ArenaPagination page={page} totalPages={data.totalPages} onChange={setPage} />
+      <Pagination page={page} totalPages={data.totalPages} tone="arena" onChange={setPage} />
     </>
   )
 }
 
-function BattleCard({ battle, playerId, dates }: { battle: Battle; playerId: number; dates: Intl.DateTimeFormat }) {
+function BattleCard({ battle, playerId, timeZone, backHere }: { battle: Battle; playerId: number; timeZone: string; backHere: ReturnType<typeof useBackToHere> }) {
   const summary = battleSummary(battle, playerId)
   const { outcome, rival, energy, rivalEnergy, trophies } = summary
   const playedAt = battle.playedAt ?? battle.createdAt
   const title = outcome ? outcomes[outcome] : 'Result unavailable'
   const modeLabel = modes[battle.mode]
-  const date = dates.format(new Date(playedAt))
+  const date = formatDateTime(playedAt, timeZone)
   return (
     <li>
       <Panel as="article" tone="arena">
         <div className={styles.battle}>
           <div className={`column gap-3xs ${styles.identity}`}>
             <h2 className={`h4 ${styles.rival}`}>
-              <Link to={paths.summoner(rival.username)}>{rival.username}</Link>
+              <Link to={paths.summoner(rival.username)} state={backHere}>
+                {rival.username}
+              </Link>
             </h2>
             <p className={styles.summary}>
               <span>{modeLabel}</span>
@@ -152,7 +155,7 @@ function BattleCard({ battle, playerId, dates }: { battle: Battle; playerId: num
             </div>
             <div>
               <dt>Trophies</dt>
-              <dd data-change={trophies === null || trophies === 0 ? undefined : trophies > 0 ? 'gain' : 'loss'}>
+              <dd>
                 {trophies === null ? (
                   <>
                     <span aria-hidden="true">–</span>

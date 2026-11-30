@@ -1,10 +1,10 @@
-/** League of a Summoner, from Orbit 1 to Orbit 4, as the backend sends it (enum Orbit). */
+/** League of a Summoner, from ORBIT_1 to ORBIT_4, as the backend sends it (enum Orbit). */
 export type Orbit = 'ORBIT_1' | 'ORBIT_2' | 'ORBIT_3' | 'ORBIT_4'
 
-/**
- * Display names of the Orbits. The final names are still to be defined (rules/ranking.md, card-set.md):
- * until then the number, as on the home page ("Orbit 4").
- */
+/** Player-facing names of the Orbits, as in the backend (season/Orbit.java). */
+const ORBIT_NAMES: Record<Orbit, string> = { ORBIT_1: 'Brink Orbit', ORBIT_2: 'Drift Orbit', ORBIT_3: 'Halo Orbit', ORBIT_4: 'Zenith Orbit' }
+
+/** Display name of an Orbit, for example "Halo Orbit". */
 export function orbitName(orbit: Orbit) {
-  return `Orbit ${orbit.slice(-1)}`
+  return ORBIT_NAMES[orbit]
 }

@@ -114,6 +114,11 @@
   --color-void-warm: var(--magenta-400);
   --color-void-cold: var(--cyan-400);
 
+  /* Battle outcomes: game colors, not feedback. Victory, defeat and draw are always written too */
+  --color-victory: var(--purple-300); /* the Arena hue, lighter: 5.5:1 on surface-raised, so it works for small text */
+  --color-defeat: var(--color-text-muted);
+  --color-draw: var(--color-text);
+
   /* Feedback (forms, toasts) */
   --color-danger: hsl(350deg 100% 70%); /* #ff6680 */
   --color-success: hsl(150deg 100% 70%); /* #66ffb3 */

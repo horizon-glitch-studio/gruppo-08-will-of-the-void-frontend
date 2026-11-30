@@ -3,10 +3,10 @@ import { useEffect, useState } from 'react'
 import { authService } from '@/shared/api/auth'
 import { ButtonLink, Button } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
+import { formatDate } from '@/shared/dates'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { BattleRecord, SummonerIdentity } from '../components/SummonerProfile'
-import { summonerDateFormat } from '../content/summonerDates'
 import { paths } from '../routes/paths'
 import styles from './ProfilePage.module.css'
 
@@ -31,7 +31,7 @@ export function ProfilePage() {
       {protectedUntil && (
         <p className={`row gap-2xs ${styles.protected}`}>
           <ShieldCheckIcon size={20} weight="bold" aria-hidden="true" />
-          <span>Your Ship is protected from Ranked attacks until {summonerDateFormat(user.timezone).format(new Date(protectedUntil))}.</span>
+          <span>Your Ship is protected from Ranked attacks until {formatDate(protectedUntil, user.timezone)}.</span>
         </p>
       )}
 

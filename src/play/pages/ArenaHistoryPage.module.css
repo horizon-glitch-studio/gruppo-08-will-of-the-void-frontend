@@ -60,18 +60,21 @@
 .outcome {
   padding: 0.1em 0.55em;
   border-radius: 1em;
-  color: var(--outcome-color, var(--color-text));
-  background: color-mix(in srgb, var(--outcome-color, var(--color-link)) 12%, var(--color-surface));
+  color: var(--color-text);
+  background: var(--color-surface-raised);
 }
 
-.outcome[data-outcome='WIN'],
-.score [data-change='gain'] {
-  --outcome-color: var(--color-success);
+/* Outcome colors from the tokens. The words (Victory, Defeat, Draw) and the signs of the Trophies carry the meaning, not the color */
+.outcome[data-outcome='WIN'] {
+  color: var(--color-victory);
 }
 
-.outcome[data-outcome='LOSS'],
-.score [data-change='loss'] {
-  --outcome-color: var(--color-danger);
+.outcome[data-outcome='LOSS'] {
+  color: var(--color-defeat);
+}
+
+.outcome[data-outcome='DRAW'] {
+  color: var(--color-draw);
 }
 
 .score {
@@ -95,7 +98,7 @@
 }
 
 .score dd {
-  color: var(--outcome-color, var(--color-text));
+  color: var(--color-text);
   font-size: var(--text-lg);
   font-weight: var(--weight-bold);
   line-height: var(--leading-tight);
