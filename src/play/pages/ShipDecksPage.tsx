@@ -163,10 +163,6 @@ export function ShipDecksPage() {
               )
             })}
           </ul>
-
-          {/* NOTE: the list reloads from the server after every action, so the page may flash "Loading…" for a moment.
-              A fix in useApiQuery (keep the old data while reloading) would help every page: to be decided with the PM.
-              Not available yet: duplicate a deck (the API has no "duplicate" route). */}
         </>
       )}
 

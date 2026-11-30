@@ -172,7 +172,6 @@ export function ShopPacksPage() {
               Spend <strong>{shards(buying.shardCost)}</strong> on this pack.
               {balance !== undefined && ` You will have ${shards(balance - buying.shardCost)} left.`}
             </p>
-            {/* The "The Void asks for 300 Shards" screen of the Figma needs the INSUFFICIENT_SHARDS error code: the balance check above stops most cases */}
             {buy.errorMessage && attempted === buying.id && <ErrorBox message={buy.errorMessage} />}
             <div className="row gap-s">
               <Button disabled={buy.pending} onClick={() => setBuying(undefined)}>
@@ -197,8 +196,6 @@ export function ShopPacksPage() {
       <Modal open={info !== undefined} onClose={() => setInfo(undefined)} title={info?.name ?? 'Drop rates'}>
         {info && <PackOdds pack={info} />}
       </Modal>
-
-      {/* NOTE: from the Figma, not here yet: "Owned packs" (needs a backend endpoint) and the guarantee counters ("Champion 4/10", no endpoint yet) */}
     </div>
   )
 }

@@ -250,7 +250,7 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
       {save.errorMessage && <ErrorBox message={save.errorMessage} />}
 
       <div className={styles.layout}>
-        {/* Adding by drag and drop (in the old design doc) is not done: buttons work with keyboard and screen readers. The search runs on the cards already loaded */}
+        {/* The search runs on the cards already loaded */}
         <section className="column gap-s" aria-labelledby={collectionId}>
           <h2 id={collectionId} className={styles.sectionTitle}>
             Add from collection
@@ -310,7 +310,6 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
           ) : (
             <CardRows rows={visibleOwned} onChange={setCopies} />
           )}
-          {/* NOTE: all playable cards are loaded at once (up to 100 per request, several requests if needed). For very large collections a paginated list may be needed */}
         </section>
 
         <aside className={styles.side} aria-label="Your deck">

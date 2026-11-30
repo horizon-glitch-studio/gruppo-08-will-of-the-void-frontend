@@ -100,7 +100,6 @@ export function ShopPackOpeningPage() {
               See your cards
             </ButtonLink>
           </div>
-          {/* NOTE: "Open owned packs" from the Figma depends on the owned packs decision with the backend */}
         </>
       )}
     </div>

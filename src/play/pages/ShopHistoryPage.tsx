@@ -43,7 +43,6 @@ export function ShopHistoryPage() {
 
       {status === 'success' && (
         <>
-          {/* NOTE: only the first page (20 items) of each list is loaded. The response has totalPages: a "Load more" can be added */}
           <div className={styles.sections}>
             <section className="column gap-s" aria-labelledby="history-openings">
               <h2 id="history-openings" className={styles.title}>
