@@ -1,11 +1,13 @@
+import { CurrencyEthIcon } from '@phosphor-icons/react'
 import { Link } from 'react-router'
-import { formatDateTime } from '@/shared/dates'
 import { ErrorBox } from '@/shared/components/ErrorBox'
+import { formatDateTime } from '@/shared/dates'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { shopService } from '../api/shop'
 import { guaranteeLabel, shardReasonLabel } from '../labels'
 import { paths } from '../routes/paths'
+import styles from './ShopHistoryPage.module.css'
 
 const PAGE_SIZE = 20
 
@@ -15,64 +17,94 @@ async function load(signal: AbortSignal) {
   return { openings, transactions }
 }
 
-/** Purchase history screen: past pack openings and Shard transactions, newest first. */
+/** Shards moved, with the sign and the word: it never relies on color or on the sign alone. Zero (a free pack) has neither. */
+function Amount({ value }: { value: number }) {
+  return (
+    <span className={styles.amount}>
+      {value !== 0 && <span className="visually-hidden">{value > 0 ? 'Earned' : 'Spent'} </span>}
+      {value > 0 ? '+' : value < 0 ? '−' : ''}
+      {Math.abs(value).toLocaleString('en-US')}
+      <CurrencyEthIcon size={18} weight="bold" aria-hidden="true" />
+      <span className="visually-hidden"> Shards</span>
+    </span>
+  )
+}
+
+/** Purchase history screen: past pack openings and Shard transactions, newest first. A purchase opens the pack at once, so every opening is also a purchase. */
 export function ShopHistoryPage() {
   const { status, data, errorMessage, reload } = useApiQuery(load)
   const { user } = useCurrentUser()
   const timeZone = user?.timezone
 
   return (
-    <section>
-      {/* NOTE: the Figma groups the history by pack type. Here there is one row per opening: grouping is possible
-          on the frontend, to be decided with the PM. A purchase opens the pack at once, so every opening is also a purchase. */}
+    <div className={`column gap-m ${styles.page}`}>
       {status === 'loading' && <output>Loading…</output>}
       {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
 
       {status === 'success' && (
         <>
-          {/* NOTE: only the first page (20 items) of each list is loaded. The response has `totalPages`:
-              "Load more" can be added once the PM decides how it looks. */}
-          <h2>Opened packs</h2>
-          {data.openings.items.length === 0 ? (
-            // STYLE: empty state. Wording is a placeholder, the Void's voice can be used here.
-            <p>No packs opened yet.</p>
-          ) : (
-            // STYLE: list of openings. Each row links to the result of that opening.
-            <ul>
-              {data.openings.items.map((opening) => (
-                <li key={opening.id}>
-                  <Link to={paths.shopOpening(opening.id)}>{opening.pack.name}</Link>
-                  <p>
-                    {opening.totalCards} cards · {opening.shardsSpent} Shards spent
-                  </p>
-                  {opening.guarantee && <p>Guarantee used: {guaranteeLabel(opening.guarantee)}</p>}
-                  <time dateTime={opening.createdAt}>{formatDateTime(opening.createdAt, timeZone)}</time>
-                </li>
-              ))}
-            </ul>
-          )}
+          {/* NOTE: only the first page (20 items) of each list is loaded. The response has totalPages: a "Load more" can be added */}
+          <div className={styles.sections}>
+            <section className="column gap-s" aria-labelledby="history-openings">
+              <h2 id="history-openings" className={styles.title}>
+                Opened packs
+              </h2>
+              {data.openings.items.length === 0 ? (
+                <p className={styles.empty}>No packs opened yet.</p>
+              ) : (
+                <ul className={styles.rows}>
+                  {data.openings.items.map((opening) => (
+                    <li key={opening.id} className={styles.row}>
+                      <div className={styles.text}>
+                        <Link to={paths.shopOpening(opening.id)} className={styles.name}>
+                          {opening.pack.name}
+                        </Link>
+                        <span className={styles.muted}>
+                          {opening.totalCards} cards{opening.guarantee && ` · Guaranteed ${guaranteeLabel(opening.guarantee)}`}
+                        </span>
+                        <time className={styles.date} dateTime={opening.createdAt}>
+                          {formatDateTime(opening.createdAt, timeZone)}
+                        </time>
+                      </div>
+                      <Amount value={-opening.shardsSpent} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
 
-          <h2>Shard transactions</h2>
-          {data.transactions.items.length === 0 ? (
-            <p>No transactions yet.</p>
-          ) : (
-            // STYLE: list of Shard movements. The sign is written in words too ("Earned" / "Spent"), so it does not rely on color.
-            <ul>
-              {data.transactions.items.map((transaction) => (
-                <li key={transaction.id}>
-                  <p>{shardReasonLabel(transaction.reason)}</p>
-                  <p>{transaction.amount > 0 ? `Earned +${transaction.amount}` : `Spent ${Math.abs(transaction.amount)}`} Shards</p>
-                  {transaction.packOpeningId !== null && <Link to={paths.shopOpening(transaction.packOpeningId)}>View the pack</Link>}
-                  <time dateTime={transaction.createdAt}>{formatDateTime(transaction.createdAt, timeZone)}</time>
-                </li>
-              ))}
-            </ul>
-          )}
+            <section className="column gap-s" aria-labelledby="history-shards">
+              <h2 id="history-shards" className={styles.title}>
+                Shard transactions
+              </h2>
+              {data.transactions.items.length === 0 ? (
+                <p className={styles.empty}>No transactions yet.</p>
+              ) : (
+                <ul className={styles.rows}>
+                  {data.transactions.items.map((transaction) => (
+                    <li key={transaction.id} className={styles.row}>
+                      <div className={styles.text}>
+                        <span className={styles.name}>{shardReasonLabel(transaction.reason)}</span>
+                        <time className={styles.date} dateTime={transaction.createdAt}>
+                          {formatDateTime(transaction.createdAt, timeZone)}
+                        </time>
+                        {transaction.packOpeningId !== null && (
+                          <Link to={paths.shopOpening(transaction.packOpeningId)} className={styles.link}>
+                            View the pack
+                          </Link>
+                        )}
+                      </div>
+                      <Amount value={transaction.amount} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
 
-          {/* STYLE: note from the Figma, shown under the purchases. */}
-          <p>Your 30-card starter deck was granted at registration. It is not a purchased starter pack.</p>
+          <p className={styles.note}>Your 30-card starter deck was granted at registration. It is not a purchased starter pack.</p>
         </>
       )}
-    </section>
+    </div>
   )
 }
