@@ -525,34 +525,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Round icon button (ring arrows, example pager, back to top) ---------- */
-
-.round-button {
-  display: grid;
-  place-items: center;
-  inline-size: 2.75rem;
-  aspect-ratio: 1;
-  padding: 0;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-  color: var(--color-text);
-  cursor: pointer;
-  transition: border-color var(--duration-base) var(--ease-out);
-}
-
-/* Hover effects only with a mouse or trackpad: on touch screens :hover stays on the last element tapped */
-@media (hover: hover) {
-  .round-button:hover:not(:disabled) {
-    border-color: var(--color-text);
-  }
-}
-
-.round-button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
 .cta-row {
   margin-block-start: var(--space-l);
 }

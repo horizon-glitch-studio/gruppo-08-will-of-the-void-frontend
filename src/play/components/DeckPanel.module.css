@@ -1,0 +1,143 @@
+/* Deck panel of the editor (count, status, limits, cards) and the card rows, also used by the collection without images */
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Rows (deck, and collection without images) ---------- */
+
+.rows {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-xs);
+  padding-block: var(--space-3xs);
+  border-block-end: 1px solid color-mix(in oklch, var(--color-ship) 25%, transparent);
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.rowName {
+  font-weight: var(--weight-bold);
+  overflow-wrap: break-word;
+}
+
+.rowMeta {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.row[data-maxed] > :first-child {
+  opacity: 0.5;
+}
+
+.notPlayable {
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
+
+/* ---------- Deck panel ---------- */
+
+.panelBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2xs) var(--space-s);
+}
+
+.total {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.total strong {
+  color: var(--color-text);
+  font-size: var(--text-h3);
+  font-variant-numeric: tabular-nums;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  margin: 0;
+  font-weight: var(--weight-semibold);
+}
+
+.errors {
+  margin: 0;
+  padding-inline-start: 1.25em;
+  color: var(--color-text-muted);
+}
+
+.limitsTitle {
+  margin: 0 0 var(--space-3xs);
+  font-size: var(--text-base);
+}
+
+.limits {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: var(--space-3xs) var(--space-s);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.limits > li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2xs);
+  color: var(--color-text-muted);
+}
+
+.limitCount {
+  font-variant-numeric: tabular-nums;
+}
+
+/* At the limit: bright, nothing more of it can be added. Over the limit (a saved deck after a rule change): an error */
+.limits > li[data-state='max'] {
+  color: var(--color-text);
+  font-weight: var(--weight-bold);
+}
+
+.limits > li[data-state='over'] {
+  color: var(--color-danger);
+  font-weight: var(--weight-bold);
+}
+
+/* Narrow lists (the drawer on a phone): − copies + go under the name, so the name keeps its width. Some room under them, off the row line */
+@container (width < 22rem) {
+  .row {
+    grid-template-columns: 3rem minmax(0, 1fr);
+    padding-block-end: var(--space-2xs);
+  }
+
+  .row > :last-child {
+    grid-column: 2;
+  }
+}

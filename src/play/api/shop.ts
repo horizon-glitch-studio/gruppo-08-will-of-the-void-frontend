@@ -8,7 +8,7 @@ interface PackRef {
   kind: string
 }
 
-interface Pack extends PackRef {
+export interface Pack extends PackRef {
   shardCost: number
   available: boolean
   availableFrom: string | null
@@ -25,6 +25,9 @@ interface Opening {
   guarantee: string | null
   createdAt: string
 }
+
+/** Router state of the opening screen after a purchase: only the purchase response has "New" and the time left of a Wanderer. */
+export type OpeningState = { openingId: number; cards: { cardId: number; isNew: boolean; expiresAt: string | null }[] }
 
 interface ShardTransaction {
   id: number

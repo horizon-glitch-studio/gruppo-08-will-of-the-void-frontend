@@ -1,6 +1,14 @@
 import { ApiError } from './client'
 
 const messages: Record<string, string> = {
+  TRADE_FAILED: 'Some cards are no longer owned, so the trade failed.',
+  TRADE_MIN_COLLECTION: 'After this trade one of you would own too few cards.',
+  TRADE_NOT_PENDING: 'This trade has already been closed.',
+  TRADE_FORBIDDEN: 'You cannot answer this trade.',
+  DECK_LIMIT_REACHED: 'You reached the deck limit. Delete a deck to create a new one.',
+  DECK_NAME_ALREADY_USED: 'You already have a deck with this name.',
+  PACK_NOT_AVAILABLE: 'This pack is no longer on sale.',
+  PACK_OPENING_FAILED: 'The pack could not be opened. No Shards were spent.',
   INVALID_CREDENTIALS: 'Check your username or email and password.',
   TOKEN_INVALID: 'Your session has expired. Log in again.',
   ACTION_TOKEN_INVALID: 'This link is invalid or has expired.',
@@ -32,6 +40,8 @@ const fieldMessages: Record<string, string> = {
   QUANTITY_INVALID: 'Enter a quantity of at least 1.',
   TIMEZONE_INVALID: 'Choose a time zone from the list.',
   AVATAR_INVALID: 'Choose an avatar from the list.',
+  DECK_NAME_ALREADY_USED: 'You already have a deck with this name.',
+  DECK_NAME_TOO_LONG: 'Use at most 100 characters.',
 }
 
 /** Returns displayable field feedback for structured validation errors. */

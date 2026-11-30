@@ -1,0 +1,73 @@
+const DECK_STATUS: Record<string, string> = { INCOMPLETE: 'Incomplete', VALID: 'Valid', INVALID: 'Not valid' }
+
+const SHARD_REASON: Record<string, string> = {
+  REGISTRATION_BONUS: 'Registration bonus',
+  DAILY_BONUS: 'Daily bonus',
+  COMEBACK_BONUS: 'Comeback bonus',
+  EMAIL_BONUS: 'Email verification bonus',
+  SEASON_REWARD: 'Season reward',
+  ORBIT_REWARD: 'Orbit reward',
+  INVITE_BONUS: 'Invite bonus',
+  PACK_PURCHASE: 'Pack purchase',
+}
+
+const TRADE_STATUS: Record<string, string> = {
+  PENDING: 'Waiting for an answer',
+  ACCEPTED: 'Accepted',
+  REJECTED: 'Rejected',
+  CANCELLED: 'Cancelled',
+  EXPIRED: 'Expired',
+  FAILED: 'Failed',
+}
+
+const GUARANTEE: Record<string, string> = { CHAMPION: 'Champion or higher', ELECT: 'Elect', WANDERER: 'Wanderer' }
+
+/** Looks a value up in a table of texts. A value that is not in the table is shown as it is. */
+function lookup(table: Record<string, string>, key: string) {
+  return Object.hasOwn(table, key) ? table[key] : key
+}
+
+/** Readable deck status. */
+export function deckStatusLabel(status: string) {
+  return lookup(DECK_STATUS, status)
+}
+
+/** Readable reason of a Shard transaction. */
+export function shardReasonLabel(reason: string) {
+  return lookup(SHARD_REASON, reason)
+}
+
+/** Readable trade status. */
+export function tradeStatusLabel(status: string) {
+  return lookup(TRADE_STATUS, status)
+}
+
+/** Readable name of a pack guarantee. */
+export function guaranteeLabel(type: string) {
+  return lookup(GUARANTEE, type)
+}
+
+/** Readable text of one deck validation error. */
+export function deckErrorText({ code, actual, limit }: { code: string; actual: number; limit: number }) {
+  switch (code) {
+    case 'DECK_SIZE':
+      return `A deck needs ${limit} cards: this one has ${actual}.`
+    case 'TOO_MANY_COPIES':
+      return `Too many copies of the same card: ${actual} (limit ${limit}).`
+    case 'RARITY_LIMIT':
+      return `Too many cards of one rarity: ${actual} (limit ${limit}).`
+    case 'FACTION_LIMIT':
+      return `Too many cards of one faction: ${actual} (limit ${limit}).`
+    case 'NOT_ENOUGH_COPIES':
+      return 'The deck uses more copies of a card than you own.'
+    case 'CARD_NOT_PLAYABLE':
+      return 'A card in this deck can no longer be played.'
+    default:
+      return `${code}: ${actual} (limit ${limit})`
+  }
+}
+
+/** "1 card", "2 cards". */
+export function plural(count: number, one: string, many = `${one}s`) {
+  return count === 1 ? one : many
+}

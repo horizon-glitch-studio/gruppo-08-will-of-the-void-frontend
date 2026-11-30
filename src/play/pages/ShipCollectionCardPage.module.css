@@ -1,0 +1,61 @@
+/* Card screen: the card and its details side by side on wide screens, one under the other on a phone */
+
+.page {
+  display: grid;
+  gap: var(--space-l);
+  justify-items: center;
+  padding-block-end: var(--space-l);
+}
+
+.card {
+  inline-size: min(20rem, 100%);
+}
+
+.card[data-left] :global(.game-card) {
+  filter: saturate(0.5);
+  opacity: 0.75;
+}
+
+.info {
+  display: grid;
+  align-content: start;
+  gap: var(--space-l);
+  inline-size: min(28rem, 100%);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: var(--space-s);
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: var(--weight-bold);
+}
+
+.prevails,
+.overpowered {
+  color: var(--color-ship);
+}
+
+@media (width >= 48rem) {
+  .page {
+    grid-template-columns: 20rem minmax(0, 28rem);
+    justify-content: center;
+    align-items: start;
+    justify-items: stretch;
+  }
+
+  .info {
+    padding-block-start: var(--space-m);
+  }
+}

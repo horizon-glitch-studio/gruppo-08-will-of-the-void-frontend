@@ -1,0 +1,36 @@
+/* Trades: Received and Sent, status filter and "New trade", then one panel per trade. Columns of at least 26rem where they fit. */
+
+.page {
+  padding-block-end: var(--space-l);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+
+.toolbar > :global(.column) {
+  flex: 0 1 16rem;
+}
+
+.empty {
+  padding-block: var(--space-xl);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(26rem, 100%), 1fr));
+  gap: var(--space-m);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list > li {
+  display: grid;
+}

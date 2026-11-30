@@ -3,11 +3,11 @@ import { apiRequest } from '@/shared/api/client'
 import { queryString, type ApiId, type PageQuery, type PageResponse } from '@/shared/api/queries'
 import type { CardQuantity } from './decks'
 
-type TradeStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED' | 'EXPIRED' | 'FAILED'
+export type TradeStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED' | 'EXPIRED' | 'FAILED'
 type PlayerRef = { id: number; username: string }
 type TradeCard = { card: Card; quantity: number }
 
-interface Trade {
+export interface Trade {
   id: number
   status: TradeStatus
   proposer: PlayerRef
