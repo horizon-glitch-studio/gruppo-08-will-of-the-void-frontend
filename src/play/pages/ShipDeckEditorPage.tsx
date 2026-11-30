@@ -21,25 +21,13 @@ import { deckStatusLabel } from '../labels'
 import { paths } from '../routes/paths'
 import styles from './ShipDeckEditorPage.module.css'
 
-type OwnedItem = Awaited<ReturnType<typeof collectionService.list>>['items'][number]
-
-/** Loads every playable card of the collection, page by page (the API allows at most 100 per page). */
-async function loadAllOwned(signal: AbortSignal) {
-  const items: OwnedItem[] = []
-  let page = 0
-  let totalPages = 1
-  while (page < totalPages) {
-    const result = await collectionService.list({ availableInDeck: true, page, size: 100 }, signal)
-    items.push(...result.items)
-    totalPages = result.totalPages
-    page++
-  }
-  return items
-}
-
 /** Everything the editor needs: playable cards, the deck being edited (none for a new deck) and the game rules. */
 async function loadEditorData(deckId: string | undefined, signal: AbortSignal) {
-  const [owned, deck, gameData] = await Promise.all([loadAllOwned(signal), deckId ? decksService.get(deckId, signal) : Promise.resolve(undefined), cardsService.getGameData(signal)])
+  const [owned, deck, gameData] = await Promise.all([
+    collectionService.listAll({ availableInDeck: true }, signal),
+    deckId ? decksService.get(deckId, signal) : Promise.resolve(undefined),
+    cardsService.getGameData(signal),
+  ])
   return { owned, deck, gameData }
 }
 

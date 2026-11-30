@@ -13,7 +13,11 @@ interface Notification {
   isRead: boolean
 }
 
-/** Public profiles and previews for the social features without backend routes. */
+/**
+ * Public profiles and placeholders for the social features.
+ * The backend now has friendships (/friends, /friend-requests) and notifications (/users/me/notifications):
+ * the placeholders below give way to them in feat/community.
+ */
 export const communityService = {
   getSummoner: usersService.getPublic,
   // The partial search endpoint is pending. Use the real exact-username lookup.
@@ -26,7 +30,6 @@ export const communityService = {
       throw error
     }
   },
-  // Friendships and notifications have no backend controllers yet.
   listFriends: (): Promise<Friend[]> => Promise.resolve([]),
   listFriendRequests: (): Promise<Friend[]> => Promise.resolve([]),
   listNotifications: (): Promise<Notification[]> => Promise.resolve([]),

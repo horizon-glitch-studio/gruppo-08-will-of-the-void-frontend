@@ -2,7 +2,7 @@
 import { CubeIcon, ShieldIcon, SwordIcon } from '@phosphor-icons/react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { Card } from '@/shared/api/cards'
-import cards from '@/shared/api/mock/cards.json'
+import cards from './cards.json'
 import { CardBack } from '@/shared/components/card/CardBack'
 import { CardFace } from '@/shared/components/card/CardFace'
 import { CardFrame } from '@/shared/components/card/CardFrame'
@@ -11,7 +11,8 @@ import featured from './featured-cards.json'
 /*
  * Cards of the static pages, rendered to HTML at build time (and on each dev request) by the static-cards plugin in vite.config.ts.
  * Same components as the platform, so the markup always matches card.css. Runs in Node only: never imported by the pages.
- * Card data: the card catalog JSON (built from the card CSV). Names to show: featured-cards.json. Images: from the backend.
+ * Card data: cards.json, a copy of the catalog made from the card CSV (npm run cards-json), the same data as the backend
+ * migration V5. The build never calls the API, so it works while the backend sleeps. Names to show: featured-cards.json. Images: from the backend.
  */
 
 const catalog = cards as Card[]

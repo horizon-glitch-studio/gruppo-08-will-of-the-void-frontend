@@ -4,7 +4,7 @@ import { paths } from '../routes/paths'
 
 /**
  * Ways to earn Shards, from the economy rules of the backend (ShardService).
- * The amounts are not shown: the backend keeps them in its configuration, not yet final, and no endpoint returns them.
+ * The amounts are not shown yet: GET /game-data now returns them (economy, see cardsService.getGameData).
  */
 const sources = [
   { title: 'Daily bonus', text: 'The first time you log in each day, in your time zone.' },
