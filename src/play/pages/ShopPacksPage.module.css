@@ -1,0 +1,134 @@
+/*
+ * Packs: one shop panel per pack, 22rem at most, centered in the page and in their row.
+ * The illustration of the Shop menu on top, out to the border and fading into the panel, as in the area menus.
+ */
+
+.page {
+  padding-block-end: var(--space-l);
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-m);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list > li {
+  flex: 0 1 22rem;
+}
+
+/* --_bleed: distance from the content to the inner edge of the border, the illustration moves out by this much */
+.pack {
+  --_bleed: calc(var(--_padding) - var(--_border));
+}
+
+.pack > :global(.panel-shape) > :global(.panel-content) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+.media {
+  display: block;
+  aspect-ratio: 4 / 3;
+  margin: calc(-1 * var(--_bleed)) calc(-1 * var(--_bleed)) 0;
+  overflow: hidden;
+  clip-path: polygon(var(--_cut) 0, calc(100% - var(--_cut)) 0, 100% var(--_cut), 100% calc(100% + 2px), 0 calc(100% + 2px), 0 var(--_cut));
+  mask-image: linear-gradient(to top, transparent, black 45%);
+}
+
+.image {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2xs);
+  text-align: center;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+}
+
+.name {
+  margin: 0;
+  font-size: var(--text-h4);
+  overflow-wrap: anywhere;
+}
+
+.info {
+  --round-color: var(--color-shop);
+  --round-hover: var(--color-text);
+
+  flex: none;
+  inline-size: 2.25rem;
+  font-weight: var(--weight-bold);
+}
+
+.price {
+  margin: 0;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.buy {
+  padding-block-start: var(--space-2xs);
+}
+
+/* ---------- Drop rates (in the modal) ---------- */
+
+.odds {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.odds th,
+.odds td {
+  padding: var(--space-3xs) var(--space-2xs);
+  text-align: start;
+}
+
+.odds thead th {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.odds td:last-child,
+.odds thead th:last-child {
+  text-align: end;
+}
+
+/* A line above each slot */
+.odds tr[data-first] > * {
+  border-block-start: 1px solid color-mix(in oklch, var(--color-shop) 30%, transparent);
+}
+
+.oddsTitle {
+  margin: 0;
+  font-size: var(--text-base);
+}
+
+.guarantees {
+  margin: 0;
+  padding-inline-start: 1.25em;
+  color: var(--color-text-muted);
+}

@@ -1,49 +1,108 @@
-import { useCallback } from 'react'
-import { useParams } from 'react-router'
+import { useCallback, useEffect, useState } from 'react'
+import { useLocation, useParams } from 'react-router'
+import { Button, ButtonLink } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
+import { CardFace } from '@/shared/components/card/CardFace'
+import { CardFlip } from '@/shared/components/card/CardFlip'
+import { formatDateTime } from '@/shared/dates'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
-import { shopService } from '../api/shop'
+import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
+import { usePrefersReducedMotion } from '@/shared/hooks/usePrefersReducedMotion'
+import { shopService, type OpeningState } from '../api/shop'
+import { paths } from '../routes/paths'
+import { timeUntil } from '../timeLeft'
+import styles from './ShopPackOpeningPage.module.css'
 
-/** Pack opening screen: the cards found in one pack. The result is loaded by id, so a reload keeps it. */
+const NUMBER_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten']
+
+/** Width of a card: two columns on a phone, five in a row on wide screens. */
+const CARD_SIZES = '(min-width: 64rem) 12rem, (min-width: 40rem) 30vw, calc(50vw - 1.5rem)'
+
+/** Time between two cards turning, after a purchase. */
+const REVEAL_STEP = 400
+
+/**
+ * Pack opening screen: the cards found in one pack. The result is loaded by id, so a reload keeps it.
+ * Right after a purchase the cards arrive face down and turn one after the other ("Reveal all" skips the wait),
+ * with "New" and the time left of a Wanderer, which only the purchase response has. From the history they are shown at once.
+ */
 export function ShopPackOpeningPage() {
   const { openingId = '' } = useParams()
+  const location = useLocation()
+  const { user } = useCurrentUser()
+  const reducedMotion = usePrefersReducedMotion()
   const load = useCallback((signal: AbortSignal) => shopService.getOpening(openingId, signal), [openingId])
   const { status, data, errorMessage, reload } = useApiQuery(load)
 
+  const purchase = (location.state as OpeningState | null)?.openingId === Number(openingId) ? (location.state as OpeningState) : undefined
+  const total = status === 'success' ? data.cards.length : 0
+  // Cards drawn, copies included: a slot can hold more copies of one card
+  const drawnCount = status === 'success' ? data.cards.reduce((sum, item) => sum + item.quantity, 0) : 0
+  const [revealed, setRevealed] = useState(purchase && !reducedMotion ? 0 : Number.POSITIVE_INFINITY)
+  const [now] = useState(Date.now)
+
+  useEffect(() => {
+    if (status !== 'success' || revealed >= total) return
+    const timer = setTimeout(() => setRevealed((count) => count + 1), revealed === 0 ? REVEAL_STEP * 2 : REVEAL_STEP)
+    return () => clearTimeout(timer)
+  }, [status, revealed, total])
+
+  const drawn = (cardId: number) => purchase?.cards.filter((item) => item.cardId === cardId) ?? []
+
   return (
-    <section>
+    <div className={`column gap-m ${styles.page}`}>
       {status === 'loading' && <output>Loading…</output>}
       {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
 
       {status === 'success' && (
         <>
-          {/* STYLE: intro text from the Figma ("Five answers to your call"), in the Void's voice. */}
-          <p>The drawn cards join your collection. Duplicates remain as copies.</p>
+          <div className={styles.intro}>
+            <p className={styles.lead}>
+              {NUMBER_WORDS[drawnCount] ?? drawnCount} new {drawnCount === 1 ? 'passenger' : 'passengers'} on board
+            </p>
+            {revealed < total && <Button onClick={() => setRevealed(Number.POSITIVE_INFINITY)}>Reveal all</Button>}
+          </div>
 
-          {/* STYLE: list of the drawn cards, one per slot. The opening animation is up to the PM.
-              NOTE: the list is an <ol> because the order of the slots matters, but the API does not return the slot number,
-              so "Slot 1, Slot 2..." from the Figma can only be shown from the position in the list. */}
-          <ol>
-            {data.cards.map(({ card, quantity }, index) => (
-              <li key={`${card.id}-${index}`}>
-                {/* NOTE: this endpoint does not return `isNew` (badge "New") or `expiresAt` (time left of a Wanderer).
-                    They are only in the response of the purchase. To show them, the backend must add them here,
-                    or the purchase response must be passed to this page through the router state. */}
-                {/* CARD: the PM's card component goes here. Until then, a plain text summary.
-                    Data available on `card`: name, imageUrl, faction.name, rarity.name, attack, defense. */}
-                <h2>{card.name}</h2>
-                <p>
-                  {card.faction.name} · {card.rarity.name} · ATK {card.attack} / DEF {card.defense}
-                </p>
-                {quantity > 1 && <p>×{quantity}</p>}
-              </li>
-            ))}
+          {/* An ordered list: the order of the slots matters, but the API does not return the slot number */}
+          <ol className={styles.cards}>
+            {data.cards.map(({ card, quantity }, index) => {
+              const items = drawn(card.id)
+              const isNew = items.some((item) => item.isNew)
+              const expiresAt = items.find((item) => item.expiresAt)?.expiresAt
+              const shown = index < revealed
+              return (
+                <li key={`${card.id}-${index}`} className={styles.slot}>
+                  <CardFlip revealed={shown}>
+                    <CardFace card={card} headingLevel={2} sizes={CARD_SIZES} loading="eager" />
+                  </CardFlip>
+                  {/* Shown when the card turns, so nobody reads it before */}
+                  {shown && (isNew || quantity > 1 || expiresAt) && (
+                    <p className={styles.caption}>
+                      {isNew && <span>New</span>}
+                      {quantity > 1 && <span>×{quantity} copies</span>}
+                      {expiresAt && (
+                        <span className={styles.leaving} title={formatDateTime(expiresAt, user.timezone)}>
+                          Leaves {timeUntil(expiresAt, now)}
+                        </span>
+                      )}
+                    </p>
+                  )}
+                </li>
+              )
+            })}
           </ol>
 
-          {/* NOTE: the buttons "Open owned packs" and "Buy another" from the Figma are not here yet:
-              they depend on the owned packs decision with the backend. */}
+          <div className={styles.actions}>
+            <ButtonLink to={paths.shopPacks} tone="shop" variant="primary">
+              Buy another
+            </ButtonLink>
+            <ButtonLink to={paths.cards} tone="ship">
+              See your cards
+            </ButtonLink>
+          </div>
+          {/* NOTE: "Open owned packs" from the Figma depends on the owned packs decision with the backend */}
         </>
       )}
-    </section>
+    </div>
   )
 }
