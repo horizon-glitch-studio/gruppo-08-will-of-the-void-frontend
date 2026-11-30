@@ -23,7 +23,7 @@ export interface Card {
   description: string | null
   /** Image path without width and extension, as `/cards/lava/basaltaur`: see cardImage. */
   imageUrl: string | null
-  /** What the image shows, for its alt text. Not in the API contract yet: agreed with the backend, null until it is served. */
+  /** What the image shows, for its alt text. Null for a card without image. */
   imageAlt: string | null
   faction: Faction
   rarity: Rarity
@@ -43,15 +43,35 @@ interface GameData {
   rarities: Rarity[]
   advantages: { dominantFactionId: number; dominatedFactionId: number; type: string; value: number }[]
   deckRules: { deckSize: number; maxPerElementalFaction: number; maxSavedDecks: number }
+  /** Shard amounts of the bonuses, already computed by the backend from its configuration (app.economy). */
+  economy: Economy
 }
 
-/** Cards from cards.json instead of the API, while the backend has no cards. Loaded only when enabled. */
-const mockCards = import.meta.env.VITE_MOCK_CARDS === 'true' ? () => import('./mock/cards') : undefined
+/** Shard amounts and conditions of the economy (GET /game-data). Amounts in Shards, days and opponents as counts. */
+export interface Economy {
+  daily: number
+  registration: number
+  comeback: number
+  email: number
+  invite: number
+  /** First time a Summoner reaches an Orbit in a season. */
+  orbit: number
+  /** End of season reward for the Orbit held at the reset. */
+  seasonOrbit1: number
+  seasonOrbit2: number
+  seasonOrbit3: number
+  seasonOrbit4: number
+  /** Days away that earn the comeback bonus. */
+  comebackAbsenceDays: number
+  /** Days between two comeback bonuses. */
+  comebackIntervalDays: number
+  /** Different opponents the invited Summoner must battle before the invite bonus. */
+  inviteRequiredOpponents: number
+}
 
-/** Public card catalog and game rules. With VITE_MOCK_CARDS=true the catalog comes from the mock; game data always from the API. */
+/** Public card catalog and game rules. */
 export const cardsService = {
-  list: (filters: CardFilters = {}, signal?: AbortSignal) =>
-    mockCards ? mockCards().then((mock) => mock.listCards(filters)) : apiRequest<PageResponse<Card>>(`/cards${queryString(filters)}`, { signal }),
-  get: (id: ApiId, signal?: AbortSignal) => (mockCards ? mockCards().then((mock) => mock.getCard(id)) : apiRequest<Card>(`/cards/${encodeURIComponent(id)}`, { signal })),
+  list: (filters: CardFilters = {}, signal?: AbortSignal) => apiRequest<PageResponse<Card>>(`/cards${queryString(filters)}`, { signal }),
+  get: (id: ApiId, signal?: AbortSignal) => apiRequest<Card>(`/cards/${encodeURIComponent(id)}`, { signal }),
   getGameData: (signal?: AbortSignal) => apiRequest<GameData>('/game-data', { signal }),
 }

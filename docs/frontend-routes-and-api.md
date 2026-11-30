@@ -122,17 +122,17 @@ The contract has no backoffice routes yet. The backend reserves `/api/v1/backoff
 
 1. **G1 Public season and event.** The home page needs, without login, the current season (number, end date) and the active event pack (name, dates, Wanderer cards). Today `GET /seasons/current` and `GET /packs` require login. Proposal: make `GET /seasons/current` public and add a public `GET /events/current`.
 2. **G2 Presence.** The contract asks for a heartbeat every 30 s but defines no route. Proposal: `POST /users/me/heartbeat`, 204.
-3. **G3 Pending challenges.** There is no way to list challenges waiting for an answer. Proposal: `GET /users/me/battles?status=PENDING&direction=incoming|outgoing`, or `GET /battles/challenges`.
+3. **G3 Pending challenges.** Partly solved: `GET /users/me` has `pendingChallengesReceived` (count). There is still no way to list only the received ones. Proposal: `GET /users/me/battles?status=PENDING&direction=incoming|outgoing`.
 4. **G4 Opponent list.** Define the entry fields (opponent id, username, avatar, trophies, Orbit, already attacked), whether `refresh` takes `mode`, and the seconds left before the next refresh.
 5. **G5 Avatars.** The schema says the frontend reads active avatars from the API, but no route lists them. Proposal: `GET /avatars`, public, ordered by `sort_order`.
 6. **G6 Backoffice.** No routes yet. At least card catalog CRUD with the CARD-08 checks (brief requirement), card image upload, pack types and events.
 7. **G7 Result and replay.** Define the response of `GET /battles/{id}`, `/result` and `/replay`: participants, decks, every clash and round with cards, ATK, effective ATK, DEF before and after, advantage, Energy gained; final Energy, outcome, Trophy change; the error when a replay is past 90 days.
 8. **G8 Leaderboard.** Define the entry fields (position, username, avatar, trophies, Orbit) and how a player sees their own position when it is not on the current page.
 9. **G9 Season.** Define the fields of `GET /seasons/current` (number, start, end).
-10. **G10 Friends.** Define the fields of `GET /friends` and `GET /friend-requests` items, including online status.
+10. **G10 Friends.** Solved, except the online status: items have friendship id, player id, username, avatar, trophies and date (backend `FriendshipResponses`). Online status waits for G2.
 11. **G11 Trade proposal.** To propose a trade the player must see the other player's tradeable cards. Proposal: `GET /users/{username}/collection?tradeable=true`, for logged-in players. Check that this fits the privacy policy.
-12. **G12 Card images.** `imageUrl` is a relative path: confirm the host that serves it and whether more sizes are available for `srcset`.
-13. **G13 Collection search.** `GET /cards` has `search` by name, `GET /users/me/collection` does not. The deck editor and the trade screen need it.
+12. **G12 Card images.** Solved: the backend serves `<imageUrl>-320w.webp`, `-640w.webp` and `-848w.webp` from its own host, public; `imageAlt` is the alt text (API contract, cards). See `cardImage()`.
+13. **G13 Collection search.** `GET /cards` has `search` by name, `GET /users/me/collection` does not. Workaround: the collection screen and the deck editor load the whole collection, 100 cards per page (one request while the catalog stays under 100 cards), and search by name in the browser; the collection screen also filters, sorts and paginates there. Only `availableInDeck` still goes to the backend, which decides which cards are playable. Proposal: `search` on `GET /users/me/collection`, so a large collection does not have to load whole.
 14. **G14 Summoner search.** The community page needs a search by partial username (paginated, active accounts only).
 
 ## 7. Ideas for after the MVP
