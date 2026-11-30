@@ -28,7 +28,7 @@ export function ArenaQuickPage() {
     const [list, decks] = await Promise.all([arenaService.listOpponents('QUICK', signal), decksService.list(signal)])
     return { list, decks }
   }, [])
-  const { status, data, errorMessage, reload } = useApiQuery(load)
+  const { status, data, refreshing, errorMessage, reload } = useApiQuery(load)
 
   // After a refresh, load the list the server saved (MODE-09) instead of using the POST response
   const refresh = useApiAction(async () => {
@@ -50,7 +50,7 @@ export function ArenaQuickPage() {
   const validDecks = data.decks.filter((item) => item.status === 'VALID')
   const deck = validDecks.find((item) => item.id === chosenId) ?? validDecks[0]
   const secondsLeft = Math.max(0, Math.ceil((new Date(data.list.refreshAvailableAt).getTime() - now) / 1000))
-  const busy = attack.pending || refresh.pending
+  const busy = attack.pending || refresh.pending || refreshing
 
   return (
     <section aria-labelledby="quick-opponents" className="column gap-m">
@@ -61,7 +61,9 @@ export function ArenaQuickPage() {
 
       {deck ? <DeckSelect label="Your deck" decks={validDecks} value={deck.id} onChange={setChosenId} /> : <ErrorBox message="You have no valid deck. Fix or create a deck to play." />}
 
-      <ul className="list-plain column gap-s">
+      {errorMessage && <ErrorBox message={errorMessage} onRetry={reload} />}
+
+      <ul className="list-plain column gap-s" aria-busy={refreshing || undefined}>
         {data.list.opponents.map((entry) => (
           <li key={entry.opponent.id}>
             <Panel as="div" tone="arena">

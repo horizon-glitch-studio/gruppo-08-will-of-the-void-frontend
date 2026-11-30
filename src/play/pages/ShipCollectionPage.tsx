@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link } from 'react-router'
 import { cardsService } from '@/shared/api/cards'
 import { Button } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
@@ -11,6 +11,7 @@ import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { collectionService, type CollectionItem } from '../api/collection'
 import { LinkTabs } from '../components/LinkTabs'
 import { Pagination } from '../components/Pagination'
+import { toInt, useUrlParams } from '../hooks/useUrlParams'
 import { plural } from '../labels'
 import { paths } from '../routes/paths'
 import { timeUntil } from '../timeLeft'
@@ -23,13 +24,6 @@ const PAGE_SIZE = 20
  * No min() or max() here: Safari does not support them in sizes.
  */
 const CARD_SIZES = '(min-width: 40rem) 18.5rem, calc(50vw - 1.5rem)'
-
-/** Reads a whole number from the URL. Returns undefined when it is missing or not valid. */
-function toInt(value: string | null) {
-  if (value === null || value === '') return undefined
-  const number = Number(value)
-  return Number.isInteger(number) && number >= 0 ? number : undefined
-}
 
 /** Orders of the Cards tab. Catalog order when the URL has none. */
 const SORTS = {
@@ -76,7 +70,7 @@ function sortCards(items: CollectionItem[], sort: Sort) {
  * which cards can go in a deck. The Archive stays paginated by the backend.
  */
 export function ShipCollectionPage() {
-  const [params, setParams] = useSearchParams()
+  const [params, update] = useUrlParams()
   const { user } = useCurrentUser()
   const timeZone = user?.timezone
   const [now] = useState(Date.now)
@@ -91,21 +85,6 @@ export function ShipCollectionPage() {
   const sort = toSort(params.get('sort'))
   const page = toInt(params.get('page'))
   const hasFilters = search.trim() !== '' || factionId !== undefined || rarityId !== undefined || availableInDeck
-
-  /** Changes some URL parameters. A value of undefined removes the parameter. */
-  function update(changes: Record<string, string | undefined>) {
-    setParams(
-      (previous) => {
-        const next = new URLSearchParams(previous)
-        for (const [key, value] of Object.entries(changes)) {
-          if (value === undefined) next.delete(key)
-          else next.set(key, value)
-        }
-        return next
-      },
-      { replace: true },
-    )
-  }
 
   // Factions and rarities for the filter menus. The same data feeds the card badges later.
   const gameData = useApiQuery(cardsService.getGameData)

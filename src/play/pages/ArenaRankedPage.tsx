@@ -36,7 +36,7 @@ export function ArenaRankedPage() {
     const list = defense?.status === 'VALID' ? await arenaService.listOpponents('RANKED', signal) : undefined
     return { decks, defense, list }
   }, [])
-  const { status, data, errorMessage, reload } = useApiQuery(load)
+  const { status, data, refreshing, errorMessage, reload } = useApiQuery(load)
 
   // After a refresh, load the list the server saved (MODE-09) instead of using the POST response
   const refresh = useApiAction(async () => {
@@ -61,7 +61,7 @@ export function ArenaRankedPage() {
 
   const validDecks = data.decks.filter((item) => item.status === 'VALID')
   const deck = validDecks.find((item) => item.id === chosenId) ?? validDecks[0]
-  const busy = attack.pending || refresh.pending || setDefense.pending
+  const busy = attack.pending || refresh.pending || setDefense.pending || refreshing
 
   if (shielded && shieldUntil && !shieldAccepted) {
     const minutes = Math.max(0, Math.ceil((shieldUntil.getTime() - now) / 60000))
@@ -94,7 +94,7 @@ export function ArenaRankedPage() {
 
   if (!data.list) {
     return (
-      <section aria-labelledby="ranked-unavailable" className="column gap-m">
+      <section aria-labelledby="ranked-unavailable" className="column gap-m" aria-busy={refreshing || undefined}>
         <h2 id="ranked-unavailable" className="h3">
           Ranked unavailable
         </h2>
@@ -113,6 +113,7 @@ export function ArenaRankedPage() {
           </Button>
         </div>
         {setDefense.errorMessage && <ErrorBox message={setDefense.errorMessage} />}
+        {errorMessage && <ErrorBox message={errorMessage} onRetry={reload} />}
       </section>
     )
   }
@@ -137,7 +138,9 @@ export function ArenaRankedPage() {
         <ErrorBox message="You have no valid deck. Fix or create a deck to play." />
       )}
 
-      <ul className="list-plain column gap-s">
+      {errorMessage && <ErrorBox message={errorMessage} onRetry={reload} />}
+
+      <ul className="list-plain column gap-s" aria-busy={refreshing || undefined}>
         {data.list.opponents.map((entry) => (
           <li key={entry.opponent.id}>
             <Panel as="div" tone="arena">

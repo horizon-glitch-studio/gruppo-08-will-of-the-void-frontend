@@ -31,9 +31,13 @@ export function ShipTradeDetailPage() {
   return (
     <div className="column gap-m">
       {query.status === 'loading' && <output>Loading…</output>}
-      {query.status === 'error' && <ErrorBox message={query.errorMessage} onRetry={query.reload} />}
+      {query.errorMessage && <ErrorBox message={query.errorMessage} onRetry={query.reload} />}
       {respond.errorMessage && <ErrorBox message={respond.errorMessage} />}
-      {trade && <TradeItem trade={trade} variant="detail" onRespond={(action) => void respond.run(action)} pending={respond.pending} />}
+      {trade && (
+        <div aria-busy={query.refreshing || undefined}>
+          <TradeItem trade={trade} variant="detail" onRespond={(action) => void respond.run(action)} pending={respond.pending || query.refreshing} />
+        </div>
+      )}
     </div>
   )
 }

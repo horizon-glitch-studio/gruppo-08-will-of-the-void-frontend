@@ -1,6 +1,5 @@
 import { useCallback } from 'react'
 import { PlusIcon } from '@phosphor-icons/react'
-import { useSearchParams } from 'react-router'
 import { ButtonLink } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Field } from '@/shared/components/Field'
@@ -10,6 +9,7 @@ import { tradesService } from '../api/trades'
 import { LinkTabs } from '../components/LinkTabs'
 import { Pagination } from '../components/Pagination'
 import { TradeItem, type TradeAction } from '../components/TradeItem'
+import { toInt, useUrlParams } from '../hooks/useUrlParams'
 import { tradeStatusLabel } from '../labels'
 import { paths } from '../routes/paths'
 import styles from './ShipTradesPage.module.css'
@@ -17,36 +17,14 @@ import styles from './ShipTradesPage.module.css'
 const PAGE_SIZE = 20
 const STATUSES = ['PENDING', 'ACCEPTED', 'REJECTED', 'CANCELLED', 'EXPIRED', 'FAILED'] as const
 
-/** Reads a whole number from the URL. Returns undefined when it is missing or not valid. */
-function toInt(value: string | null) {
-  if (value === null || value === '') return undefined
-  const number = Number(value)
-  return Number.isInteger(number) && number >= 0 ? number : undefined
-}
-
 /** Trades screen: trades received and sent, with accept, reject and cancel for the pending ones. */
 export function ShipTradesPage() {
-  const [params, setParams] = useSearchParams()
+  const [params, update] = useUrlParams()
 
   // The tab and the filters live in the URL (?direction=outgoing&status=PENDING&page=1), so a view can be linked and reloaded.
   const direction = params.get('direction') === 'outgoing' ? 'outgoing' : 'incoming'
   const status = STATUSES.find((item) => item === params.get('status'))
   const page = toInt(params.get('page'))
-
-  /** Changes some URL parameters. A value of undefined removes the parameter. */
-  function update(changes: Record<string, string | undefined>) {
-    setParams(
-      (previous) => {
-        const next = new URLSearchParams(previous)
-        for (const [key, value] of Object.entries(changes)) {
-          if (value === undefined) next.delete(key)
-          else next.set(key, value)
-        }
-        return next
-      },
-      { replace: true },
-    )
-  }
 
   const load = useCallback((signal: AbortSignal) => tradesService.list({ direction, status, page, size: PAGE_SIZE }, signal), [direction, status, page])
   const query = useApiQuery(load)
@@ -86,17 +64,17 @@ export function ShipTradesPage() {
       </div>
 
       {query.status === 'loading' && <output>Loading…</output>}
-      {query.status === 'error' && <ErrorBox message={query.errorMessage} onRetry={query.reload} />}
+      {query.errorMessage && <ErrorBox message={query.errorMessage} onRetry={query.reload} />}
       {query.status === 'success' && (
         <>
           {query.data.items.length === 0 && <p className={styles.empty}>{status ? 'No trades with this status.' : direction === 'incoming' ? 'No trades received.' : 'No trades sent.'}</p>}
 
           {respond.errorMessage && <ErrorBox message={respond.errorMessage} />}
 
-          <ul className={styles.list}>
+          <ul className={styles.list} aria-busy={query.refreshing || undefined}>
             {query.data.items.map((trade) => (
               <li key={trade.id}>
-                <TradeItem trade={trade} onRespond={(action) => void respond.run(trade.id, action)} pending={respond.pending} />
+                <TradeItem trade={trade} onRespond={(action) => void respond.run(trade.id, action)} pending={respond.pending || query.refreshing} />
               </li>
             ))}
           </ul>
