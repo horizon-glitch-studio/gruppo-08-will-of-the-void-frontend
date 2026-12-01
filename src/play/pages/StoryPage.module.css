@@ -181,14 +181,6 @@
   align-self: end;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none;
-  }
-}
-
 /* Very low screens (phones held sideways): smaller text, so the longest chapter fits beside the image */
 @media (max-height: 25rem) {
   .words {
