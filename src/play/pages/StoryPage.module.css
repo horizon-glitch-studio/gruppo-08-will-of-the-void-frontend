@@ -126,8 +126,10 @@
   color: var(--color-link);
 }
 
-.step:hover {
-  color: var(--color-link-hover);
+@media (hover: hover) {
+  .step:hover {
+    color: var(--color-link-hover);
+  }
 }
 
 .counter {

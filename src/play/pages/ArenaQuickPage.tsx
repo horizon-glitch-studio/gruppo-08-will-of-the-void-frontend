@@ -63,7 +63,7 @@ export function ArenaQuickPage() {
 
       {errorMessage && <ErrorBox message={errorMessage} onRetry={reload} />}
 
-      <ul className="list-plain column gap-s" aria-busy={refreshing || undefined}>
+      <ul className="list-plain column gap-s" aria-busy={refreshing || undefined} data-refreshing={refreshing || undefined}>
         {data.list.opponents.map((entry) => (
           <li key={entry.opponent.id}>
             <Panel as="div" tone="arena">

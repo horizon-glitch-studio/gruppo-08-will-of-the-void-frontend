@@ -149,3 +149,33 @@
   padding: var(--space-s);
   text-align: center;
 }
+
+/*
+ * Pulse: the opacity goes from 1 to 0.5 and back, for content that is waiting for data.
+ * Data shown while a newer version loads gets data-refreshing (useApiQuery refreshing; aria-busy on the same element tells screen readers).
+ * Loading skeletons get the .pulse class.
+ * Reduced motion: no pulse, a fixed 0.75. The global rules in base.css would only shorten the animation, so it is turned off here.
+ */
+.pulse,
+[data-refreshing] {
+  animation: pulse calc(var(--duration-slow) * 2) ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse,
+  [data-refreshing] {
+    animation: none;
+    opacity: 0.75;
+  }
+}
+
+:root[data-motion='reduced'] :is(.pulse, [data-refreshing]) {
+  animation: none;
+  opacity: 0.75;
+}

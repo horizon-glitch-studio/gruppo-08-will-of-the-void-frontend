@@ -105,7 +105,7 @@ export function ShipDecksPage() {
           {/* While the delete modal is open its error shows inside it, not here too */}
           {change.errorMessage && !deleting && <ErrorBox message={change.errorMessage} />}
 
-          <ul className={styles.list} aria-busy={refreshing || undefined}>
+          <ul className={styles.list} aria-busy={refreshing || undefined} data-refreshing={refreshing || undefined}>
             {decks.map((deck) => {
               return (
                 <li key={deck.id}>

@@ -68,8 +68,10 @@ a {
   text-underline-offset: 0.2em;
 }
 
-a:hover {
-  color: var(--color-link-hover);
+@media (hover: hover) {
+  a:hover {
+    color: var(--color-link-hover);
+  }
 }
 
 :focus-visible {
@@ -121,32 +123,6 @@ a:hover {
 :root[data-motion='reduced']::view-transition-old(*),
 :root[data-motion='reduced']::view-transition-new(*) {
   animation: none !important;
-}
-
-/*
- * Data shown while a newer version loads (useApiQuery refreshing): the opacity pulses between 1 and 0.75.
- * Reduced motion: no pulse, a fixed 0.75. The global rules above would only shorten the animation, so it is turned off here.
- */
-[aria-busy='true'] {
-  animation: busy-pulse calc(var(--duration-slow) * 2) ease-in-out infinite alternate;
-}
-
-@keyframes busy-pulse {
-  to {
-    opacity: 0.75;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [aria-busy='true'] {
-    animation: none;
-    opacity: 0.75;
-  }
-}
-
-:root[data-motion='reduced'] [aria-busy='true'] {
-  animation: none;
-  opacity: 0.75;
 }
 
 /* Separator between groups of content: always the full width, even inside centered flex columns */

@@ -34,7 +34,7 @@ export function ShipTradeDetailPage() {
       {query.errorMessage && <ErrorBox message={query.errorMessage} onRetry={query.reload} />}
       {respond.errorMessage && <ErrorBox message={respond.errorMessage} />}
       {trade && (
-        <div aria-busy={query.refreshing || undefined}>
+        <div aria-busy={query.refreshing || undefined} data-refreshing={query.refreshing || undefined}>
           <TradeItem trade={trade} variant="detail" onRespond={(action) => void respond.run(action)} pending={respond.pending || query.refreshing} />
         </div>
       )}

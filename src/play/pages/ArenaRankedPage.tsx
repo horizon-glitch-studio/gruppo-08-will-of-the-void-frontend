@@ -94,7 +94,7 @@ export function ArenaRankedPage() {
 
   if (!data.list) {
     return (
-      <section aria-labelledby="ranked-unavailable" className="column gap-m" aria-busy={refreshing || undefined}>
+      <section aria-labelledby="ranked-unavailable" className="column gap-m" aria-busy={refreshing || undefined} data-refreshing={refreshing || undefined}>
         <h2 id="ranked-unavailable" className="h3">
           Ranked unavailable
         </h2>
@@ -140,7 +140,7 @@ export function ArenaRankedPage() {
 
       {errorMessage && <ErrorBox message={errorMessage} onRetry={reload} />}
 
-      <ul className="list-plain column gap-s" aria-busy={refreshing || undefined}>
+      <ul className="list-plain column gap-s" aria-busy={refreshing || undefined} data-refreshing={refreshing || undefined}>
         {data.list.opponents.map((entry) => (
           <li key={entry.opponent.id}>
             <Panel as="div" tone="arena">

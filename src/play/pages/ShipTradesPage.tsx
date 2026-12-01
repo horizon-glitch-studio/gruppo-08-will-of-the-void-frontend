@@ -71,7 +71,7 @@ export function ShipTradesPage() {
 
           {respond.errorMessage && <ErrorBox message={respond.errorMessage} />}
 
-          <ul className={styles.list} aria-busy={query.refreshing || undefined}>
+          <ul className={styles.list} aria-busy={query.refreshing || undefined} data-refreshing={query.refreshing || undefined}>
             {query.data.items.map((trade) => (
               <li key={trade.id}>
                 <TradeItem trade={trade} onRespond={(action) => void respond.run(trade.id, action)} pending={respond.pending || query.refreshing} />
