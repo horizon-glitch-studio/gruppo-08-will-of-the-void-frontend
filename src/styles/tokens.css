@@ -106,7 +106,8 @@
   --color-noble-gas-end: hsl(50deg 50% 70%);
 
   /* Space scene of the hub: stars, nebula, planets and the Void */
-  --color-star: var(--indigo-50);
+  --color-star: color-mix(in srgb, var(--indigo-50) 75%, transparent); /* white stars of the starfield and the card backs, softened */
+  --color-planet: var(--indigo-50); /* white planets around the Void, solid */
   --color-space-indigo: var(--indigo-400);
   --color-space-violet: var(--violet-400);
   --color-space-purple: var(--purple-400);
