@@ -98,7 +98,7 @@ Every `/play` route needs login, except Account access.
 
 | Route | Data shown | Actions | Endpoints | Notes |
 | --- | --- | --- | --- | --- |
-| `/play/profile` | own profile as others see it: avatar, username, trophies, Orbit, stats; plus invite code, email verification status | change avatar, resend verification email | `GET /users/me`, `PATCH /users/me` (`avatar`), `POST /auth/resend-verification`, avatars list (G5) | |
+| `/play/profile` | own profile as others see it: avatar, username, trophies, Orbit, stats with a link to the battle history; plus invite code, email verification status | change avatar, resend verification email | `GET /users/me`, `PATCH /users/me` (`avatar`), `POST /auth/resend-verification`, avatars list (G5) | |
 | `/play/profile/friends` | friends with online status; requests received and sent | accept, reject, remove, cancel | `GET /friends`, `GET /friend-requests?direction=`, `POST /friend-requests/{id}/accept`, `/reject`, `DELETE /friends/{id}` | Max 100 friends, 10 sent requests. **gap** (G10). |
 | `/play/community` | search results: username, avatar, trophies, Orbit | search Summoners by name, open a profile | **gap** (G14) | Today only exact-username lookup exists (`GET /users/{username}`). |
 | `/play/summoners/{username}` | public profile: avatar, trophies, Orbit, stats | send friend request, challenge, propose trade | `GET /users/{username}`, `POST /friend-requests`, `POST /battles/friend`, link to `/play/ship/trades/new?to=` | Reached from leaderboard, opponent list, friends, notifications, community. `PLAYER_NOT_FOUND` for deleted accounts. |

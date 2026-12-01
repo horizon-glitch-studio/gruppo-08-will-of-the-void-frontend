@@ -36,8 +36,8 @@ export function SummonerIdentity({ player, timeZone }: { player: PublicProfile; 
   )
 }
 
-/** Battle totals and win rate visible on a Summoner's profile. */
-export function BattleRecord({ stats }: { stats: BattleStats }) {
+/** Battle totals and win rate visible on a Summoner's profile. children: added at the end of the block, for example the link to the battle history. */
+export function BattleRecord({ stats, children }: { stats: BattleStats; children?: ReactNode }) {
   const hasBattles = stats.matchesPlayed > 0
 
   return (
@@ -60,6 +60,7 @@ export function BattleRecord({ stats }: { stats: BattleStats }) {
         <Record label="Losses" mark="▼" outcome="LOSS" value={numbers.format(stats.losses)} />
         <Record label="Draws" mark="=" outcome="DRAW" value={numbers.format(stats.draws)} />
       </dl>
+      {children}
     </section>
   )
 }
