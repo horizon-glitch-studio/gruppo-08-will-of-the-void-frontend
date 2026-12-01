@@ -11,6 +11,7 @@ import type { Trade, TradeStatus } from '../api/trades'
 import { useBackToHere } from '../hooks/usePageMeta'
 import { tradeStatusLabel } from '../labels'
 import { paths } from '../routes/paths'
+import { timeUntil } from '../timeLeft'
 import { CardThumb } from './CardThumb'
 import styles from './TradeItem.module.css'
 
@@ -85,6 +86,7 @@ export function TradeItem({ trade, onRespond, pending = false, variant = 'list' 
   // Answer to confirm in the dialog. Kept after closing, so the text does not change while the dialog fades out
   const [confirming, setConfirming] = useState(false)
   const [answer, setAnswer] = useState<'accept' | 'reject'>('accept')
+  const [now] = useState(Date.now)
   const askConfirmation = (action: 'accept' | 'reject') => {
     setAnswer(action)
     setConfirming(true)
@@ -116,9 +118,19 @@ export function TradeItem({ trade, onRespond, pending = false, variant = 'list' 
       </div>
 
       <p className={styles.meta}>
-        {/* Pending: when it expires. Closed: when it closed */}
-        {closed ? `${tradeStatusLabel(trade.status)} on ` : 'Expires '}
-        <time dateTime={closed || trade.expiresAt}>{formatDateTime(closed || trade.expiresAt, user.timezone)}</time>
+        {/* Pending: how long until it expires, the exact time on hover. Closed: when it closed */}
+        {closed ? (
+          <>
+            {tradeStatusLabel(trade.status)} on <time dateTime={closed}>{formatDateTime(closed, user.timezone)}</time>
+          </>
+        ) : (
+          <>
+            Expires{' '}
+            <time dateTime={trade.expiresAt} title={formatDateTime(trade.expiresAt, user.timezone)}>
+              {timeUntil(trade.expiresAt, now)}
+            </time>
+          </>
+        )}
         {' · '}
         <Link to={paths.summoner(other.username)} state={backHere}>
           Profile<span className="visually-hidden"> of {other.username}</span>

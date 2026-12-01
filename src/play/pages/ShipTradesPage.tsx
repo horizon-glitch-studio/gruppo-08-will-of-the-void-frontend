@@ -5,7 +5,7 @@ import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Field } from '@/shared/components/Field'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
-import { tradesService } from '../api/trades'
+import { tradesService, type Trade } from '../api/trades'
 import { LinkTabs } from '../components/LinkTabs'
 import { Pagination } from '../components/Pagination'
 import { TradeItem, type TradeAction } from '../components/TradeItem'
@@ -16,6 +16,11 @@ import styles from './ShipTradesPage.module.css'
 
 const PAGE_SIZE = 20
 const STATUSES = ['PENDING', 'ACCEPTED', 'REJECTED', 'CANCELLED', 'EXPIRED', 'FAILED'] as const
+
+/** The trades of a page with the pending ones first; each group keeps the backend order (newest first). Pending trades are recent, so they are almost always on the first page. */
+function pendingFirst(trades: Trade[]) {
+  return [...trades.filter((trade) => trade.status === 'PENDING'), ...trades.filter((trade) => trade.status !== 'PENDING')]
+}
 
 /** Trades screen: trades received and sent, with accept, reject and cancel for the pending ones. */
 export function ShipTradesPage() {
@@ -72,7 +77,7 @@ export function ShipTradesPage() {
           {respond.errorMessage && <ErrorBox message={respond.errorMessage} />}
 
           <ul className={styles.list} aria-busy={query.refreshing || undefined} data-refreshing={query.refreshing || undefined}>
-            {query.data.items.map((trade) => (
+            {pendingFirst(query.data.items).map((trade) => (
               <li key={trade.id}>
                 <TradeItem trade={trade} onRespond={(action) => void respond.run(trade.id, action)} pending={respond.pending || query.refreshing} />
               </li>

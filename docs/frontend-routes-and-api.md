@@ -76,8 +76,8 @@ Every `/play` route needs login, except Account access.
 | `/play/ship/cards/{cardId}` | card details, quantity, dates | – | `GET /users/me/collection/{cardId}` | |
 | `/play/ship/decks` | decks: name, status, `totalCards`, `isDefenseDeck`, `validationErrors` | set or remove defense deck, delete | `GET /users/me/decks`, `PUT`/`DELETE /users/me/decks/{deckId}/defense`, `DELETE /users/me/decks/{deckId}` | Max 20 decks (`DECK_LIMIT_REACHED`). `DEFENSE_DECK_INVALID` if the deck is not `VALID`. |
 | `/play/ship/decks/new`, `/play/ship/decks/{deckId}` | deck editor: cards in deck, collection to add from, live status | save, validate while editing | `POST /users/me/decks`, `GET`/`PUT /users/me/decks/{deckId}`, `POST /users/me/decks/validate`, `GET /users/me/collection?availableInDeck=true` | Invalid decks can be saved as drafts. `validationErrors` gives code, limit and actual value per rule. |
-| `/play/ship/trades` | trades: other player, cards on each side, status, `expiresAt` | accept, reject, cancel | `GET /trades?direction=&status=`, `POST /trades/{id}/accept`, `/reject`, `/cancel` | `TRADE_FAILED`, `TRADE_MIN_COLLECTION`, `TRADE_NOT_PENDING` (status in `details.status`), `EMAIL_NOT_VERIFIED`. |
-| `/play/ship/trades/new?to={username}` | my collection, the other player's tradeable cards | propose a trade | `POST /trades` | **gap** (G11). |
+| `/play/ship/trades` | trades, pending first in each page: other player, cards on each side, status, time left before `expiresAt` | accept, reject, cancel | `GET /trades?direction=&status=`, `POST /trades/{id}/accept`, `/reject`, `/cancel` | `TRADE_FAILED`, `TRADE_MIN_COLLECTION`, `TRADE_NOT_PENDING` (status in `details.status`), `EMAIL_NOT_VERIFIED`. |
+| `/play/ship/trades/new?to={username}` | my collection, the other player's tradeable cards | propose a trade | `POST /trades` | **gap** (G11). `TRADE_ALREADY_PENDING`: one pending trade per pair of players. |
 | `/play/ship/trades/{tradeId}` | one trade | as above | `GET /trades/{tradeId}` | |
 
 ### Arena

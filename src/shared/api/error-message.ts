@@ -5,6 +5,7 @@ const messages: Record<string, string> = {
   TRADE_MIN_COLLECTION: 'After this trade one of you would own too few cards.',
   TRADE_NOT_PENDING: 'This trade has already been closed.',
   TRADE_FORBIDDEN: 'You cannot answer this trade.',
+  TRADE_ALREADY_PENDING: 'You already have a pending trade with this Summoner. It must be answered, cancelled or expire before you send a new one.',
   DECK_LIMIT_REACHED: 'You reached the deck limit. Delete a deck to create a new one.',
   DECK_NAME_ALREADY_USED: 'You already have a deck with this name.',
   PACK_NOT_AVAILABLE: 'This pack is no longer on sale.',
