@@ -64,7 +64,7 @@ Every `/play` route needs login, except Account access.
 | `/play/shop` | menu: Packs, Shards, History | open a section | – | Area menu (`AreaMenu`) on the starry sky of the hub. |
 | `/play/shop/packs` | Shard balance; packs on sale: name, kind, cost, event dates, odds per slot, guarantees, event Wanderer cards | buy and open a pack | `GET /packs`, `POST /packs/{packTypeId}/open` | `INSUFFICIENT_SHARDS` carries `shardBalance` and `shardCost`. `Idempotency-Key` is not implemented: disable the button while the request is running, or a double click buys two packs. |
 | `/play/shop/openings/{openingId}` | the 5 cards, `isNew`, `expiresAt` for Wanderers, guarantee used, new balance | back to Packs | response of `open`; reload with `GET /users/me/pack-openings/{openingId}` | Full-screen route drawn as a layer over the Shop, with the opening animation. A reload keeps the result. |
-| `/play/shop/history` | past openings; Shard transactions with reason and amount | – | `GET /users/me/pack-openings`, `GET /users/me/shard-transactions` | Paginated, newest first. |
+| `/play/shop/history` | past openings; **Shard transactions** tab: reason and amount | switch tab; load more | `GET /users/me/pack-openings`, `GET /users/me/shard-transactions` | Paginated, newest first: Load more appends the next page. The tab is in the URL (`tab=shards`). |
 | `/play/shop/shards` | Shard balance; how to earn Shards | – | `GET /users/me` | Shards cannot be bought yet: the purchase comes here from month 13 of the product plan. The bonus amounts are not shown, no endpoint returns them. |
 
 ### Ship: cards, decks, trades

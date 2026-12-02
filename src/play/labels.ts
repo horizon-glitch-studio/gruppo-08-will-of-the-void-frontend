@@ -8,6 +8,8 @@ const SHARD_REASON: Record<string, string> = {
   SEASON_REWARD: 'Season reward',
   ORBIT_REWARD: 'Orbit reward',
   INVITE_BONUS: 'Invite bonus',
+  ADMIN_GRANT: 'Admin grant',
+  ADMIN_REFILL: 'Admin refill',
   PACK_PURCHASE: 'Pack purchase',
 }
 

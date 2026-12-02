@@ -1,24 +1,31 @@
-/* History: opened packs and Shard transactions, one under the other, side by side on wide screens. Rows with the Shards on the right. */
+/* History: opened packs or Shard transactions (one tab at a time), in rows with the Shards on the right. */
 
 .page {
   padding-block-end: var(--space-l);
 }
 
-.sections {
-  display: grid;
-  gap: var(--space-l);
+/* Load more: a button with the look of a link, under the list */
+.more {
+  align-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-link);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
 }
 
-@media (width >= 64rem) {
-  .sections {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
+.more:disabled {
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .more:not(:disabled):hover {
+    color: var(--color-link-hover);
   }
-}
-
-.title {
-  margin: 0;
-  font-size: var(--text-h4);
 }
 
 .rows {

@@ -15,8 +15,8 @@ import styles from './ShopPackOpeningPage.module.css'
 
 const NUMBER_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten']
 
-/** Width of a card: two columns on a phone, five in a row on wide screens. */
-const CARD_SIZES = '(min-width: 64rem) 12rem, (min-width: 40rem) 30vw, calc(50vw - 1.5rem)'
+/** Width of a card: two columns on a phone, 12rem from 40rem (five in a row on wide screens). */
+const CARD_SIZES = '(min-width: 40rem) 12rem, calc(50vw - 1.5rem)'
 
 /** Time between two cards turning, after a purchase. */
 const REVEAL_STEP = 400

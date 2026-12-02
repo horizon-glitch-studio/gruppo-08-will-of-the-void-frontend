@@ -11,7 +11,7 @@ export interface PageMeta {
   parent?: PageMeta
   /** The hub: no visible heading, no back link, no bottom navigation. */
   isHub?: boolean
-  /** Reading page (profile, settings): heading and content in one centered column of 48rem. */
+  /** Reading page (profile, settings, shop history): heading and content in one centered column of 48rem. */
   narrow?: boolean
   /** Full-screen content (the story): minimal top bar, no visible heading or back link (the page has its own) and no bottom navigation, to leave the height to the content. */
   immersive?: boolean
@@ -43,7 +43,7 @@ export const meta = {
   shopPacks,
   shopShards: { title: 'Shards', parent: shop },
   packOpening: { title: 'Pack opening', parent: shopPacks },
-  shopHistory: { title: 'History', parent: shop },
+  shopHistory: { title: 'History', parent: shop, narrow: true },
   ship,
   cards,
   card: { title: 'Card', parent: cards, hideTitle: true },
