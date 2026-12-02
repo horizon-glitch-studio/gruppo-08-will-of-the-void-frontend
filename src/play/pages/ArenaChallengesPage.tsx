@@ -1,21 +1,24 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { arenaService } from '@/play/api/arena'
 import { decksService } from '@/play/api/decks'
 import { Button } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Panel } from '@/shared/components/Panel'
+import { formatDateTime } from '@/shared/dates'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { DeckSelect } from '../components/DeckSelect'
+import { battleModeLabel } from '../labels'
 import { paths } from '../routes/paths'
 
-const MODE_NAMES: Record<string, string> = { FRIEND: 'Friend match', QUICK: 'Quick match', RANKED: 'Ranked match' }
-
-/** Date and time without seconds, in the browser's time zone. */
-function formatExpiry(value: string) {
-  return new Date(value).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })
+/** "in 2 days", "in 5 hours", "in 12 minutes". An expired time reads "now". */
+function timeLeft(value: string) {
+  const minutes = Math.max(0, Math.round((new Date(value).getTime() - Date.now()) / 60000))
+  if (minutes >= 2880) return `in ${Math.round(minutes / 1440)} days`
+  if (minutes >= 120) return `in ${Math.round(minutes / 60)} hours`
+  return minutes > 1 ? `in ${minutes} minutes` : 'now'
 }
 
 /** Loads the pending challenges and the decks of the Summoner. Declared outside the component so the function stays stable. */
@@ -27,38 +30,58 @@ async function load(signal: AbortSignal) {
 /** Challenges screen: challenges waiting for an answer, received and sent. */
 export function ArenaChallengesPage() {
   const navigate = useNavigate()
-  const { user } = useCurrentUser()
-  const { status, data, errorMessage, reload } = useApiQuery(load)
+  const { user, reload: reloadUser } = useCurrentUser()
+  const { status, data, errorMessage, refreshing, reload } = useApiQuery(load)
   // Deck chosen for each received challenge (battle id -> deck id). The first valid deck is used until the Summoner chooses.
   const [chosen, setChosen] = useState<Record<number, number>>({})
+  // The challenge the last action was about, so its error appears next to it.
+  const [actingOn, setActingOn] = useState<number>()
 
   const answer = useApiAction(async (action: 'accept' | 'reject' | 'cancel', battleId: number, deckId?: number) => {
+    setActingOn(battleId)
     if (action === 'accept') {
       if (deckId === undefined) return
       // The match is played as soon as the challenge is accepted, so we go straight to its result.
       const battle = await arenaService.accept(battleId, deckId)
+      await reloadUser()
       await navigate(paths.battle(battle.id))
       return
     }
     await arenaService.decline(battleId, action)
+    // The number of pending challenges in the Hub, Arena and Fight comes from /users/me: it must be read again too.
     reload()
+    await reloadUser()
   })
 
   if (status === 'loading') return <output>Loading…</output>
   if (status === 'error') return <ErrorBox message={errorMessage} onRetry={reload} />
 
+  const busy = answer.pending || refreshing
   const validDecks = data.decks.filter((deck) => deck.status === 'VALID')
   const received = data.battles.items.filter((battle) => battle.opponent.id === user.id)
   const sent = data.battles.items.filter((battle) => battle.challenger.id === user.id)
 
+  /** Expiry as a relative time, with the full date in the tooltip in the Summoner's time zone. */
+  const expiry = (value: string) => (
+    <p>
+      Expires{' '}
+      <time dateTime={value} title={formatDateTime(value, user.timezone)}>
+        {timeLeft(value)}
+      </time>
+    </p>
+  )
+
   return (
     <div className="column gap-m">
+      {/* A failed reload keeps the old data on screen: the error is shown here, above the lists. */}
+      {errorMessage && <ErrorBox message={errorMessage} onRetry={reload} />}
+
       <section aria-labelledby="received-challenges" className="column gap-s">
         <h2 id="received-challenges" className="h3">
           Received
         </h2>
         {received.length === 0 && <p>No challenges waiting for you.</p>}
-        <ul className="list-plain column gap-s">
+        <ul className="list-plain column gap-s" data-refreshing={refreshing || undefined} aria-busy={refreshing}>
           {received.map((battle) => {
             const deckId = chosen[battle.id] ?? validDecks[0]?.id
             return (
@@ -66,28 +89,28 @@ export function ArenaChallengesPage() {
                 <Panel as="div" tone="arena">
                   <div className="column gap-s">
                     <h3 className="h4">{battle.challenger.username}</h3>
-                    <p>{MODE_NAMES[battle.mode] ?? battle.mode}</p>
-                    {battle.expiresAt && (
-                      <p>
-                        Expires <time dateTime={battle.expiresAt}>{formatExpiry(battle.expiresAt)}</time>
-                      </p>
-                    )}
+                    <p>{battleModeLabel(battle.mode)}</p>
+                    {battle.expiresAt && expiry(battle.expiresAt)}
 
-                    {/* A challenge is accepted with a valid deck: without one, there is nothing to choose. */}
+                    {/* Not having a valid deck is not an alarm: a normal text with a link, like in Ranked and Quick. */}
                     {deckId === undefined ? (
-                      <ErrorBox message="You have no valid deck. Fix or create a deck to accept." />
+                      <p>
+                        You have no valid deck. <Link to={paths.decks}>Fix or create a deck</Link> to accept.
+                      </p>
                     ) : (
                       <DeckSelect label="Your deck" decks={validDecks} value={deckId} onChange={(id) => setChosen((previous) => ({ ...previous, [battle.id]: id }))} />
                     )}
 
                     <div className="row gap-s">
-                      <Button tone="arena" disabled={answer.pending || deckId === undefined} onClick={() => deckId !== undefined && void answer.run('accept', battle.id, deckId)}>
+                      <Button tone="arena" disabled={busy || deckId === undefined} onClick={() => deckId !== undefined && void answer.run('accept', battle.id, deckId)}>
                         Accept<span className="visually-hidden"> challenge from {battle.challenger.username}</span>
                       </Button>
-                      <Button tone="arena" disabled={answer.pending} onClick={() => void answer.run('reject', battle.id)}>
+                      <Button tone="arena" disabled={busy} onClick={() => void answer.run('reject', battle.id)}>
                         Reject<span className="visually-hidden"> challenge from {battle.challenger.username}</span>
                       </Button>
                     </div>
+
+                    {actingOn === battle.id && answer.errorMessage && <ErrorBox message={answer.errorMessage} />}
                   </div>
                 </Panel>
               </li>
@@ -101,29 +124,24 @@ export function ArenaChallengesPage() {
           Sent
         </h2>
         {sent.length === 0 && <p>You have no challenges waiting for an answer.</p>}
-        <ul className="list-plain column gap-s">
+        <ul className="list-plain column gap-s" data-refreshing={refreshing || undefined} aria-busy={refreshing}>
           {sent.map((battle) => (
             <li key={battle.id}>
               <Panel as="div" tone="arena">
                 <div className="column gap-s">
                   <h3 className="h4">{battle.opponent.username}</h3>
-                  <p>{MODE_NAMES[battle.mode] ?? battle.mode}</p>
-                  {battle.expiresAt && (
-                    <p>
-                      Expires <time dateTime={battle.expiresAt}>{formatExpiry(battle.expiresAt)}</time>
-                    </p>
-                  )}
-                  <Button tone="arena" disabled={answer.pending} onClick={() => void answer.run('cancel', battle.id)}>
+                  <p>{battleModeLabel(battle.mode)}</p>
+                  {battle.expiresAt && expiry(battle.expiresAt)}
+                  <Button tone="arena" disabled={busy} onClick={() => void answer.run('cancel', battle.id)}>
                     Cancel<span className="visually-hidden"> challenge to {battle.opponent.username}</span>
                   </Button>
+                  {actingOn === battle.id && answer.errorMessage && <ErrorBox message={answer.errorMessage} />}
                 </div>
               </Panel>
             </li>
           ))}
         </ul>
       </section>
-
-      {answer.errorMessage && <ErrorBox message={answer.errorMessage} />}
     </div>
   )
 }

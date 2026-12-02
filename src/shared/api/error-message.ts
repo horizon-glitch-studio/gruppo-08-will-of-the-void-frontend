@@ -1,6 +1,9 @@
 import { ApiError } from './client'
 
 const messages: Record<string, string> = {
+  BATTLE_NOT_FOUND: 'This challenge could not be found.',
+  BATTLE_FORBIDDEN: 'You cannot answer this challenge.',
+  BATTLE_WITH_SELF: 'You cannot challenge yourself.',
   BATTLE_EXPIRED: 'This challenge has expired.',
   BATTLE_NOT_PENDING: 'This challenge was already answered.',
   BATTLE_ALREADY_PENDING: 'You already have a pending challenge with this Summoner.',
@@ -31,7 +34,6 @@ const messages: Record<string, string> = {
   DEFENSE_DECK_REQUIRED: 'Set a valid defense deck to play Ranked.',
   OPPONENT_NOT_IN_LIST: 'This Summoner is no longer in your opponent list. Reload the page to see the current list.',
   OPPONENT_NOT_AVAILABLE: 'This Summoner no longer has a valid defense deck. Choose another opponent.',
-  BATTLE_ALREADY_PENDING: 'You already sent a challenge to this Summoner. Wait for their answer in Challenges.',
   DEFENSE_DECK_INVALID: 'This deck is not valid, so it cannot defend your Ship.',
   REPLAY_EXPIRED: 'This replay has expired.',
   VALIDATION_FAILED: 'Check the information you entered.',
