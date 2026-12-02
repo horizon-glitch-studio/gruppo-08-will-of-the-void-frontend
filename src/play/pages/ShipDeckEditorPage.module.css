@@ -1,26 +1,11 @@
 /*
  * Deck editor: name, then the collection and the deck.
- * Wide screens (64rem): collection on the left, deck panel on the right, sticky under the top bar.
+ * Wide screens (64rem): collection on the left; Save and the deck panel on the right, sticky under the top bar, as tall as the screen.
  * Small screens: the collection takes the page, the deck opens in a drawer from a bar fixed at the bottom.
  */
 
-.top {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: var(--space-s);
-}
-
 .name {
-  flex: 1 1 auto;
   max-inline-size: 32rem;
-}
-
-/* Save by the name only on wide screens: on small ones it is in the bottom bar and in the drawer */
-@media (width < 64rem) {
-  .topSave {
-    display: none;
-  }
 }
 
 .layout {
@@ -39,18 +24,6 @@
 }
 
 /* ---------- Collection ---------- */
-
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: var(--space-s) var(--space-m);
-}
-
-.filters > :global(.column) {
-  flex: 1 1 10rem;
-  max-inline-size: 16rem;
-}
 
 .view {
   display: flex;
@@ -84,8 +57,33 @@
   gap: var(--space-2xs);
 }
 
-.pickCard[data-can-add] {
+.pickCard {
+  position: relative;
+}
+
+/* Transparent button over the whole card: a click or a key adds a copy */
+.add {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
   cursor: pointer;
+}
+
+.add:disabled {
+  cursor: default;
+}
+
+/* Focus in the focus color: the Ship color already marks the cards in the deck */
+.add:focus-visible {
+  outline: var(--border-width) solid var(--color-focus);
+  outline-offset: 4px;
+}
+
+/* A card already in the deck: a glow in the Ship color (tight and wide, as the logo glow), and the count under it */
+.pick[data-in-deck] .pickCard {
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--color-ship) 90%, transparent)) drop-shadow(0 0 6px color-mix(in srgb, var(--color-ship) 50%, transparent));
 }
 
 /* The art zooms on hover, as in Cards, only where a click adds a copy */
@@ -103,6 +101,23 @@
 .pickControls {
   display: flex;
   justify-content: center;
+}
+
+.pickCount {
+  display: none;
+  margin: 0;
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.pickMax {
+  color: var(--color-text-muted);
+  font-weight: var(--weight-regular);
+}
+
+/* Drawer of the deck on small screens: wider than the menus. At 26rem the card rows (DeckPanel) keep − + beside the name, where the screen allows it */
+.drawer {
+  width: min(26rem, 100vw - var(--space-l));
 }
 
 /* ---------- Small screens: bar at the bottom, deck in the drawer ---------- */
@@ -126,6 +141,14 @@
   background: var(--color-surface-raised);
 }
 
+/* From 40rem <main> (.container) has wider side padding: the bar follows it, out to the edges and its content in line with the page */
+@media (min-width: 40rem) {
+  .bar {
+    margin-inline: calc(var(--space-l) * -1);
+    padding-inline: var(--space-l);
+  }
+}
+
 .barStatus {
   display: inline-flex;
   align-items: center;
@@ -137,28 +160,59 @@
 /* ---------- Wide screens: deck panel beside the collection ---------- */
 
 @media (width >= 64rem) {
-  .editor {
-    --_sticky-top: calc(var(--space-s) * 2 + 4.25rem);
-  }
-
   .layout {
     grid-template-columns: minmax(0, 1fr) 24rem;
     align-items: start;
   }
 
+  /* Save and the deck panel: sticky under the top bar, together as tall as the screen below it (the editor has no bottom navigation) */
   .side {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
     position: sticky;
-    inset-block-start: var(--_sticky-top);
+    inset-block-start: calc(var(--header-height) + var(--space-s));
+    block-size: calc(100dvh - var(--header-height) - var(--space-s) - var(--space-m));
   }
 
-  /* The deck list scrolls inside the panel, so count, status and save stay in view */
+  .side > :global(.button) {
+    align-self: end;
+  }
+
+  /* The panel takes the height left by Save; the deck list scrolls inside it, so count and status stay in view */
+  .panel {
+    flex: 1;
+    min-block-size: 0;
+  }
+
+  .panel :global(.panel-shape),
   .panel :global(.panel-content) {
-    max-block-size: calc(100dvh - var(--_sticky-top) - var(--space-m));
+    block-size: 100%;
+  }
+
+  /*
+   * The deck list scrolls up to the border: the frame keeps only the border above and below (and the room of its cut corners at the sides),
+   * the space above and below goes inside the scrolling content. More specific than .panel[data-shape='chamfered'] .panel-shape in panel.css
+   */
+  .side .panel[data-shape] :global(.panel-shape) {
+    padding: var(--_border) var(--_cut);
+  }
+
+  .panel :global(.panel-content) {
     overflow-y: auto;
+    padding-block: var(--space-s);
   }
 
   .bar {
     display: none;
+  }
+
+  /* The deck beside has − +: the collection shows the count only */
+  .pickStepper {
+    display: none;
+  }
+
+  .pickCount {
+    display: block;
   }
 }

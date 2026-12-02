@@ -12,6 +12,8 @@ import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { collectionService } from '../api/collection'
 import { decksService, type DeckStatus, type Validation } from '../api/decks'
+import { sortCards } from '../cardSort'
+import { CardFilters, type CardFilterValues } from '../components/CardFilters'
 import { CopyStepper } from '../components/CopyStepper'
 import { CardRows, DeckPanel, type Counter, type DeckPanelProps, type Row } from '../components/DeckPanel'
 import { DeckStatusIcon } from '../components/DeckStatusIcon'
@@ -78,9 +80,8 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
   // Cards in the deck: card id -> copies.
   const initial = useMemo(() => Object.fromEntries((deck?.cards ?? []).map(({ card, quantity }) => [card.id, quantity])), [deck])
   const [quantities, setQuantities] = useState<Record<number, number>>(initial)
-  const [search, setSearch] = useState('')
-  const [factionFilter, setFactionFilter] = useState('')
-  const [rarityFilter, setRarityFilter] = useState('')
+  // Sort and filters of the collection, kept in the editor only (the URL keeps the deck)
+  const [filters, setFilters] = useState<CardFilterValues>({ sort: 'catalog', rarityId: '', factionId: '', search: '' })
   const [validation, setValidation] = useState<Validation>()
   const [showImages, setShowImages] = useState(readShowImages)
 
@@ -177,15 +178,16 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
     })
     .sort((a, b) => b.card.rarity.sortOrder - a.card.rarity.sortOrder || a.card.faction.id - b.card.faction.id || a.card.name.localeCompare(b.card.name))
 
-  const query = search.trim().toLowerCase()
-  const visibleOwned = owned
-    .filter(
+  const query = filters.search.trim().toLowerCase()
+  const visibleOwned = sortCards(
+    owned.filter(
       (item) =>
         (query === '' || item.card.name.toLowerCase().includes(query)) &&
-        (factionFilter === '' || String(item.card.faction.id) === factionFilter) &&
-        (rarityFilter === '' || String(item.card.rarity.id) === rarityFilter),
-    )
-    .map((item) => rowFor(item.card))
+        (filters.factionId === '' || String(item.card.faction.id) === filters.factionId) &&
+        (filters.rarityId === '' || String(item.card.rarity.id) === filters.rarityId),
+    ),
+    filters.sort,
+  ).map((item) => rowFor(item.card))
 
   function setCopies(cardId: number, copies: number) {
     setQuantities((previous) => {
@@ -222,7 +224,7 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
     rows: deckRows,
     onChange: setCopies,
   }
-  // Any deck can be saved, but only a valid one can be played. Shown by the name (wide screens) and at the top of the drawer
+  // Any deck can be saved, but only a valid one can be played. Shown above the deck panel (wide screens) and at the top of the drawer
   const saveButton = (
     <Button type="submit" variant="primary" tone="ship" disabled={save.pending}>
       {save.pending ? 'Saving…' : 'Save deck'}
@@ -231,12 +233,9 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
 
   return (
     <form className={`column gap-m ${styles.editor}`} onSubmit={submit}>
-      {/* Name and, on wide screens, Save at the far right. The API accepts at most 100 characters */}
-      <div className={styles.top}>
-        <div className={styles.name}>
-          <Field label="Deck name" name="name" value={name} maxLength={100} onChange={(event) => setName(event.target.value)} required error={save.fieldErrors.name} />
-        </div>
-        <div className={styles.topSave}>{saveButton}</div>
+      {/* The API accepts at most 100 characters */}
+      <div className={styles.name}>
+        <Field label="Deck name" name="name" value={name} maxLength={100} onChange={(event) => setName(event.target.value)} required error={save.fieldErrors.name} />
       </div>
       {save.errorMessage && <ErrorBox message={save.errorMessage} />}
 
@@ -246,34 +245,17 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
           <h2 id={collectionId} className={styles.sectionTitle}>
             Add from collection
           </h2>
-          <div className={styles.filters}>
-            <Field label="Search cards" type="search" value={search} placeholder="Search by name…" onChange={(event) => setSearch(event.target.value)} />
-            <Field as="select" label="Faction" value={factionFilter} onChange={(event) => setFactionFilter(event.target.value)}>
-              <option value="">All factions</option>
-              {gameData.factions.map((faction) => (
-                <option key={faction.id} value={faction.id}>
-                  {faction.name}
-                </option>
-              ))}
-            </Field>
-            <Field as="select" label="Rarity" value={rarityFilter} onChange={(event) => setRarityFilter(event.target.value)}>
-              <option value="">All rarities</option>
-              {gameData.rarities.map((rarity) => (
-                <option key={rarity.id} value={rarity.id}>
-                  {rarity.name}
-                </option>
-              ))}
-            </Field>
-            <fieldset className={styles.view}>
-              <legend className="visually-hidden">Show the collection as</legend>
-              <Button tone="ship" variant={showImages ? 'primary' : 'secondary'} aria-pressed={showImages} onClick={() => changeView(true)} icon={<CardsIcon size={18} weight="bold" />}>
-                Cards
-              </Button>
-              <Button tone="ship" variant={showImages ? 'secondary' : 'primary'} aria-pressed={!showImages} onClick={() => changeView(false)} icon={<ListIcon size={18} weight="bold" />}>
-                List
-              </Button>
-            </fieldset>
-          </div>
+          {/* Only playable cards are listed here, so no "Only cards I can play" switch */}
+          <CardFilters values={filters} onChange={(changes) => setFilters((previous) => ({ ...previous, ...changes }))} factions={gameData.factions} rarities={gameData.rarities} />
+          <fieldset className={styles.view}>
+            <legend className="visually-hidden">Show the collection as</legend>
+            <Button tone="ship" variant={showImages ? 'primary' : 'secondary'} aria-pressed={showImages} onClick={() => changeView(true)} icon={<CardsIcon size={18} weight="bold" />}>
+              Cards
+            </Button>
+            <Button tone="ship" variant={showImages ? 'secondary' : 'primary'} aria-pressed={!showImages} onClick={() => changeView(false)} icon={<ListIcon size={18} weight="bold" />}>
+              List
+            </Button>
+          </fieldset>
 
           {deckFull && (
             <output className={styles.full}>
@@ -286,24 +268,37 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
           {showImages ? (
             <ul className={styles.grid}>
               {visibleOwned.map((row) => (
-                <li key={row.card.id} className={styles.pick} data-maxed={(!row.canAdd && row.copies === 0) || undefined}>
-                  {/* A click on the card adds a copy, for the mouse. Keyboard and screen readers use the + button below, so the card itself is not a button */}
-                  {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
-                  <div className={styles.pickCard} data-can-add={row.canAdd || undefined} onClick={() => row.canAdd && setCopies(row.card.id, row.copies + 1)}>
+                <li key={row.card.id} className={styles.pick} data-maxed={(!row.canAdd && row.copies === 0) || undefined} data-in-deck={row.copies > 0 || undefined}>
+                  {/* The card is the add button: a transparent button over it, whose name says how many copies are in the deck */}
+                  <div className={styles.pickCard} data-can-add={row.canAdd || undefined}>
                     <CardFace card={row.card} headingLevel={3} sizes={CARD_SIZES} />
+                    <button type="button" className={styles.add} disabled={!row.canAdd} onClick={() => setCopies(row.card.id, row.copies + 1)}>
+                      <span className="visually-hidden">
+                        Add one {row.card.name}, {row.copies}
+                        {row.max !== undefined && ` of ${row.max}`} in the deck
+                      </span>
+                    </button>
                   </div>
+                  {/* Small screens: − copies +, as the deck is in a drawer. Wide screens: the count only, the deck beside has − + */}
                   <div className={styles.pickControls}>
-                    <CopyStepper name={row.card.name} copies={row.copies} max={row.max} canAdd={row.canAdd} onChange={(copies) => setCopies(row.card.id, copies)} />
+                    <div className={styles.pickStepper}>
+                      <CopyStepper name={row.card.name} copies={row.copies} max={row.max} canAdd={row.canAdd} onChange={(copies) => setCopies(row.card.id, copies)} />
+                    </div>
+                    <p className={styles.pickCount} aria-hidden="true">
+                      {row.copies}
+                      {row.max !== undefined && <span className={styles.pickMax}> / {row.max}</span>}
+                    </p>
                   </div>
                 </li>
               ))}
             </ul>
           ) : (
-            <CardRows rows={visibleOwned} onChange={setCopies} />
+            <CardRows rows={visibleOwned} collection onChange={setCopies} />
           )}
         </section>
 
         <aside className={styles.side} aria-label="Your deck">
+          {saveButton}
           <Panel tone="ship" className={styles.panel}>
             <DeckPanel {...panelProps} />
           </Panel>
@@ -327,7 +322,7 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
         </Button>
       </div>
       {/* Save at the top of the drawer, in place of its title */}
-      <Drawer id={drawerId} title="Your deck" side="right" header={saveButton}>
+      <Drawer id={drawerId} title="Your deck" side="right" header={saveButton} className={styles.drawer}>
         <div className="column gap-s">
           {save.errorMessage && <ErrorBox message={save.errorMessage} />}
           <DeckPanel {...panelProps} />
