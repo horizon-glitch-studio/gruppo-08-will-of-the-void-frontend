@@ -8,6 +8,8 @@ const SHARD_REASON: Record<string, string> = {
   SEASON_REWARD: 'Season reward',
   ORBIT_REWARD: 'Orbit reward',
   INVITE_BONUS: 'Invite bonus',
+  ADMIN_GRANT: 'Admin grant',
+  ADMIN_REFILL: 'Admin refill',
   PACK_PURCHASE: 'Pack purchase',
 }
 
@@ -21,6 +23,10 @@ const TRADE_STATUS: Record<string, string> = {
 }
 
 const GUARANTEE: Record<string, string> = { CHAMPION: 'Champion or higher', ELECT: 'Elect', WANDERER: 'Wanderer' }
+
+const BATTLE_MODE: Record<string, string> = { RANKED: 'Ranked', QUICK: 'Quick', FRIEND: 'Friend' }
+
+const BATTLE_OUTCOME: Record<string, string> = { WIN: 'Victory', LOSS: 'Defeat', DRAW: 'Draw' }
 
 /** Looks a value up in a table of texts. A value that is not in the table is shown as it is. */
 function lookup(table: Record<string, string>, key: string) {
@@ -45,6 +51,16 @@ export function tradeStatusLabel(status: string) {
 /** Readable name of a pack guarantee. */
 export function guaranteeLabel(type: string) {
   return lookup(GUARANTEE, type)
+}
+
+/** Readable battle mode. */
+export function battleModeLabel(mode: string) {
+  return lookup(BATTLE_MODE, mode)
+}
+
+/** Readable battle outcome from the current Summoner's perspective (WIN, LOSS, DRAW: see battleOutcome in content/battles.ts). */
+export function battleOutcomeLabel(outcome: string) {
+  return lookup(BATTLE_OUTCOME, outcome)
 }
 
 /** Readable text of one deck validation error. */

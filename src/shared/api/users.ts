@@ -32,6 +32,8 @@ export interface CurrentUser extends PublicProfile {
   timezone: string
   inviteCode: string
   invitedBy: string | null
+  /** Challenges waiting for this player's answer. */
+  pendingChallengesReceived: number
 }
 
 /** Accessibility settings of the account, applied to the whole platform (src/shared/preferences.ts). */

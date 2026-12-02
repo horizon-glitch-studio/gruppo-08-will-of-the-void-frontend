@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 import type { PlayerRole } from '@/shared/api/auth'
 import { ApiError, getSessionVersion, setSession, subscribeToSession } from '@/shared/api/client'
@@ -7,9 +7,19 @@ import { usersService, type CurrentUser } from '@/shared/api/users'
 import { CurrentUserContext } from '@/shared/hooks/useCurrentUser'
 import { ErrorBox } from './ErrorBox'
 
+/** Least time between two checks of the session when the tab comes back into view. */
+const RECHECK_MS = 60_000
+
+/** An answer that means the session is over: the token could not be refreshed, or the account no longer exists. */
+function endsSession(error: unknown) {
+  return error instanceof ApiError && (error.status === 401 || error.code === 'PLAYER_NOT_FOUND')
+}
+
 /**
  * Blocks protected routes until the API validates the active session and role.
  * Then provides the current player to the routes inside it (useCurrentUser).
+ * A tab left open checks again when it comes back into view, at most once a minute, without the session screen:
+ * an expired session or a deleted account leads to the login, otherwise the player data (Shards, Trophies) is updated.
  */
 export function RequireAuth({ requiredRole }: { requiredRole?: PlayerRole }) {
   const session = useSyncExternalStore(subscribeToSession, getSessionVersion)
@@ -26,12 +36,33 @@ export function RequireAuth({ requiredRole }: { requiredRole?: PlayerRole }) {
       },
       (error: unknown) => {
         if (controller.signal.aborted || session !== getSessionVersion()) return
-        if (error instanceof ApiError && (error.status === 401 || error.code === 'PLAYER_NOT_FOUND')) setSession(null)
+        if (endsSession(error)) setSession(null)
         else setResult({ session, attempt, error })
       },
     )
     return () => controller.abort()
   }, [session, attempt])
+
+  // Check again when the tab comes back into view. Other errors (no network) are ignored: the next request shows them
+  const lastCheck = useRef(0)
+  useEffect(() => {
+    if (session === null) return
+    lastCheck.current = Date.now()
+    function onVisible() {
+      if (document.visibilityState !== 'visible' || Date.now() - lastCheck.current < RECHECK_MS) return
+      lastCheck.current = Date.now()
+      usersService.getMe().then(
+        (user) => {
+          if (session === getSessionVersion()) setResult((current) => (current && 'user' in current ? { ...current, user } : current))
+        },
+        (error: unknown) => {
+          if (session === getSessionVersion() && endsSession(error)) setSession(null)
+        },
+      )
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [session])
 
   // Updates the player in place, without showing the session check again
   const reload = useCallback(async () => {

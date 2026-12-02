@@ -27,7 +27,7 @@ type Sort = keyof typeof SORTS
 
 /** Decks screen: the saved decks with their status, defense deck selection and deletion. */
 export function ShipDecksPage() {
-  const { status, data, errorMessage, reload } = useApiQuery(decksService.list)
+  const { status, data, refreshing, errorMessage, reload } = useApiQuery(decksService.list)
 
   // The deck limit comes from the game rules. If this call fails, the page works without the "x / 20" counter.
   const gameData = useApiQuery(cardsService.getGameData)
@@ -37,17 +37,17 @@ export function ShipDecksPage() {
   // Deletion asks for confirmation in a modal: the browser keeps the focus inside and gives it back to "Delete" on close.
   const [deleting, setDeleting] = useState<Deck>()
 
-  // After an action the list reloads and its buttons unmount: the focus moves on instead of going back to the top of the page.
-  // After a deletion to the counter; after choosing a defense deck to its panel, now the first of the list.
+  // After an action the list reloads and the button used may go away: the focus moves on instead of going back to the top of the page.
+  // After a deletion to the counter; after choosing a defense deck to its panel, now the first of the list. It waits for the new list.
   const countRef = useRef<HTMLParagraphElement>(null)
   const refocus = useRef<'count' | number>(undefined)
   useEffect(() => {
-    if (status !== 'success' || refocus.current === undefined) return
+    if (status !== 'success' || refreshing || refocus.current === undefined) return
     const target = refocus.current
     refocus.current = undefined
     if (target === 'count') countRef.current?.focus()
     else document.getElementById(`deck-panel-${target}`)?.focus()
-  }, [status])
+  }, [status, refreshing])
 
   const change = useApiAction(async (action: DeckAction, deckId: number) => {
     if (action === 'setDefense') {
@@ -73,7 +73,7 @@ export function ShipDecksPage() {
     <div className={`column gap-m ${styles.page}`}>
       {status === 'loading' && <output>Loading…</output>}
 
-      {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
+      {errorMessage && <ErrorBox message={errorMessage} onRetry={reload} />}
 
       {status === 'success' && (
         <>
@@ -105,7 +105,7 @@ export function ShipDecksPage() {
           {/* While the delete modal is open its error shows inside it, not here too */}
           {change.errorMessage && !deleting && <ErrorBox message={change.errorMessage} />}
 
-          <ul className={styles.list}>
+          <ul className={styles.list} aria-busy={refreshing || undefined} data-refreshing={refreshing || undefined}>
             {decks.map((deck) => {
               return (
                 <li key={deck.id}>
@@ -150,11 +150,11 @@ export function ShipDecksPage() {
                       </ButtonLink>
                       {/* The defense deck can be replaced by choosing another one, so there is no "remove" action: a Summoner with no defense deck cannot play Ranked */}
                       {!deck.isDefenseDeck && deck.status === 'VALID' && (
-                        <Button tone="ship" disabled={change.pending} onClick={() => change.run('setDefense', deck.id)} icon={<ShieldIcon size={18} weight="bold" />}>
+                        <Button tone="ship" disabled={change.pending || refreshing} onClick={() => change.run('setDefense', deck.id)} icon={<ShieldIcon size={18} weight="bold" />}>
                           Set as defense<span className="visually-hidden"> deck: {deck.name}</span>
                         </Button>
                       )}
-                      <Button tone="danger" disabled={change.pending} onClick={() => setDeleting(deck)} icon={<TrashIcon size={18} weight="bold" />}>
+                      <Button tone="danger" disabled={change.pending || refreshing} onClick={() => setDeleting(deck)} icon={<TrashIcon size={18} weight="bold" />}>
                         Delete<span className="visually-hidden"> {deck.name}</span>
                       </Button>
                     </div>

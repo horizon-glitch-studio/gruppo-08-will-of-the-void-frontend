@@ -64,7 +64,7 @@ Every `/play` route needs login, except Account access.
 | `/play/shop` | menu: Packs, Shards, History | open a section | – | Area menu (`AreaMenu`) on the starry sky of the hub. |
 | `/play/shop/packs` | Shard balance; packs on sale: name, kind, cost, event dates, odds per slot, guarantees, event Wanderer cards | buy and open a pack | `GET /packs`, `POST /packs/{packTypeId}/open` | `INSUFFICIENT_SHARDS` carries `shardBalance` and `shardCost`. `Idempotency-Key` is not implemented: disable the button while the request is running, or a double click buys two packs. |
 | `/play/shop/openings/{openingId}` | the 5 cards, `isNew`, `expiresAt` for Wanderers, guarantee used, new balance | back to Packs | response of `open`; reload with `GET /users/me/pack-openings/{openingId}` | Full-screen route drawn as a layer over the Shop, with the opening animation. A reload keeps the result. |
-| `/play/shop/history` | past openings; Shard transactions with reason and amount | – | `GET /users/me/pack-openings`, `GET /users/me/shard-transactions` | Paginated, newest first. |
+| `/play/shop/history` | past openings; **Shard transactions** tab: reason and amount | switch tab; load more | `GET /users/me/pack-openings`, `GET /users/me/shard-transactions` | Paginated, newest first: Load more appends the next page. The tab is in the URL (`tab=shards`). |
 | `/play/shop/shards` | Shard balance; how to earn Shards | – | `GET /users/me` | Shards cannot be bought yet: the purchase comes here from month 13 of the product plan. The bonus amounts are not shown, no endpoint returns them. |
 
 ### Ship: cards, decks, trades
@@ -76,17 +76,17 @@ Every `/play` route needs login, except Account access.
 | `/play/ship/cards/{cardId}` | card details, quantity, dates | – | `GET /users/me/collection/{cardId}` | |
 | `/play/ship/decks` | decks: name, status, `totalCards`, `isDefenseDeck`, `validationErrors` | set or remove defense deck, delete | `GET /users/me/decks`, `PUT`/`DELETE /users/me/decks/{deckId}/defense`, `DELETE /users/me/decks/{deckId}` | Max 20 decks (`DECK_LIMIT_REACHED`). `DEFENSE_DECK_INVALID` if the deck is not `VALID`. |
 | `/play/ship/decks/new`, `/play/ship/decks/{deckId}` | deck editor: cards in deck, collection to add from, live status | save, validate while editing | `POST /users/me/decks`, `GET`/`PUT /users/me/decks/{deckId}`, `POST /users/me/decks/validate`, `GET /users/me/collection?availableInDeck=true` | Invalid decks can be saved as drafts. `validationErrors` gives code, limit and actual value per rule. |
-| `/play/ship/trades` | trades: other player, cards on each side, status, `expiresAt` | accept, reject, cancel | `GET /trades?direction=&status=`, `POST /trades/{id}/accept`, `/reject`, `/cancel` | `TRADE_FAILED`, `TRADE_MIN_COLLECTION`, `TRADE_NOT_PENDING` (status in `details.status`), `EMAIL_NOT_VERIFIED`. |
-| `/play/ship/trades/new?to={username}` | my collection, the other player's tradeable cards | propose a trade | `POST /trades` | **gap** (G11). |
+| `/play/ship/trades` | trades, pending first in each page: other player, cards on each side, status, time left before `expiresAt` | accept, reject, cancel | `GET /trades?direction=&status=`, `POST /trades/{id}/accept`, `/reject`, `/cancel` | `TRADE_FAILED`, `TRADE_MIN_COLLECTION`, `TRADE_NOT_PENDING` (status in `details.status`), `EMAIL_NOT_VERIFIED`. |
+| `/play/ship/trades/new?to={username}` | my collection, the other player's tradeable cards | propose a trade | `POST /trades` | **gap** (G11). `TRADE_ALREADY_PENDING`: one pending trade per pair of players. |
 | `/play/ship/trades/{tradeId}` | one trade | as above | `GET /trades/{tradeId}` | |
 
 ### Arena
 
 | Route | Data shown | Actions | Endpoints | Notes |
 | --- | --- | --- | --- | --- |
-| `/play/arena` | menu: Fight, Leaderboard, Battle history; challenges received as a badge on Fight | open a section | `GET /users/me/battles?status=PENDING&size=100` | Area menu (`AreaMenu`). The received challenges are the PENDING battles where the player is the opponent: the backend has no filter for them. |
-| `/play/arena/fight` | attacking deck; modes Ranked, Quick, Friend; Challenges with the received ones as a badge; defense deck status; shield until | choose a mode | `GET /users/me` (`defenseDeckId`, `protectedUntil`), `GET /users/me/decks/{id}` | Ranked needs a valid defense deck. |
-| `/play/arena/fight/quick`, `/play/arena/fight/ranked` | 5 opponents: username, avatar, trophies, Orbit, already attacked; refresh cooldown | refresh list, attack with a chosen deck | `GET /matchmaking/opponents?mode=`, `POST /matchmaking/opponents/refresh`, `POST /matchmaking/opponents/{opponentId}/battle` | **gap** (G4). Errors: `OPPONENT_ALREADY_ATTACKED`, `MATCHMAKING_COOLDOWN`, `DECK_INVALID`. |
+| `/play/arena` | menu: Fight, Leaderboard, Battle history; challenges received as a badge on Fight | open a section | `GET /users/me` (`pendingChallengesReceived`) | Area menu (`AreaMenu`). |
+| `/play/arena/fight` | modes Ranked, Quick, Friend; Challenges with the received ones as a badge; shield until | choose a mode | `GET /users/me` (`pendingChallengesReceived`, `protectedUntil`) | No request of its own. The mode screens choose the deck and check it; Ranked also checks the defense deck. |
+| `/play/arena/fight/quick`, `/play/arena/fight/ranked` | 5 opponents: username, avatar, trophies, Orbit, already attacked; refresh cooldown | refresh list, attack with a chosen deck | `GET /matchmaking/opponents?mode=`, `POST /matchmaking/opponents/refresh`, `POST /matchmaking/opponents/{opponentId}/battle` | **gap** (G4). Errors: `OPPONENT_ALREADY_ATTACKED`, `ATTACK_LIMIT_REACHED` (`details.limit`), `OPPONENT_SHIELDED`, `OPPONENT_NOT_IN_LIST`, `OPPONENT_NOT_AVAILABLE`, `BATTLE_ALREADY_PENDING` (Quick: a challenge already waits for that opponent), `DEFENSE_DECK_REQUIRED`, `MATCHMAKING_COOLDOWN`, `DECK_INVALID`. |
 | `/play/arena/fight/friend` | friends list | challenge a friend with a chosen deck | `GET /friends`, `POST /battles/friend` | 201 `PLAYED` (instant) or `PENDING` (challenge). |
 | `/play/arena/fight/challenges` | pending challenges received and sent, expiry | accept with a deck, reject, cancel | **gap** (G3) for the list; `POST /battles/{id}/accept`, `/reject`, `/cancel` | |
 | `/play/arena/battles/{battleId}` | result: winner, final Energy, Trophy change | rematch (Friend, Quick) | `GET /battles/{battleId}`, `GET /battles/{battleId}/result`, `POST /battles/{battleId}/rematch` | **gap** (G7). |
@@ -98,7 +98,7 @@ Every `/play` route needs login, except Account access.
 
 | Route | Data shown | Actions | Endpoints | Notes |
 | --- | --- | --- | --- | --- |
-| `/play/profile` | own profile as others see it: avatar, username, trophies, Orbit, stats; plus invite code, email verification status | change avatar, resend verification email | `GET /users/me`, `PATCH /users/me` (`avatar`), `POST /auth/resend-verification`, avatars list (G5) | |
+| `/play/profile` | own profile as others see it: avatar, username, trophies, Orbit, stats with a link to the battle history; plus invite code, email verification status | change avatar, resend verification email | `GET /users/me`, `PATCH /users/me` (`avatar`), `POST /auth/resend-verification`, avatars list (G5) | |
 | `/play/profile/friends` | friends with online status; requests received and sent | accept, reject, remove, cancel | `GET /friends`, `GET /friend-requests?direction=`, `POST /friend-requests/{id}/accept`, `/reject`, `DELETE /friends/{id}` | Max 100 friends, 10 sent requests. **gap** (G10). |
 | `/play/community` | search results: username, avatar, trophies, Orbit | search Summoners by name, open a profile | **gap** (G14) | Today only exact-username lookup exists (`GET /users/{username}`). |
 | `/play/summoners/{username}` | public profile: avatar, trophies, Orbit, stats | send friend request, challenge, propose trade | `GET /users/{username}`, `POST /friend-requests`, `POST /battles/friend`, link to `/play/ship/trades/new?to=` | Reached from leaderboard, opponent list, friends, notifications, community. `PLAYER_NOT_FOUND` for deleted accounts. |

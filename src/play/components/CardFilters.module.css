@@ -1,0 +1,80 @@
+/*
+ * Sort and filters in one box, as the boxes of the battle screens: surface, thin border, small radius.
+ * Wide screens: every field in one wrapping row (the two inner groups add no box: display contents), no Filters button.
+ * Phones: the sort and the Filters button on the first line, the rest below when the button opens it.
+ */
+
+.box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-s) var(--space-m);
+  padding: var(--space-s);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+}
+
+.top,
+.panel {
+  display: contents;
+}
+
+.box :global(.column) {
+  flex: 1 1 10rem;
+  max-inline-size: 16rem;
+}
+
+.toggle {
+  display: none;
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-block-size: 2.75rem;
+}
+
+.clear {
+  align-self: end;
+}
+
+@media (width < 40rem) {
+  .box {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* Sort on the left, Filters on the right; the button goes under the sort when they do not fit */
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: var(--space-s);
+  }
+
+  .toggle {
+    display: inline-block;
+  }
+
+  .panel {
+    display: none;
+  }
+
+  .panel[data-open] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-s) var(--space-m);
+  }
+
+  .panel :global(.column) {
+    max-inline-size: none;
+  }
+
+  .clear {
+    align-self: start;
+  }
+}

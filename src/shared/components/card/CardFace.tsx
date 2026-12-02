@@ -18,6 +18,8 @@ interface CardFaceProps {
   sizes?: string
   /** eager for cards visible on load (pack opening), lazy for long lists. */
   loading?: 'lazy' | 'eager'
+  /** false leaves the description out, so more of the art shows: for a page that writes the description beside the card. */
+  description?: boolean
   className?: string
 }
 
@@ -29,7 +31,7 @@ interface CardFaceProps {
  * Styles: src/styles/components/card.css (global, so the static pages can use the same markup).
  * Rarity: name and pips (from 1 to 6), and a glow from Champion up.
  */
-export function CardFace({ card, headingLevel = 3, sizes = '(min-width: 40rem) 16rem, 45vw', loading = 'lazy', className }: CardFaceProps) {
+export function CardFace({ card, headingLevel = 3, sizes = '(min-width: 40rem) 16rem, 45vw', loading = 'lazy', description = true, className }: CardFaceProps) {
   const id = useId()
   const faction = factionKey(card.faction.name)
   const image = cardImage(card.imageUrl)
@@ -84,7 +86,7 @@ export function CardFace({ card, headingLevel = 3, sizes = '(min-width: 40rem) 1
             <SwordIcon className="game-card-stat-icon" weight="bold" aria-hidden="true" />
           </p>
 
-          {card.description && <p className="game-card-text">{card.description}</p>}
+          {description && card.description && <p className="game-card-text">{card.description}</p>}
 
           <footer className="game-card-meta">
             <p className="game-card-faction">

@@ -1,10 +1,4 @@
-import type { Battle, BattleMode } from '../api/arena'
-
-/** Mode labels shared by the Arena history and result screens. */
-export const battleModeLabel = { RANKED: 'Ranked', QUICK: 'Quick', FRIEND: 'Friend' } satisfies Record<BattleMode, string>
-
-/** Outcome labels from the current Summoner's perspective. */
-export const battleOutcomeLabel = { WIN: 'Victory', LOSS: 'Defeat', DRAW: 'Draw' }
+import type { Battle } from '../api/arena'
 
 const trophyDelta = new Intl.NumberFormat('en-US', { signDisplay: 'exceptZero' })
 
@@ -14,7 +8,7 @@ export function formatTrophyDelta(delta: number) {
 }
 
 /** Converts the server's side-based outcome to the current Summoner's result. */
-export function battleOutcome(outcome: NonNullable<Battle['outcome']>, isChallenger: boolean): keyof typeof battleOutcomeLabel {
+export function battleOutcome(outcome: NonNullable<Battle['outcome']>, isChallenger: boolean): 'WIN' | 'LOSS' | 'DRAW' {
   if (outcome === 'DRAW') return 'DRAW'
   return (outcome === 'CHALLENGER_WIN') === isChallenger ? 'WIN' : 'LOSS'
 }

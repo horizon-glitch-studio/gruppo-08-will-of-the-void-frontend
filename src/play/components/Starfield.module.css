@@ -46,13 +46,14 @@
   stop-opacity: 0;
 }
 
+/* A soft, quick twinkle: white stars (75%, --color-star) dim to 50% and back every 2 seconds */
 .twinkle {
-  animation: twinkle 6s ease-in-out infinite;
+  animation: twinkle 2s ease-in-out infinite;
 }
 
 @keyframes twinkle {
   50% {
-    opacity: 0.15;
+    opacity: calc(2 / 3);
   }
 }
 

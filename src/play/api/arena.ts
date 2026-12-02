@@ -1,4 +1,4 @@
-import { apiRequest } from '@/shared/api/client'
+import { ApiError, apiRequest } from '@/shared/api/client'
 import { queryString, type ApiId, type PageQuery, type PageResponse } from '@/shared/api/queries'
 import type { Orbit } from '@/shared/orbits'
 
@@ -102,4 +102,12 @@ export const arenaService = {
   /** Current season only, and only players with at least one Ranked battle in it. */
   leaderboard: (filters: LeaderboardFilters = {}, signal?: AbortSignal) => apiRequest<PageResponse<LeaderboardEntry>>(`/leaderboard${queryString(filters)}`, { authenticated, signal }),
   currentSeason: (signal?: AbortSignal) => apiRequest<Season>('/seasons/current', { authenticated, signal }),
+}
+
+/**
+ * True when an attack failed because that opponent cannot be attacked again from the current list:
+ * already attacked, the 24 hour limit, or a challenge already waiting for their answer (Quick, when they have no valid defense).
+ */
+export function opponentClosed(error: unknown) {
+  return error instanceof ApiError && (error.code === 'OPPONENT_ALREADY_ATTACKED' || error.code === 'ATTACK_LIMIT_REACHED' || error.code === 'BATTLE_ALREADY_PENDING')
 }

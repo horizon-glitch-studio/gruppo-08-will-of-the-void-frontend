@@ -10,6 +10,8 @@ interface DrawerProps {
   side?: 'left' | 'right'
   /** Shown at the top in place of the title, next to the close button (the deck editor puts Save there). The title stays for screen readers. */
   header?: ReactNode
+  /** Added to the drawer class, for example a width. */
+  className?: string
   children: ReactNode
 }
 
@@ -17,8 +19,9 @@ interface DrawerProps {
  * Side panel opened by a button with `popoverTarget={id}`.
  * Styles in src/styles/components/drawer.css, shared with the static pages.
  * Closes with its close button, Esc, a click outside, or when the route changes.
+ * While open it is modal: the rest of the page is inert (no focus, no screen reader) and does not scroll (drawer.css).
  */
-export function Drawer({ id, title, side = 'left', header, children }: DrawerProps) {
+export function Drawer({ id, title, side = 'left', header, className, children }: DrawerProps) {
   const ref = useRef<HTMLElement>(null)
   const { pathname } = useLocation()
   const shownPath = useRef(pathname)
@@ -31,8 +34,36 @@ export function Drawer({ id, title, side = 'left', header, children }: DrawerPro
     if (ref.current?.matches(':popover-open')) ref.current.hidePopover()
   }, [pathname])
 
+  // A popover lets focus leave it: while open, everything outside the drawer (the siblings of the drawer and of each ancestor) is inert
+  useEffect(() => {
+    const drawer = ref.current
+    if (!drawer) return
+    let made: HTMLElement[] = []
+    const release = () => {
+      for (const element of made) element.inert = false
+      made = []
+    }
+    function onToggle(event: ToggleEvent) {
+      release()
+      if (event.newState !== 'open') return
+      for (let node: HTMLElement | null = drawer; node?.parentElement && node !== document.body; node = node.parentElement) {
+        for (const sibling of node.parentElement.children) {
+          if (sibling !== node && sibling instanceof HTMLElement && !sibling.inert) {
+            sibling.inert = true
+            made.push(sibling)
+          }
+        }
+      }
+    }
+    drawer.addEventListener('toggle', onToggle)
+    return () => {
+      drawer.removeEventListener('toggle', onToggle)
+      release()
+    }
+  }, [])
+
   return (
-    <section ref={ref} id={id} popover="auto" aria-labelledby={titleId} className="drawer" data-side={side}>
+    <section ref={ref} id={id} popover="auto" aria-labelledby={titleId} className={className ? `drawer ${className}` : 'drawer'} data-side={side}>
       <div className="drawer-header">
         <h2 id={titleId} className={header ? 'visually-hidden' : 'drawer-title'}>
           {title}

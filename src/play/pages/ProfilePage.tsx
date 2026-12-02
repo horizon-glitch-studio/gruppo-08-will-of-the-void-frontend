@@ -1,9 +1,8 @@
-import { ClockCounterClockwiseIcon, CopyIcon, GearIcon, ShieldCheckIcon, UsersIcon } from '@phosphor-icons/react'
+import { ClockCounterClockwiseIcon, CopyIcon } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
 import { authService } from '@/shared/api/auth'
 import { ButtonLink, Button } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
-import { formatDate } from '@/shared/dates'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { BattleRecord, SummonerIdentity } from '../components/SummonerProfile'
@@ -11,8 +10,9 @@ import { paths } from '../routes/paths'
 import styles from './ProfilePage.module.css'
 
 /**
- * Profile screen: who you are in the game, your battle record and your account. Data from the session (useCurrentUser),
- * reloaded at each visit: trophies, battles and email verification change after login.
+ * Profile screen: who you are in the game, your battle record with the way to the battle history, and your account, divided by rules.
+ * Data from the session (useCurrentUser), reloaded at each visit: trophies, battles and email verification change after login.
+ * The Ranked shield is shown in the Arena, Settings in the account menu.
  */
 export function ProfilePage() {
   const { user, reload } = useCurrentUser()
@@ -22,34 +22,18 @@ export function ProfilePage() {
     reload().catch(() => undefined)
   }, [reload])
   const { stats } = user
-  // The backend sends it only while the shield is active
-  const { protectedUntil } = user
 
   return (
     <div className="column gap-l">
       <SummonerIdentity player={user} timeZone={user.timezone} />
-      {protectedUntil && (
-        <p className={`row gap-2xs ${styles.protected}`}>
-          <ShieldCheckIcon size={20} weight="bold" aria-hidden="true" />
-          <span>Your Ship is protected from Ranked attacks until {formatDate(protectedUntil, user.timezone)}.</span>
-        </p>
-      )}
-
-      <BattleRecord stats={stats} />
-
-      <AccountSection />
-
-      <nav aria-label="Profile" className={`row gap-s ${styles.links}`}>
-        <ButtonLink to={paths.friends} icon={<UsersIcon size={20} weight="bold" />}>
-          Friends
-        </ButtonLink>
-        <ButtonLink to={paths.battleHistory} icon={<ClockCounterClockwiseIcon size={20} weight="bold" />}>
+      <hr />
+      <BattleRecord stats={stats}>
+        <ButtonLink to={paths.battleHistory} className={styles.history} icon={<ClockCounterClockwiseIcon size={20} weight="bold" />}>
           Battle history
         </ButtonLink>
-        <ButtonLink to={paths.settings} icon={<GearIcon size={20} weight="bold" />}>
-          Settings
-        </ButtonLink>
-      </nav>
+      </BattleRecord>
+      <hr />
+      <AccountSection />
     </div>
   )
 }

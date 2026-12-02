@@ -1,0 +1,53 @@
+/* Ways to earn Shards: one row each, name on the left and amount on the right, the condition under them */
+
+.sources {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.source {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+  padding-block-end: var(--space-s);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2xs) var(--space-s);
+}
+
+.title {
+  font-weight: var(--weight-bold);
+}
+
+.amount {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.condition {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* End of season: the reward of each Orbit, as rows under the condition */
+.orbits {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+  margin: var(--space-2xs) 0 0;
+  padding: 0;
+  list-style: none;
+}
