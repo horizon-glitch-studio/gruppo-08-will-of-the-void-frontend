@@ -52,8 +52,11 @@ export function ShipDeckEditorPage() {
   )
 }
 
-/** Width of a card in the collection grid: two columns on a phone, columns of at least 10rem on wider screens. */
-const CARD_SIZES = '(min-width: 64rem) 13rem, (min-width: 40rem) 12rem, calc(50vw - 1.5rem)'
+/**
+ * Width of a card in the collection grid: two columns on a phone, columns of at least --card-min (15.5rem) on wider screens.
+ * Largest column: about 23.75rem from 40rem (two columns just before a third fits), 20.5rem from 64rem (beside the deck panel).
+ */
+const CARD_SIZES = '(min-width: 64rem) 21rem, (min-width: 40rem) 24rem, calc(50vw - 1.5rem)'
 
 /** The collection shows whole cards or compact rows. The choice is kept in this browser only. */
 const VIEW_KEY = 'wotv.deckEditor.cardImages'

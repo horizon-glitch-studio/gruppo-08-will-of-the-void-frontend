@@ -1,0 +1,41 @@
+import type { CollectionItem } from './api/collection'
+
+/** Orders of the owned cards (Cards and the deck editor). Catalog order when none is chosen. */
+export const CARD_SORTS = {
+  catalog: 'Faction',
+  newest: 'Newest first',
+  oldest: 'Oldest first',
+  rarest: 'Rarest first',
+  common: 'Most common first',
+  copies: 'Most copies first',
+} as const
+
+export type CardSort = keyof typeof CARD_SORTS
+
+/** Reads a sort from the URL or a field: the catalog order when it is missing or unknown. */
+export function toCardSort(value: string | null): CardSort {
+  return value !== null && value in CARD_SORTS ? (value as CardSort) : 'catalog'
+}
+
+/**
+ * Catalog order: faction (Lava, Electro, Radio, Ice, Metal, Matte, Gem, Noble Gas: the order of their ids),
+ * then from the rarest rarity (higher sortOrder) to the most common, then name.
+ */
+function catalogOrder(a: CollectionItem, b: CollectionItem) {
+  return a.card.faction.id - b.card.faction.id || b.card.rarity.sortOrder - a.card.rarity.sortOrder || a.card.name.localeCompare(b.card.name)
+}
+
+/** Sorts a copy of the owned cards. Ties keep the catalog order. */
+export function sortCards(items: CollectionItem[], sort: CardSort) {
+  // Arrival to the minute: the cards of one pack arrive a few milliseconds apart, so they tie and keep the catalog order
+  const arrived = (item: CollectionItem) => Math.floor(new Date(item.acquiredAt).getTime() / 60000)
+  const order = {
+    catalog: () => 0,
+    newest: (a: CollectionItem, b: CollectionItem) => arrived(b) - arrived(a),
+    oldest: (a: CollectionItem, b: CollectionItem) => arrived(a) - arrived(b),
+    rarest: (a: CollectionItem, b: CollectionItem) => b.card.rarity.sortOrder - a.card.rarity.sortOrder,
+    common: (a: CollectionItem, b: CollectionItem) => a.card.rarity.sortOrder - b.card.rarity.sortOrder,
+    copies: (a: CollectionItem, b: CollectionItem) => b.quantity - a.quantity,
+  }[sort]
+  return [...items].sort((a, b) => order(a, b) || catalogOrder(a, b))
+}

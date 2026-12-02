@@ -248,6 +248,12 @@
   padding: max(10cqi, calc(var(--_stat-font) * 0.95 + 2.5cqi)) 5cqi 2.5cqi;
 }
 
+/* Without a description (CardFace description={false}, as on the card page): only the stats and the meta line, so more of the art shows */
+.game-card-panel:not(:has(.game-card-text)) {
+  min-block-size: 22cqi;
+  justify-content: flex-end;
+}
+
 .game-card-panel::before {
   clip-path: polygon(
     0 0,

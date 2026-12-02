@@ -1,0 +1,98 @@
+import { useId, useState } from 'react'
+import { Badge } from '@/shared/components/Badge'
+import { Button } from '@/shared/components/Button'
+import { Field } from '@/shared/components/Field'
+import { CARD_SORTS, type CardSort } from '../cardSort'
+import styles from './CardFilters.module.css'
+
+/** What the filters show: search text, faction and rarity ids ('' for all), and "only cards I can play" where it is offered. */
+export interface CardFilterValues {
+  sort: CardSort
+  rarityId: string
+  factionId: string
+  search: string
+  playable?: boolean
+}
+
+/** Props of {@link CardFilters}. */
+interface CardFiltersProps {
+  values: CardFilterValues
+  /** Receives only the values that changed. */
+  onChange: (changes: Partial<CardFilterValues>) => void
+  factions: { id: number; name: string }[]
+  rarities: { id: number; name: string }[]
+  /** Shows the "Only cards I can play" switch (Cards: the deck editor lists playable cards only). */
+  showPlayable?: boolean
+  /** Shown under the fields, for example when factions and rarities could not be loaded. */
+  error?: string
+}
+
+/**
+ * Sort and filters of the owned cards, in one box: sort, rarity, faction, name, the playable switch, clear.
+ * Phones: the sort stays in view beside a Filters button (with the count of the active ones) that shows and hides the rest.
+ * The sort is not a filter: it is not counted and Clear keeps it.
+ */
+export function CardFilters({ values, onChange, factions, rarities, showPlayable = false, error }: CardFiltersProps) {
+  const panelId = useId()
+  const [open, setOpen] = useState(false)
+  const active = [values.search.trim() !== '', values.rarityId !== '', values.factionId !== '', showPlayable && values.playable === true].filter(Boolean).length
+
+  return (
+    <div className={styles.box}>
+      <div className={styles.top}>
+        <Field as="select" label="Sort" value={values.sort} onChange={(event) => onChange({ sort: event.target.value as CardSort })}>
+          {Object.entries(CARD_SORTS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </Field>
+        <Button tone="ship" className={styles.toggle} aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((shown) => !shown)}>
+          <span className="row gap-2xs">
+            Filters
+            <Badge count={active} label="active" />
+          </span>
+        </Button>
+      </div>
+
+      <div id={panelId} className={styles.panel} data-open={open || undefined}>
+        <Field as="select" label="Rarity" value={values.rarityId} onChange={(event) => onChange({ rarityId: event.target.value })}>
+          <option value="">All rarities</option>
+          {rarities.map((rarity) => (
+            <option key={rarity.id} value={rarity.id}>
+              {rarity.name}
+            </option>
+          ))}
+        </Field>
+        <Field as="select" label="Faction" value={values.factionId} onChange={(event) => onChange({ factionId: event.target.value })}>
+          <option value="">All factions</option>
+          {factions.map((faction) => (
+            <option key={faction.id} value={faction.id}>
+              {faction.name}
+            </option>
+          ))}
+        </Field>
+        <Field type="search" label="Name" value={values.search} placeholder="Search by name…" onChange={(event) => onChange({ search: event.target.value })} />
+        {showPlayable && (
+          <label className={styles.switch}>
+            <input
+              type="checkbox"
+              // No aria-checked: the browser exposes the checked state of the native checkbox (ARIA in HTML)
+              // oxlint-disable-next-line jsx-a11y/role-has-required-aria-props
+              role="switch"
+              checked={values.playable === true}
+              onChange={(event) => onChange({ playable: event.target.checked })}
+            />
+            Only cards I can play
+          </label>
+        )}
+        {active > 0 && (
+          <Button tone="ship" className={styles.clear} onClick={() => onChange({ search: '', rarityId: '', factionId: '', playable: false })}>
+            Clear filters
+          </Button>
+        )}
+        {error && <p role="alert">{error}</p>}
+      </div>
+    </div>
+  )
+}

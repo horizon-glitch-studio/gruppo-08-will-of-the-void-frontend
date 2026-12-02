@@ -10,7 +10,10 @@ import { collectionService } from '../api/collection'
 import { usePageTitle } from '../hooks/usePageTitle'
 import styles from './ShipCollectionCardPage.module.css'
 
-/** Card screen: one owned card in detail, with its copies and the factions it prevails over or is overpowered by. */
+/**
+ * Card screen: one owned card in detail, with its copies and the factions it prevails over or is overpowered by.
+ * The card shows without its description, so more of the art is visible: the description has its own section beside it, under the matchups.
+ */
 export function ShipCollectionCardPage() {
   const { cardId = '' } = useParams()
   const { user } = useCurrentUser()
@@ -43,7 +46,7 @@ export function ShipCollectionCardPage() {
       {status === 'success' && (
         <>
           <div className={styles.card} data-left={left || undefined}>
-            <CardFace card={data.card} headingLevel={2} sizes="(min-width: 40rem) 20rem, 80vw" loading="eager" />
+            <CardFace card={data.card} headingLevel={2} sizes="(min-width: 40rem) 20rem, 80vw" loading="eager" description={false} />
           </div>
 
           <div className={styles.info}>
@@ -85,6 +88,15 @@ export function ShipCollectionCardPage() {
                     <span aria-hidden="true">▼ </span>Overpowered by {overpoweredBy.join(', ')}
                   </p>
                 )}
+              </section>
+            )}
+
+            {data.card.description && (
+              <section aria-labelledby="card-description" className="column gap-xs">
+                <h2 id="card-description" className="h3">
+                  Description
+                </h2>
+                <p>{data.card.description}</p>
               </section>
             )}
           </div>

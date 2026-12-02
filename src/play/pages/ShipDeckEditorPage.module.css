@@ -71,7 +71,7 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(10rem, calc(50% - var(--space-s) / 2)), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--card-min), calc(50% - var(--space-s) / 2)), 1fr));
   gap: var(--space-l) var(--space-s);
   margin: 0;
   padding: 0;
