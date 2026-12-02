@@ -21,10 +21,22 @@ const messages: Record<string, string> = {
   DECK_INVALID: 'Choose a valid deck.',
   NOT_FRIENDS: 'Friend matches are available between friends.',
   OPPONENT_ALREADY_ATTACKED: 'You already attacked this Summoner in this list.',
+  ATTACK_LIMIT_REACHED: 'You attacked this Summoner too many times in the last 24 hours. Choose another opponent.',
+  OPPONENT_SHIELDED: 'This Summoner has an active shield and cannot be attacked in Ranked right now. Choose another opponent.',
+  DEFENSE_DECK_REQUIRED: 'Set a valid defense deck to play Ranked.',
+  OPPONENT_NOT_IN_LIST: 'This Summoner is no longer in your opponent list. Reload the page to see the current list.',
+  OPPONENT_NOT_AVAILABLE: 'This Summoner no longer has a valid defense deck. Choose another opponent.',
+  BATTLE_ALREADY_PENDING: 'You already sent a challenge to this Summoner. Wait for their answer in Challenges.',
   DEFENSE_DECK_INVALID: 'This deck is not valid, so it cannot defend your Ship.',
   REPLAY_EXPIRED: 'This replay has expired.',
   VALIDATION_FAILED: 'Check the information you entered.',
   TIMEZONE_CHANGE_TOO_SOON: 'You changed your time zone less than 30 days ago. Try again later.',
+}
+
+/** Texts that use the details of the error. When the details are missing, the text in messages is used. */
+const detailMessages: Record<string, (details: Record<string, unknown>) => string | undefined> = {
+  ATTACK_LIMIT_REACHED: ({ limit }) =>
+    typeof limit === 'number' ? `You already attacked this Summoner ${limit === 1 ? 'once' : `${limit} times`} in the last 24 hours, the most allowed. Choose another opponent.` : undefined,
 }
 
 const fieldMessages: Record<string, string> = {
@@ -60,6 +72,9 @@ export function apiFieldMessages(error: unknown): Record<string, string> {
 /** Maps stable API codes to user-facing text. */
 export function apiErrorMessage(error: unknown) {
   if (!(error instanceof ApiError)) return 'Could not complete the request. Try again.'
+  const details = error.details !== null && typeof error.details === 'object' ? (error.details as Record<string, unknown>) : {}
+  const detailed = error.code && Object.hasOwn(detailMessages, error.code) ? detailMessages[error.code](details) : undefined
+  if (detailed) return detailed
   if (error.code && Object.hasOwn(messages, error.code)) return messages[error.code]
   if (error.status === 403) return 'You do not have permission to do this.'
   if (error.status === 404) return 'This item could not be found.'

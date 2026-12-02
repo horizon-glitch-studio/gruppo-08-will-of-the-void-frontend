@@ -8,7 +8,7 @@ import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Panel } from '@/shared/components/Panel'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
-import { DeckSelect } from '../components/DeckSelect'
+import { DeckSelect, NoValidDeck } from '../components/DeckSelect'
 import { useDeckParam } from '../hooks/useDeckParam'
 import { paths } from '../routes/paths'
 
@@ -46,7 +46,7 @@ export function ArenaFriendPage() {
         Choose a friend
       </h2>
 
-      {deck ? <DeckSelect label="Your deck" decks={validDecks} value={deck.id} onChange={setChosenId} /> : <ErrorBox message="You have no valid deck. Fix or create a deck to play." />}
+      {deck ? <DeckSelect label="Your deck" decks={validDecks} value={deck.id} onChange={setChosenId} /> : <NoValidDeck />}
 
       {data.friends.length === 0 ? (
         <p>You have no friends yet.</p>

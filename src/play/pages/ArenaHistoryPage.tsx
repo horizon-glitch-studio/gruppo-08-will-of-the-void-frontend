@@ -1,7 +1,7 @@
 import { ArrowRightIcon, ClockCounterClockwiseIcon } from '@phosphor-icons/react'
 import { useCallback, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
-import { ButtonLink } from '@/shared/components/Button'
+import { Link } from 'react-router'
+import { Button, ButtonLink } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Field } from '@/shared/components/Field'
 import { Panel } from '@/shared/components/Panel'
@@ -13,6 +13,7 @@ import { mockArenaEnabled, mockBattleHistory, mockPage } from '../api/mock/arena
 import { Pagination } from '../components/Pagination'
 import { battleOutcome, formatTrophyDelta } from '../content/battles'
 import { useBackToHere } from '../hooks/usePageMeta'
+import { useUrlParams } from '../hooks/useUrlParams'
 import { battleModeLabel, battleOutcomeLabel } from '../labels'
 import { paths } from '../routes/paths'
 import styles from './ArenaHistoryPage.module.css'
@@ -38,15 +39,12 @@ function battleSummary(battle: Battle, playerId: number) {
 
 /** Completed Arena battles with mode and outcome filters. */
 export function ArenaHistoryPage() {
-  const [params, setParams] = useSearchParams()
+  const [params, update] = useUrlParams()
   const mode = MODES.find((key) => key === params.get('mode'))
   const result = OUTCOMES.find((key) => key === params.get('result'))
 
   function changeFilter(key: 'mode' | 'result', value: string) {
-    const next = new URLSearchParams(params)
-    if (value) next.set(key, value)
-    else next.delete(key)
-    setParams(next)
+    update({ [key]: value || undefined })
   }
 
   return (
@@ -68,6 +66,11 @@ export function ArenaHistoryPage() {
             </option>
           ))}
         </Field>
+        {(mode || result) && (
+          <Button tone="arena" className={styles.clear} onClick={() => update({ mode: undefined, result: undefined })}>
+            Clear filters
+          </Button>
+        )}
       </div>
       <BattleList key={`${mode ?? ''}:${result ?? ''}`} mode={mode} result={result} />
     </div>

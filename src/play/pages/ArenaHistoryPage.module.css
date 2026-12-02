@@ -10,6 +10,12 @@
   width: 100%;
 }
 
+/* Under the two filters, its own width */
+.clear {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
 .battles {
   display: grid;
   gap: var(--space-xs);
@@ -59,7 +65,7 @@
 
 .outcome {
   padding: 0.1em 0.55em;
-  border-radius: 1em;
+  border-radius: var(--radius-full);
   color: var(--color-text);
   background: var(--color-surface-raised);
 }

@@ -35,15 +35,13 @@ interface AreaMenuProps {
   /** Color of the area: every card of the menu has it. */
   tone: Tone
   items: AreaItem[]
-  /** Content above the cards, for example the deck chosen for a battle. */
-  children?: ReactNode
 }
 
 /**
  * Landing page of a game area (Shop, Ship, Arena) or of a group of screens (Fight): one card per destination, on the starry sky of the hub.
  * The bottom navigation leads here, and each destination links back here.
  */
-export function AreaMenu({ tone, items, children }: AreaMenuProps) {
+export function AreaMenu({ tone, items }: AreaMenuProps) {
   const featured = items.some((item) => item.size === 'featured')
   const rows = wideRows(items, featured)
 
@@ -52,7 +50,6 @@ export function AreaMenu({ tone, items, children }: AreaMenuProps) {
     <>
       <Starfield />
       <div className={styles.menu}>
-        {children}
         <ul className={styles.list} data-featured={featured || undefined} style={{ '--_rows': rows } as CSSProperties}>
           {items.map((item) => (
             <li key={item.to} className={item.size ? styles[item.size] : undefined}>
