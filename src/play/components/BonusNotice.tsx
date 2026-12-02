@@ -7,23 +7,50 @@ import { usePrefersReducedMotion } from '@/shared/hooks/usePrefersReducedMotion'
 import { takeLoginBonuses } from '@/shared/loginBonuses'
 import styles from './BonusNotice.module.css'
 
-/** One request per page load, shared by every mount (StrictMode mounts twice, a new login remounts the layout). */
-let claim: Promise<LoginBonuses | null> | undefined
+/**
+ * One request per day of the player, shared by every mount (StrictMode mounts twice, a new login remounts the layout).
+ * A tab left open claims again when the day changes: the backend grants the daily bonus once per day in the player's time zone.
+ */
+let claim: { day: string; bonuses: Promise<LoginBonuses | null> } | undefined
 
 /**
- * The bonuses of the login just done, or else the ones due now (the session was already open).
- * Errors are ignored: the next opening claims again.
+ * The bonuses of the login just done, or else the ones due on this day (the session was already open).
+ * Errors are ignored: the next page load or the next day claims again.
  */
-function bonusesOnOpen() {
+function bonusesFor(day: string) {
   const fromLogin = takeLoginBonuses()
-  if (fromLogin) claim = Promise.resolve(fromLogin)
-  claim ??= authService.claimDailyBonus().catch(() => null)
-  return claim
+  if (fromLogin) claim = { day, bonuses: Promise.resolve(fromLogin) }
+  if (claim?.day !== day) claim = { day, bonuses: authService.claimDailyBonus().catch(() => null) }
+  return claim.bonuses
 }
 
-/** After the notice has shown them, a remount must not show them again. */
-function markShown() {
-  claim = Promise.resolve(null)
+/** After the notice has shown them, a remount on the same day must not show them again. */
+function markShown(day: string) {
+  claim = { day, bonuses: Promise.resolve(null) }
+}
+
+/** The date in a time zone, as a key (2026-12-02). The browser's own zone if the player's is not known to the browser. */
+function dayIn(timeZone: string) {
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone }).format(Date.now())
+  } catch {
+    return new Intl.DateTimeFormat('en-CA').format(Date.now())
+  }
+}
+
+/** Today in the player's time zone: read again every minute and when the tab comes back into view (timers slow down in hidden tabs). */
+function useToday(timeZone: string) {
+  const [today, setToday] = useState(() => dayIn(timeZone))
+  useEffect(() => {
+    const update = () => setToday(dayIn(timeZone))
+    const timer = setInterval(update, 60_000)
+    document.addEventListener('visibilitychange', update)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', update)
+    }
+  }, [timeZone])
+  return today
 }
 
 const shards = (amount: number) => `+${amount.toLocaleString('en-US')} Shards`
@@ -32,16 +59,18 @@ const shards = (amount: number) => `+${amount.toLocaleString('en-US')} Shards`
 const VISIBLE_MS = 8000
 
 /**
- * Shard bonuses received on opening the platform: daily and coming back after an absence.
- * Shown once, on the first screen that is not immersive (the story waits for the hub), over the top of the page content.
+ * Shard bonuses received on opening the platform, or later in a tab left open when the day changes: daily and coming back after an absence.
+ * Shown once a day, on the first screen that is not immersive (the story waits for the hub), over the top of the page content.
  * It closes after 8 seconds, with its close button or with Escape; the timer pauses while the pointer is over it or the focus is inside it.
  * It fades out, or disappears at once with reduced motion.
  * The box is an <output> (live region, role status): screen readers read it when the text appears.
  */
 export function BonusNotice({ hidden }: { hidden: boolean }) {
-  const { reload } = useCurrentUser()
+  const { user, reload } = useCurrentUser()
+  const today = useToday(user.timezone)
   const [lines, setLines] = useState<string[]>([])
-  const [done, setDone] = useState(false)
+  // The day already claimed by this notice
+  const [doneDay, setDoneDay] = useState<string>()
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
   const [leaving, setLeaving] = useState(false)
@@ -50,17 +79,19 @@ export function BonusNotice({ hidden }: { hidden: boolean }) {
   const visible = lines.length > 0 && !hidden
 
   useEffect(() => {
-    if (hidden || done) return
+    if (hidden || doneDay === today) return
     let active = true
-    void bonusesOnOpen().then((bonuses) => {
+    void bonusesFor(today).then((bonuses) => {
       if (!active) return
-      setDone(true)
+      setDoneDay(today)
       const granted = [
         bonuses?.dailyBonus.granted && `Daily bonus: ${shards(bonuses.dailyBonus.amount)}`,
         bonuses?.comebackBonus.granted && `Welcome back: ${shards(bonuses.comebackBonus.amount)}`,
       ].filter((line): line is string => typeof line === 'string')
       if (granted.length === 0) return
-      markShown()
+      markShown(today)
+      remaining.current = VISIBLE_MS
+      setLeaving(false)
       setLines(granted)
       // The Shard balance in the top bar
       void reload().catch(() => undefined)
@@ -68,7 +99,7 @@ export function BonusNotice({ hidden }: { hidden: boolean }) {
     return () => {
       active = false
     }
-  }, [hidden, done, reload])
+  }, [hidden, doneDay, today, reload])
 
   // Removes the notice: at once with reduced motion, otherwise after the fade-out (onAnimationEnd)
   const close = useCallback(() => {
