@@ -1,6 +1,9 @@
 import { ApiError } from './client'
 
 const messages: Record<string, string> = {
+  BATTLE_EXPIRED: 'This challenge has expired.',
+  BATTLE_NOT_PENDING: 'This challenge was already answered.',
+  BATTLE_ALREADY_PENDING: 'You already have a pending challenge with this Summoner.',
   TRADE_FAILED: 'Some cards are no longer owned, so the trade failed.',
   TRADE_MIN_COLLECTION: 'After this trade one of you would own too few cards.',
   TRADE_NOT_PENDING: 'This trade has already been closed.',
