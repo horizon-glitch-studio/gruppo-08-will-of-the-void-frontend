@@ -56,3 +56,8 @@
   justify-content: center;
   gap: var(--space-s);
 }
+
+/* Link back to the opened packs, under a not found error: its own width */
+.back {
+  align-self: start;
+}

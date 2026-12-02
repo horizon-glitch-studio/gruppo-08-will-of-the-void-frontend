@@ -10,6 +10,7 @@ const messages: Record<string, string> = {
   DECK_NAME_ALREADY_USED: 'You already have a deck with this name.',
   PACK_NOT_AVAILABLE: 'This pack is no longer on sale.',
   PACK_OPENING_FAILED: 'The pack could not be opened. No Shards were spent.',
+  PACK_OPENING_NOT_FOUND: 'This pack opening does not exist or is not yours.',
   INVALID_CREDENTIALS: 'Check your username or email and password.',
   TOKEN_INVALID: 'Your session has expired. Log in again.',
   ACTION_TOKEN_INVALID: 'This link is invalid or has expired.',

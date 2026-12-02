@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useLocation, useParams } from 'react-router'
+import { ApiError } from '@/shared/api/client'
 import { Button, ButtonLink } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { CardFace } from '@/shared/components/card/CardFace'
@@ -25,6 +26,7 @@ const REVEAL_STEP = 400
  * Pack opening screen: the cards found in one pack. The result is loaded by id, so a reload keeps it.
  * Right after a purchase the cards arrive face down and turn one after the other ("Reveal all" skips the wait),
  * with "New" and the time left of a Wanderer, which only the purchase response has. From the history they are shown at once.
+ * An id that is missing or another player's gives a message and the way to the opened packs, with no retry.
  */
 export function ShopPackOpeningPage() {
   const { openingId = '' } = useParams()
@@ -32,7 +34,9 @@ export function ShopPackOpeningPage() {
   const { user } = useCurrentUser()
   const reducedMotion = usePrefersReducedMotion()
   const load = useCallback((signal: AbortSignal) => shopService.getOpening(openingId, signal), [openingId])
-  const { status, data, errorMessage, reload } = useApiQuery(load)
+  const { status, data, error, errorMessage, reload } = useApiQuery(load)
+  // Missing or another player's: the backend answers 404 for both, and trying again cannot help
+  const notFound = error instanceof ApiError && error.status === 404
 
   const purchase = (location.state as OpeningState | null)?.openingId === Number(openingId) ? (location.state as OpeningState) : undefined
   const total = status === 'success' ? data.cards.length : 0
@@ -52,7 +56,17 @@ export function ShopPackOpeningPage() {
   return (
     <div className={`column gap-m ${styles.page}`}>
       {status === 'loading' && <output>Loading…</output>}
-      {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
+      {status === 'error' &&
+        (notFound ? (
+          <div className="column gap-s">
+            <ErrorBox message={errorMessage} />
+            <ButtonLink to={paths.shopHistory} tone="shop" className={styles.back}>
+              See your opened packs
+            </ButtonLink>
+          </div>
+        ) : (
+          <ErrorBox message={errorMessage} onRetry={reload} />
+        ))}
 
       {status === 'success' && (
         <>
