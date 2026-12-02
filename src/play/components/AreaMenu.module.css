@@ -1,14 +1,14 @@
 /*
  * Area menu: one card per destination, every gap --space-m.
  * Narrow space: one column, illustration beside the text, every card the same (the featured one too). Wide space: cards side by side, illustration on top.
- * Wide space: the cards are centered in the height left by the bars and the page header.
+ * Wide space: the cards fill the height left by the bars and the page header, up to 48rem, centered in it.
  *
  * Illustrations: square files cropped with object-fit. They reach the border of the card, clipped by its cut corners,
  * and fade into the card with a mask on their box, so the image turns transparent toward the text.
  * On the open sides the clip stays 2px outside the image: an edge drawn across the image would leave a thin line of its pixels.
  */
 
-/* Takes the free height of the page (main is a flex column), used only by the featured layout. Elsewhere the content stays at the top */
+/* Takes the free height of the page (main is a flex column), used by the wide layout. On narrow screens the content stays at the top */
 .menu {
   container: area-menu / inline-size;
   display: flex;
@@ -174,40 +174,39 @@
 
 /*
  * Wide space: cards side by side, illustration on top.
- * The list takes the free height of the page, never more than its cards need. Size container: its content adds nothing
- * to the height of the page, so a low page shrinks the illustrations instead of scrolling.
- * Rows go from 0 up to their content (a square illustration and its text, the small cards at their own height);
- * past that, the rows are centered in the list (align-content). The cards of a row are equally tall.
+ * The list takes at least the free height of the page, and grows when the text needs more: the page scrolls only for the text.
+ * Rows (--_rows, set by AreaMenu): the rows with illustrations share the free height, each at least its text plus --_media-min of illustration;
+ * the small cards keep their own height. The illustrations take the height their text leaves, cropped by object-fit, with no maximum.
  */
 @container area-menu (width >= 48rem) {
+  /*
+   * At most 48rem tall (min-content: never less than its text needs), centered in the free height when the page is taller.
+   * An explicit min-content wins over the max-height: the automatic minimum of a flex item would be capped by it.
+   */
   .list {
+    --_media-min: 2rem;
+
     flex: 1;
-    container-type: size;
+    min-block-size: min-content;
+    max-block-size: 48rem;
+    margin-block: auto;
     grid-template-columns: repeat(3, 1fr);
-    grid-auto-rows: minmax(0, auto);
-    align-content: center;
+    grid-template-rows: var(--_rows);
   }
 
   .small {
     grid-column: 1 / -1;
   }
 
-  /* Cards with an illustration: containers, the illustration is sized on the card width (cqi) */
-  .list > li:not(.featured, .small) {
-    container-type: inline-size;
-  }
-
-  /* Illustration and text in a column: the illustration takes the height the text leaves, cropped by object-fit */
+  /* Illustration and text in a column. The text overlaps the illustration by --space-l, so --_media-min stays visible above it */
   .card :global(.panel-content) {
-    display: flex;
-    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(calc(var(--_media-min) + var(--space-l)), 1fr) auto;
+    gap: 0;
   }
 
-  /* Square at most (the card width without the two borders), smaller when the page is low */
   .media {
     order: 0;
-    flex: 1 1 auto;
-    height: calc(100cqi - 2 * var(--_border));
     min-height: 0;
     margin: calc(-1 * var(--_bleed)) calc(-1 * var(--_bleed)) 0;
     clip-path: polygon(var(--_cut) 0, calc(100% - var(--_cut)) 0, 100% var(--_cut), 100% calc(100% + 2px), 0 calc(100% + 2px), 0 var(--_cut));
@@ -224,30 +223,18 @@
     margin-top: 0;
   }
 
-  /*
-   * Featured layout, columns 4fr 3fr: one row per card beside the featured one (--_beside, set by AreaMenu).
-   * The featured card takes the left column across those rows, as tall as the cards beside it.
-   */
+  /* Featured layout, columns 4fr 3fr: one row per card beside the featured one. The featured card takes the left column across those rows */
   .list[data-featured] {
     grid-template-columns: 4fr 3fr;
-    grid-template-rows: repeat(var(--_beside), minmax(0, auto));
   }
 
   .list[data-featured] > li {
     grid-column: 2;
   }
 
-  /* Size container: its content adds nothing to the rows, so the cards beside it set the height */
   .list[data-featured] > .featured {
     grid-row: 1 / -1;
     grid-column: 1;
-    container-type: size;
-  }
-
-  /* Featured illustration: the height the text leaves, whatever its shape */
-  .featured .media {
-    flex: 1 1 0;
-    height: auto;
   }
 }
 

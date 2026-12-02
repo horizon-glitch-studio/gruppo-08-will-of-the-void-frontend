@@ -84,7 +84,7 @@ Every `/play` route needs login, except Account access.
 
 | Route | Data shown | Actions | Endpoints | Notes |
 | --- | --- | --- | --- | --- |
-| `/play/arena` | menu: Fight, Leaderboard, Battle history; challenges received as a badge on Fight | open a section | `GET /users/me/battles?status=PENDING&size=100` | Area menu (`AreaMenu`). The received challenges are the PENDING battles where the player is the opponent: the backend has no filter for them. |
+| `/play/arena` | menu: Fight, Leaderboard, Battle history; challenges received as a badge on Fight | open a section | `GET /users/me` (`pendingChallengesReceived`) | Area menu (`AreaMenu`). |
 | `/play/arena/fight` | attacking deck; modes Ranked, Quick, Friend; Challenges with the received ones as a badge; defense deck status; shield until | choose a mode | `GET /users/me` (`defenseDeckId`, `protectedUntil`), `GET /users/me/decks/{id}` | Ranked needs a valid defense deck. |
 | `/play/arena/fight/quick`, `/play/arena/fight/ranked` | 5 opponents: username, avatar, trophies, Orbit, already attacked; refresh cooldown | refresh list, attack with a chosen deck | `GET /matchmaking/opponents?mode=`, `POST /matchmaking/opponents/refresh`, `POST /matchmaking/opponents/{opponentId}/battle` | **gap** (G4). Errors: `OPPONENT_ALREADY_ATTACKED`, `MATCHMAKING_COOLDOWN`, `DECK_INVALID`. |
 | `/play/arena/fight/friend` | friends list | challenge a friend with a chosen deck | `GET /friends`, `POST /battles/friend` | 201 `PLAYED` (instant) or `PENDING` (challenge). |

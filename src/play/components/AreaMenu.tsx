@@ -22,7 +22,7 @@ export interface AreaItem {
   /**
    * featured: the main destination, bigger. On a wide screen it takes the left column and the others stack beside it:
    * use it with at least one other card.
-   * small: one line with icon and title, without illustration.
+   * small: one line with icon and title, without illustration. Small cards come after the others.
    */
   size?: 'featured' | 'small'
   /** Things waiting for the player, for example trades to answer. */
@@ -45,6 +45,7 @@ interface AreaMenuProps {
  */
 export function AreaMenu({ tone, items, children }: AreaMenuProps) {
   const featured = items.some((item) => item.size === 'featured')
+  const rows = wideRows(items, featured)
 
   return (
     // The sky stays outside the menu: the menu is a size container, which would confine a fixed background to its own box
@@ -52,8 +53,7 @@ export function AreaMenu({ tone, items, children }: AreaMenuProps) {
       <Starfield />
       <div className={styles.menu}>
         {children}
-        {/* --_beside: cards beside the featured one, one grid row each on a wide screen */}
-        <ul className={styles.list} data-featured={featured || undefined} style={featured ? ({ '--_beside': items.length - 1 } as CSSProperties) : undefined}>
+        <ul className={styles.list} data-featured={featured || undefined} style={{ '--_rows': rows } as CSSProperties}>
           {items.map((item) => (
             <li key={item.to} className={item.size ? styles[item.size] : undefined}>
               <AreaCard item={item} tone={tone} />
@@ -63,6 +63,25 @@ export function AreaMenu({ tone, items, children }: AreaMenuProps) {
       </div>
     </>
   )
+}
+
+/** Cards per row on a wide screen without a featured card (AreaMenu.module.css). */
+const WIDE_COLUMNS = 3
+
+/**
+ * Grid rows of the wide layout: a row with illustrations shares the free height (1fr, at least its content), a row of small cards keeps its own height.
+ * With a featured card: one row per card beside it. Without: the cards with an illustration fill rows of WIDE_COLUMNS, then one row per small card.
+ */
+function wideRows(items: AreaItem[], featured: boolean) {
+  const shared = 'minmax(auto, 1fr)'
+  if (featured)
+    return items
+      .filter((item) => item.size !== 'featured')
+      .map((item) => (item.size === 'small' ? 'auto' : shared))
+      .join(' ')
+  const illustrated = items.filter((item) => item.size !== 'small').length
+  const small = items.length - illustrated
+  return [...Array<string>(Math.ceil(illustrated / WIDE_COLUMNS)).fill(shared), ...Array<string>(small).fill('auto')].join(' ')
 }
 
 /** Width shown, for the browser to pick the file: on narrow screens every illustration is 7rem beside the text, on wide ones the featured card takes 4/7 of the row. */

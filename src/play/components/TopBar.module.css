@@ -44,17 +44,11 @@
   }
 }
 
-/* Shards and Trophies are links (Shards shop, leaderboard) with the look of the stats: no link color, underlined on hover */
+/* Shards and Trophies are links (Shards shop, leaderboard) with the look of the stats: no link color and no underline, on hover too */
 .statLink,
 .statLink:hover {
   color: inherit;
   text-decoration: none;
-}
-
-@media (hover: hover) {
-  .statLink:hover {
-    text-decoration: underline;
-  }
 }
 
 .content {
