@@ -17,10 +17,10 @@
   margin: 0;
 }
 
-/* Columns of 10 to 12rem, centered: a pack of five sits in the middle of the page */
+/* Columns of 12rem, centered: a pack of five stays on one row in the middle of the page. Two columns on a phone */
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(10rem, calc(50% - var(--space-s) / 2)), 12rem));
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, calc(50% - var(--space-s) / 2)), 12rem));
   justify-content: center;
   gap: var(--space-l) var(--space-s);
   margin: 0;
@@ -55,4 +55,9 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-s);
+}
+
+/* Link back to the opened packs, under a not found error: its own width */
+.back {
+  align-self: start;
 }

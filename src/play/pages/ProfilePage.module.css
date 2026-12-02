@@ -4,19 +4,6 @@
   font-size: var(--text-sm);
 }
 
-.protected {
-  flex-wrap: nowrap;
-  align-items: start;
-  margin: 0;
-  color: var(--color-text-muted);
-}
-
-/* The shield stays on the first line of the text */
-.protected > svg {
-  flex-shrink: 0;
-  margin-block-start: 0.15em;
-}
-
 /* Account details: label above value on phones, side by side from 40rem */
 .details {
   display: grid;
@@ -72,6 +59,7 @@
   user-select: all;
 }
 
-.links {
-  flex-wrap: wrap;
+/* Battle history: its own width, under the record */
+.history {
+  align-self: start;
 }

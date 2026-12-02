@@ -33,8 +33,10 @@
   text-decoration: none;
 }
 
-.link:hover {
-  color: var(--color-text);
+@media (hover: hover) {
+  .link:hover {
+    color: var(--color-text);
+  }
 }
 
 /* Current area: white label, icon in the area color with a neon glow (the area colors are not all readable as small text) */

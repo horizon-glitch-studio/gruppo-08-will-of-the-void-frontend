@@ -1,14 +1,14 @@
 import { ClockCounterClockwiseIcon, RankingIcon, SwordIcon } from '@phosphor-icons/react'
+import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { AreaMenu } from '../components/AreaMenu'
 import { areaImages } from '../content/areaImages'
-import { useReceivedChallengesCount } from '../hooks/usePendingCounts'
 import { paths } from '../routes/paths'
 
 const icon = { size: 24, weight: 'bold' } as const
 
 /** Arena: menu of the battle area. Fight leads to the match modes, the other screens link back here. */
 export function ArenaPage() {
-  const challenges = useReceivedChallengesCount()
+  const challenges = useCurrentUser().user.pendingChallengesReceived
 
   return (
     <AreaMenu

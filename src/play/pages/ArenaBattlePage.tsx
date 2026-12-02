@@ -8,7 +8,8 @@ import { Panel } from '@/shared/components/Panel'
 import { Stat } from '@/shared/components/Stat'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
-import { battleModeLabel, battleOutcome, formatTrophyDelta } from '../content/battles'
+import { battleOutcome, formatTrophyDelta } from '../content/battles'
+import { battleModeLabel } from '../labels'
 import { paths } from '../routes/paths'
 
 import styles from './ArenaBattlePage.module.css'
@@ -56,7 +57,7 @@ export function ArenaBattlePage() {
       <Panel tone="arena" className={styles.panel}>
         <div className="column gap-s">
           <header className={styles.hero} data-outcome={outcome}>
-            <p className={styles.mode}>{battleModeLabel[result.mode]}</p>
+            <p className={styles.mode}>{battleModeLabel(result.mode)}</p>
             <h2 id="battle-verdict">{verdict[outcome]}</h2>
             <p className={styles.opponent}>vs. {theirs.player.username}</p>
             <div className={styles.scores}>

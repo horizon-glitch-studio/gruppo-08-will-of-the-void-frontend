@@ -15,7 +15,7 @@ function subscribe(onChange: () => void) {
 
 /**
  * True when the user asked for less motion: in the system, or in the account settings (Settings page). Updates live.
- * For motion that CSS cannot stop, such as SVG animations (SMIL) and view transitions started from JavaScript.
+ * For motion that CSS cannot stop, such as SVG animations (SMIL).
  */
 export function usePrefersReducedMotion(): boolean {
   return useSyncExternalStore(

@@ -101,10 +101,9 @@ function PlanetShape({ planet, ids, still }: { planet: Planet; ids: string; stil
           <animateMotion dur={`${orbit.seconds}s`} begin={begin} repeatCount="indefinite">
             <mpath href={`#${ids}-${planet.orbit}`} />
           </animateMotion>
-          {/* Bigger and brighter in front, smaller and dimmer behind */}
-          <animate attributeName="opacity" values="1;1;0.6;1" keyTimes="0;0.25;0.75;1" dur={`${orbit.seconds}s`} begin={begin} repeatCount="indefinite" />
         </>
       )}
+      {/* Bigger in front, smaller behind */}
       <g>
         {!still && <animateTransform attributeName="transform" type="scale" values="1;1.15;1;0.8;1" keyTimes="0;0.25;0.5;0.75;1" dur={`${orbit.seconds}s`} begin={begin} repeatCount="indefinite" />}
         <circle r={r} />

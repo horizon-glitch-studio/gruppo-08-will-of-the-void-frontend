@@ -26,6 +26,62 @@
   border-block-end: 1px solid color-mix(in oklch, var(--color-ship) 25%, transparent);
 }
 
+/* Collection rows: a card in the deck gets a light Ship tint, the text keeps its contrast */
+.row[data-in-deck] {
+  background: color-mix(in srgb, var(--color-ship) 15%, transparent);
+}
+
+/* Collection rows: a transparent button over the whole row adds a copy. The stepper stays above it, so its buttons work */
+.row:has(.add) {
+  position: relative;
+  padding-inline: var(--space-2xs);
+}
+
+.add {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.add:disabled {
+  cursor: default;
+}
+
+.add:focus-visible {
+  outline: var(--border-width) solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.rowStepper {
+  position: relative;
+}
+
+.rowCount {
+  display: none;
+  margin: 0;
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.rowMax {
+  color: var(--color-text-muted);
+  font-weight: var(--weight-regular);
+}
+
+/* Wide screens (the editor shows the deck beside the collection, which has − +): the collection rows show the count only */
+@media (width >= 64rem) {
+  .rowStepper {
+    display: none;
+  }
+
+  .rowCount {
+    display: block;
+  }
+}
+
 .rowText {
   display: flex;
   flex-direction: column;
@@ -137,7 +193,8 @@
     padding-block-end: var(--space-2xs);
   }
 
-  .row > :last-child {
+  .row > :last-child,
+  .row > .rowStepper {
     grid-column: 2;
   }
 }

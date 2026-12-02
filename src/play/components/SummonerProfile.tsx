@@ -1,8 +1,8 @@
 import { SwordIcon, TrophyIcon } from '@phosphor-icons/react'
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import type { BattleStats, PublicProfile } from '@/shared/api/users'
 import { Panel } from '@/shared/components/Panel'
-import { orbitName } from '@/shared/orbits'
+import { orbitName, type Orbit } from '@/shared/orbits'
 import { formatDate } from '@/shared/dates'
 import styles from './SummonerProfile.module.css'
 
@@ -36,22 +36,49 @@ export function SummonerIdentity({ player, timeZone }: { player: PublicProfile; 
   )
 }
 
-/** Battle totals and win rate visible on a Summoner's profile. */
-export function BattleRecord({ stats }: { stats: BattleStats }) {
+/** Props of {@link BattleRecord}. */
+interface BattleRecordProps {
+  stats: BattleStats
+  /** Trophies and Orbit, in one box beside the win rate: for the match screens, where the identity card is not shown. */
+  standing?: { trophies: number; league: Orbit }
+  /** Heading of the block. Default: "Battle record". */
+  title?: string
+  /** Added at the end of the block, for example the link to the battle history. */
+  children?: ReactNode
+}
+
+/** Battle totals and win rate visible on a Summoner's profile and on the match screens. */
+export function BattleRecord({ stats, standing, title = 'Battle record', children }: BattleRecordProps) {
   const hasBattles = stats.matchesPlayed > 0
+  const headingId = useId()
 
   return (
-    <section aria-labelledby="profile-record" className="column gap-s">
-      <h2 id="profile-record" className="h3">
-        Battle record
+    <section aria-labelledby={headingId} className="column gap-s">
+      <h2 id={headingId} className="h3">
+        {title}
       </h2>
-      <dl className={styles.stats}>
+      <dl className={styles.stats} data-standing={standing ? '' : undefined}>
+        {standing && (
+          <div className={styles.standing}>
+            <dt>Trophies</dt>
+            <dd className="row gap-2xs">
+              <span className={styles.mark} aria-hidden="true">
+                <TrophyIcon size={20} weight="bold" />
+              </span>
+              {numbers.format(standing.trophies)}
+            </dd>
+            <dt>Orbit</dt>
+            <dd>{orbitName(standing.league)}</dd>
+          </div>
+        )}
         <div className={styles.rate}>
           <dt>Win rate</dt>
           <dd>{hasBattles ? `${numbers.format(stats.winRate)}%` : '–'}</dd>
           {hasBattles && (
             <dd className={styles.measure} aria-hidden="true">
-              <meter min={0} max={100} value={stats.winRate} />
+              <div className={styles.bar}>
+                <div className={styles.fill} style={{ inlineSize: `${Math.min(100, Math.max(0, stats.winRate))}%` }} />
+              </div>
             </dd>
           )}
         </div>
@@ -60,6 +87,7 @@ export function BattleRecord({ stats }: { stats: BattleStats }) {
         <Record label="Losses" mark="▼" outcome="LOSS" value={numbers.format(stats.losses)} />
         <Record label="Draws" mark="=" outcome="DRAW" value={numbers.format(stats.draws)} />
       </dl>
+      {children}
     </section>
   )
 }

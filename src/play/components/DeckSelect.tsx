@@ -1,4 +1,6 @@
+import { ButtonLink } from '@/shared/components/Button'
 import { Field } from '@/shared/components/Field'
+import { paths } from '../routes/paths'
 
 interface DeckSelectProps {
   label: string
@@ -17,5 +19,17 @@ export function DeckSelect({ label, decks, value, onChange }: DeckSelectProps) {
         </option>
       ))}
     </Field>
+  )
+}
+
+/** Shown by the match screens instead of DeckSelect when the player has no valid deck: the reason and the way to Decks. */
+export function NoValidDeck() {
+  return (
+    <div className="column gap-s">
+      <p role="alert">You have no valid deck. Fix or create a deck to play.</p>
+      <ButtonLink to={paths.decks} tone="arena">
+        Open your decks
+      </ButtonLink>
+    </div>
   )
 }

@@ -1,26 +1,7 @@
-/* Cards: tabs, filters, then a grid of cards. Two columns on a phone, as many columns of at least 12rem as fit on wider screens. */
+/* Cards: tabs, filters, then a grid of cards. Two columns on a phone, as many columns of at least --card-min as fit on wider screens. */
 
 .page {
   padding-block-end: var(--space-l);
-}
-
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: var(--space-s) var(--space-m);
-}
-
-.filters > :global(.column) {
-  flex: 1 1 10rem;
-  max-inline-size: 16rem;
-}
-
-.switch {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-  min-block-size: 2.75rem;
 }
 
 .count,
@@ -34,11 +15,8 @@
 }
 
 .grid {
-  /* If --_column-min changes, update CARD_SIZES in ShipCollectionPage.tsx */
-  --_column-min: 12rem;
-
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(var(--_column-min), calc(50% - var(--space-s) / 2)), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--card-min), calc(50% - var(--space-s) / 2)), 1fr));
   gap: var(--space-l) var(--space-s);
   margin: 0;
   padding: 0;

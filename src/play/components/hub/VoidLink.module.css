@@ -37,7 +37,7 @@
 }
 
 .planet {
-  --_color: var(--color-star);
+  --_color: var(--color-planet);
 
   fill: var(--_color);
 }

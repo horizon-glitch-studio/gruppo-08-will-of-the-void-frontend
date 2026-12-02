@@ -12,6 +12,8 @@ import { ACCOUNT_MENU_ID, AccountMenu } from './AccountMenu'
 import { SITE_MENU_ID, SiteMenu } from './SiteMenu'
 import styles from './TopBar.module.css'
 
+const numbers = new Intl.NumberFormat('en-US')
+
 /** Frame shared by both top bars: site menu button, wordmark, and whatever goes on the right. */
 function TopBarFrame({ variant, logo, children }: { variant: 'player' | 'minimal' | 'guest'; logo: ReactNode; children?: ReactNode }) {
   return (
@@ -31,7 +33,8 @@ function TopBarFrame({ variant, logo, children }: { variant: 'player' | 'minimal
 }
 
 /**
- * Top bar of the platform: site menu, logo (desktop), Shards, Trophies and account menu with unread notifications.
+ * Top bar of the platform: site menu, logo (desktop), Shards (link to the Shards shop), Trophies (link to the leaderboard)
+ * and account menu with unread notifications.
  * minimal (the story): no Shards and Trophies, the wordmark always visible in the middle, as on the login screens.
  */
 export function TopBar({ minimal = false }: { minimal?: boolean }) {
@@ -51,8 +54,12 @@ export function TopBar({ minimal = false }: { minimal?: boolean }) {
         <div className={`row gap-m ${styles.end}`}>
           {!minimal && (
             <div className={styles.stats}>
-              <Stat label="Shards" value={user.shardBalance} icon={<CurrencyEthIcon size={24} weight="bold" />} />
-              <Stat label="Trophies" value={user.trophies} icon={<TrophyIcon size={24} weight="bold" />} />
+              <Link to={paths.shopShards} className={styles.statLink} aria-label={`Shards: ${numbers.format(user.shardBalance)}`}>
+                <Stat label="Shards" value={user.shardBalance} icon={<CurrencyEthIcon size={24} weight="bold" />} />
+              </Link>
+              <Link to={paths.leaderboard} className={styles.statLink} aria-label={`Trophies: ${numbers.format(user.trophies)}`}>
+                <Stat label="Trophies" value={user.trophies} icon={<TrophyIcon size={24} weight="bold" />} />
+              </Link>
             </div>
           )}
           <button type="button" popoverTarget={ACCOUNT_MENU_ID} className={styles.iconButton} aria-label="Account and notifications">

@@ -1,7 +1,7 @@
 import { ArrowRightIcon, ClockCounterClockwiseIcon } from '@phosphor-icons/react'
 import { useCallback, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
-import { ButtonLink } from '@/shared/components/Button'
+import { Link } from 'react-router'
+import { Button, ButtonLink } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Field } from '@/shared/components/Field'
 import { Panel } from '@/shared/components/Panel'
@@ -11,14 +11,19 @@ import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { arenaService, type Battle, type BattleMode } from '../api/arena'
 import { mockArenaEnabled, mockBattleHistory, mockPage } from '../api/mock/arena'
 import { Pagination } from '../components/Pagination'
-import { battleModeLabel as modes, battleOutcome, battleOutcomeLabel as outcomes, formatTrophyDelta } from '../content/battles'
+import { battleOutcome, formatTrophyDelta } from '../content/battles'
 import { useBackToHere } from '../hooks/usePageMeta'
+import { useUrlParams } from '../hooks/useUrlParams'
+import { battleModeLabel, battleOutcomeLabel } from '../labels'
 import { paths } from '../routes/paths'
 import styles from './ArenaHistoryPage.module.css'
 
 const pageSize = 6
 
-type Outcome = keyof typeof outcomes
+type Outcome = ReturnType<typeof battleOutcome>
+
+const MODES = ['RANKED', 'QUICK', 'FRIEND'] as const satisfies readonly BattleMode[]
+const OUTCOMES = ['WIN', 'LOSS', 'DRAW'] as const satisfies readonly Outcome[]
 
 function battleSummary(battle: Battle, playerId: number) {
   const challenged = battle.opponent.id === playerId
@@ -34,15 +39,12 @@ function battleSummary(battle: Battle, playerId: number) {
 
 /** Completed Arena battles with mode and outcome filters. */
 export function ArenaHistoryPage() {
-  const [params, setParams] = useSearchParams()
-  const mode = Object.keys(modes).find((key) => key === params.get('mode')) as BattleMode | undefined
-  const result = Object.keys(outcomes).find((key) => key === params.get('result')) as Outcome | undefined
+  const [params, update] = useUrlParams()
+  const mode = MODES.find((key) => key === params.get('mode'))
+  const result = OUTCOMES.find((key) => key === params.get('result'))
 
   function changeFilter(key: 'mode' | 'result', value: string) {
-    const next = new URLSearchParams(params)
-    if (value) next.set(key, value)
-    else next.delete(key)
-    setParams(next)
+    update({ [key]: value || undefined })
   }
 
   return (
@@ -50,20 +52,25 @@ export function ArenaHistoryPage() {
       <div className={styles.filters}>
         <Field as="select" label="Mode" value={mode ?? ''} onChange={(event) => changeFilter('mode', event.target.value)}>
           <option value="">All modes</option>
-          {Object.entries(modes).map(([key, label]) => (
+          {MODES.map((key) => (
             <option key={key} value={key}>
-              {label}
+              {battleModeLabel(key)}
             </option>
           ))}
         </Field>
         <Field as="select" label="Outcome" value={result ?? ''} onChange={(event) => changeFilter('result', event.target.value)}>
           <option value="">All outcomes</option>
-          {Object.entries(outcomes).map(([key, label]) => (
+          {OUTCOMES.map((key) => (
             <option key={key} value={key}>
-              {label}
+              {battleOutcomeLabel(key)}
             </option>
           ))}
         </Field>
+        {(mode || result) && (
+          <Button tone="arena" className={styles.clear} onClick={() => update({ mode: undefined, result: undefined })}>
+            Clear filters
+          </Button>
+        )}
       </div>
       <BattleList key={`${mode ?? ''}:${result ?? ''}`} mode={mode} result={result} />
     </div>
@@ -114,8 +121,8 @@ function BattleCard({ battle, playerId, timeZone, backHere }: { battle: Battle; 
   const summary = battleSummary(battle, playerId)
   const { outcome, rival, energy, rivalEnergy, trophies } = summary
   const playedAt = battle.playedAt ?? battle.createdAt
-  const title = outcome ? outcomes[outcome] : 'Result unavailable'
-  const modeLabel = modes[battle.mode]
+  const title = outcome ? battleOutcomeLabel(outcome) : 'Result unavailable'
+  const modeLabel = battleModeLabel(battle.mode)
   const date = formatDateTime(playedAt, timeZone)
   return (
     <li>

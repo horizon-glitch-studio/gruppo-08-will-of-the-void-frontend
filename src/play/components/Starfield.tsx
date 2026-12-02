@@ -26,11 +26,11 @@ const tones: Star['tone'][] = ['indigo', 'violet', 'purple']
 const STAR_COUNT = 180
 const TWINKLE_COUNT = 20
 
-/** Most stars sit along a tilted band, like a galaxy seen from the side; the rest are scattered. */
+/** Most stars sit along a tilted band, like a galaxy seen from the side; the rest are scattered. The biggest stars twinkle, so the twinkle shows. */
 function createStars(): Star[] {
   const random = seededRandom(8)
 
-  return Array.from({ length: STAR_COUNT }, (_, index) => {
+  const stars: Star[] = Array.from({ length: STAR_COUNT }, (_, index) => {
     const x = random() * 1000
     const inBand = index % 5 !== 0
     // Band: line from (0, 700) to (1000, 300); the sum of two randoms keeps more stars near the line
@@ -41,15 +41,18 @@ function createStars(): Star[] {
       r: 0.6 + random() ** 3 * 1.6,
       kind: random() < 0.6 ? 'white' : 'colored',
       tone: tones[Math.floor(random() * tones.length)],
-      twinkle: index < TWINKLE_COUNT,
-      delay: random() * -6,
+      twinkle: false,
+      delay: random() * -1,
     }
   })
+  const smallestTwinkle = stars.map((star) => star.r).sort((a, b) => b - a)[TWINKLE_COUNT - 1]
+  for (const star of stars) star.twinkle = star.r >= smallestTwinkle
+  return stars
 }
 
 const stars = createStars()
 
-/** Background of the hub and of the area menus: stars and a faint nebula. Decorative, hidden from screen readers. */
+/** Background of the hub, of the area menus and of the account screens: stars and a faint nebula. Decorative, hidden from screen readers. */
 export function Starfield() {
   return (
     <div className={styles.sky} aria-hidden="true">

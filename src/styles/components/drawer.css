@@ -14,6 +14,9 @@
   background: var(--color-surface);
   color: var(--color-text);
   overflow-y: auto;
+  /* The scrollbar takes its room from the start, so the content does not jump when it appears; scrolling stops at the edges of the drawer */
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
   translate: var(--_from) 0;
   transition:
     translate var(--duration-base) var(--ease-out),
@@ -40,16 +43,31 @@
   }
 }
 
+/* The page behind an open drawer does not scroll (Drawer.tsx also makes it inert) */
+:root:has(.drawer:popover-open) {
+  overflow: hidden;
+}
+
 .drawer::backdrop {
   background: color-mix(in srgb, var(--color-bg) 60%, transparent);
 }
 
 /* Reduce transparency (account setting or system preference): the page behind is almost hidden */
-:root[data-transparency='reduced'] .drawer::backdrop {
+:root[data-transparency='reduced'] /* The page behind an open drawer does not scroll (Drawer.tsx also makes it inert) */
+:root:has(.drawer:popover-open) {
+  overflow: hidden;
+}
+
+.drawer::backdrop {
   background: color-mix(in srgb, var(--color-bg) 92%, transparent);
 }
 
 @media (prefers-reduced-transparency: reduce) {
+  /* The page behind an open drawer does not scroll (Drawer.tsx also makes it inert) */
+  :root:has(.drawer:popover-open) {
+    overflow: hidden;
+  }
+
   .drawer::backdrop {
     background: color-mix(in srgb, var(--color-bg) 92%, transparent);
   }

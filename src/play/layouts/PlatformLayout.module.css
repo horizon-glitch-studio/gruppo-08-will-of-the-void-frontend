@@ -1,13 +1,15 @@
-/* Top bar, bonus notice, content, bottom navigation: the content takes the free height */
+/* Top bar, content, bottom navigation: the content takes the free height */
 .layout {
   display: grid;
-  grid-template-rows: auto auto 1fr auto;
+  grid-template-rows: auto 1fr auto;
   min-height: 100dvh;
   /* One column as wide as the screen: a wide child scrolls inside its own box, never the whole page sideways */
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* Positioned: the bonus notice (BonusNotice) sits over its top */
 .main {
+  position: relative;
   padding-block: var(--space-m);
 }
 
@@ -19,8 +21,9 @@
   padding: 0 0 var(--space-s);
 }
 
-/* Reading pages (profile, settings): heading and content in one centered column */
-.layout[data-narrow] .main > * {
+/* Reading pages (profile, settings): heading and content in one centered column. The bonus notice (the output over the content) lines up with it */
+.layout[data-narrow] .main > :not(output),
+.layout[data-narrow] .main > output > * {
   inline-size: 100%;
   max-inline-size: 48rem;
   margin-inline: auto;

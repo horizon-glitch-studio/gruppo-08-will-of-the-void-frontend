@@ -153,7 +153,7 @@ export function ShopPacksPage() {
                             setBuying(pack)
                           }}
                         >
-                          Buy · {shards(pack.shardCost)}
+                          Buy<span className="visually-hidden"> {pack.name}</span>
                         </Button>
                       )}
                     </div>

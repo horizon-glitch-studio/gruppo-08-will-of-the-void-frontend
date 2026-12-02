@@ -1,16 +1,17 @@
 import { useCallback, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link } from 'react-router'
 import { cardsService } from '@/shared/api/cards'
-import { Button } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
-import { Field } from '@/shared/components/Field'
 import { CardFace } from '@/shared/components/card/CardFace'
 import { formatDate, formatDateTime } from '@/shared/dates'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
-import { collectionService, type CollectionItem } from '../api/collection'
+import { collectionService } from '../api/collection'
+import { sortCards, toCardSort } from '../cardSort'
+import { CardFilters } from '../components/CardFilters'
 import { LinkTabs } from '../components/LinkTabs'
 import { Pagination } from '../components/Pagination'
+import { toInt, useUrlParams } from '../hooks/useUrlParams'
 import { plural } from '../labels'
 import { paths } from '../routes/paths'
 import { timeUntil } from '../timeLeft'
@@ -19,55 +20,10 @@ import styles from './ShipCollectionPage.module.css'
 const PAGE_SIZE = 20
 
 /**
- * Largest width of a grid column, about 18.5rem with --_column-min: 12rem (ShipCollectionPage.module.css). Two columns below 40rem.
+ * Largest width of a grid column, about 23.75rem with --card-min: 15.5rem (two columns just before a third fits). Two columns below 40rem.
  * No min() or max() here: Safari does not support them in sizes.
  */
-const CARD_SIZES = '(min-width: 40rem) 18.5rem, calc(50vw - 1.5rem)'
-
-/** Reads a whole number from the URL. Returns undefined when it is missing or not valid. */
-function toInt(value: string | null) {
-  if (value === null || value === '') return undefined
-  const number = Number(value)
-  return Number.isInteger(number) && number >= 0 ? number : undefined
-}
-
-/** Orders of the Cards tab. Catalog order when the URL has none. */
-const SORTS = {
-  catalog: 'Faction',
-  newest: 'Newest first',
-  oldest: 'Oldest first',
-  rarest: 'Rarest first',
-  common: 'Most common first',
-  copies: 'Most copies first',
-} as const
-type Sort = keyof typeof SORTS
-
-function toSort(value: string | null): Sort {
-  return value !== null && value in SORTS ? (value as Sort) : 'catalog'
-}
-
-/**
- * Catalog order: faction (Lava, Electro, Radio, Ice, Metal, Matte, Gem, Noble Gas: the order of their ids),
- * then from the rarest rarity (higher sortOrder) to the most common, then name.
- */
-function catalogOrder(a: CollectionItem, b: CollectionItem) {
-  return a.card.faction.id - b.card.faction.id || b.card.rarity.sortOrder - a.card.rarity.sortOrder || a.card.name.localeCompare(b.card.name)
-}
-
-/** Sorts a copy of the cards. Ties keep the catalog order. */
-function sortCards(items: CollectionItem[], sort: Sort) {
-  // Arrival to the minute: the cards of one pack arrive a few milliseconds apart, so they tie and keep the catalog order
-  const arrived = (item: CollectionItem) => Math.floor(new Date(item.acquiredAt).getTime() / 60000)
-  const order = {
-    catalog: () => 0,
-    newest: (a: CollectionItem, b: CollectionItem) => arrived(b) - arrived(a),
-    oldest: (a: CollectionItem, b: CollectionItem) => arrived(a) - arrived(b),
-    rarest: (a: CollectionItem, b: CollectionItem) => b.card.rarity.sortOrder - a.card.rarity.sortOrder,
-    common: (a: CollectionItem, b: CollectionItem) => a.card.rarity.sortOrder - b.card.rarity.sortOrder,
-    copies: (a: CollectionItem, b: CollectionItem) => b.quantity - a.quantity,
-  }[sort]
-  return [...items].sort((a, b) => order(a, b) || catalogOrder(a, b))
-}
+const CARD_SIZES = '(min-width: 40rem) 24rem, calc(50vw - 1.5rem)'
 
 /**
  * Collection screen: owned cards with filters, and the Archive tab with the Wanderers that left.
@@ -76,36 +32,21 @@ function sortCards(items: CollectionItem[], sort: Sort) {
  * which cards can go in a deck. The Archive stays paginated by the backend.
  */
 export function ShipCollectionPage() {
-  const [params, setParams] = useSearchParams()
+  const [params, update] = useUrlParams()
   const { user } = useCurrentUser()
   const timeZone = user?.timezone
   const [now] = useState(Date.now)
 
   // Everything the user chooses lives in the URL (?tab=archive&q=fire&factionId=2&rarityId=3&sort=rarest&page=1),
-  // so a filtered view can be linked, reloaded and reached with the back button.
+  // so a filtered view can be linked and reloaded. Changes replace the history entry: Back leaves the page instead of undoing a filter.
   const archive = params.get('tab') === 'archive'
   const search = params.get('q') ?? ''
   const factionId = toInt(params.get('factionId'))
   const rarityId = toInt(params.get('rarityId'))
   const availableInDeck = params.get('availableInDeck') === 'true'
-  const sort = toSort(params.get('sort'))
+  const sort = toCardSort(params.get('sort'))
   const page = toInt(params.get('page'))
   const hasFilters = search.trim() !== '' || factionId !== undefined || rarityId !== undefined || availableInDeck
-
-  /** Changes some URL parameters. A value of undefined removes the parameter. */
-  function update(changes: Record<string, string | undefined>) {
-    setParams(
-      (previous) => {
-        const next = new URLSearchParams(previous)
-        for (const [key, value] of Object.entries(changes)) {
-          if (value === undefined) next.delete(key)
-          else next.set(key, value)
-        }
-        return next
-      },
-      { replace: true },
-    )
-  }
 
   // Factions and rarities for the filter menus. The same data feeds the card badges later.
   const gameData = useApiQuery(cardsService.getGameData)
@@ -153,52 +94,25 @@ export function ShipCollectionPage() {
       />
 
       {/* Filters: only on the Cards tab, the Archive endpoint has none */}
+      {/* Sort and filters: only on the Cards tab, the Archive endpoint has none */}
       {!archive && (
-        <form className={styles.filters} onSubmit={(event) => event.preventDefault()}>
-          <Field type="search" label="Name" value={search} placeholder="Search by name…" onChange={(event) => update({ q: event.target.value || undefined, page: undefined })} />
-          <Field as="select" label="Faction" value={factionId ?? ''} onChange={(event) => update({ factionId: event.target.value || undefined, page: undefined })}>
-            <option value="">All factions</option>
-            {gameData.status === 'success' &&
-              gameData.data.factions.map((faction) => (
-                <option key={faction.id} value={faction.id}>
-                  {faction.name}
-                </option>
-              ))}
-          </Field>
-          <Field as="select" label="Rarity" value={rarityId ?? ''} onChange={(event) => update({ rarityId: event.target.value || undefined, page: undefined })}>
-            <option value="">All rarities</option>
-            {gameData.status === 'success' &&
-              gameData.data.rarities.map((rarity) => (
-                <option key={rarity.id} value={rarity.id}>
-                  {rarity.name}
-                </option>
-              ))}
-          </Field>
-          <Field as="select" label="Sort" value={sort} onChange={(event) => update({ sort: event.target.value === 'catalog' ? undefined : event.target.value, page: undefined })}>
-            {Object.entries(SORTS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </Field>
-          <label className={styles.switch}>
-            <input
-              type="checkbox"
-              // No aria-checked: the browser exposes the checked state of the native checkbox (ARIA in HTML)
-              // oxlint-disable-next-line jsx-a11y/role-has-required-aria-props
-              role="switch"
-              checked={availableInDeck}
-              onChange={(event) => update({ availableInDeck: event.target.checked ? 'true' : undefined, page: undefined })}
-            />
-            Only cards I can play
-          </label>
-          {hasFilters && (
-            <Button tone="ship" onClick={() => update({ q: undefined, factionId: undefined, rarityId: undefined, availableInDeck: undefined, page: undefined })}>
-              Clear filters
-            </Button>
-          )}
-          {gameData.status === 'error' && <p role="alert">Filters could not be loaded.</p>}
-        </form>
+        <CardFilters
+          values={{ sort, rarityId: rarityId === undefined ? '' : String(rarityId), factionId: factionId === undefined ? '' : String(factionId), search, playable: availableInDeck }}
+          onChange={(changes) =>
+            update({
+              ...('sort' in changes && { sort: changes.sort === 'catalog' ? undefined : changes.sort }),
+              ...('rarityId' in changes && { rarityId: changes.rarityId || undefined }),
+              ...('factionId' in changes && { factionId: changes.factionId || undefined }),
+              ...('search' in changes && { q: changes.search || undefined }),
+              ...('playable' in changes && { availableInDeck: changes.playable ? 'true' : undefined }),
+              page: undefined,
+            })
+          }
+          factions={gameData.status === 'success' ? gameData.data.factions : []}
+          rarities={gameData.status === 'success' ? gameData.data.rarities : []}
+          showPlayable
+          error={gameData.status === 'error' ? 'Filters could not be loaded.' : undefined}
+        />
       )}
 
       {status === 'loading' && <output>Loading…</output>}

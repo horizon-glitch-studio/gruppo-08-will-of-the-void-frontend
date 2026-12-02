@@ -51,7 +51,7 @@
   font-size: var(--text-sm);
 }
 
-/* The win rate spans the grid above the four battle totals. */
+/* The win rate spans the grid above the four battle totals; with the standing (Trophies and Orbit) the two share that row. */
 .stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -130,23 +130,51 @@
   grid-column: 1 / -1;
 }
 
-.measure meter {
-  display: block;
-  inline-size: 100%;
-  block-size: 0.5rem;
-  margin-block-start: var(--space-3xs);
-  accent-color: var(--color-accent);
+.stats[data-standing] > .rate {
+  grid-column: auto / span 1;
 }
 
-.rate meter::-webkit-meter-bar {
-  border: 0;
+/* Trophies and Orbit side by side, each value above its label as in the other boxes */
+.stats > .standing {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--space-3xs) var(--space-s);
+}
+
+.standing dd:nth-of-type(1) {
+  grid-area: 1 / 1;
+}
+
+.standing dt:nth-of-type(1) {
+  grid-area: 2 / 1;
+}
+
+.standing dd:nth-of-type(2) {
+  grid-area: 1 / 2;
+}
+
+.standing dt:nth-of-type(2) {
+  grid-area: 2 / 2;
+}
+
+@media (min-width: 37rem) {
+  .stats[data-standing] > .rate,
+  .stats > .standing {
+    grid-column: auto / span 2;
+  }
+}
+
+.measure .bar {
+  block-size: 0.5rem;
+  margin-block-start: var(--space-3xs);
+  border-radius: var(--radius-full);
   background: var(--color-border);
 }
 
-.rate meter::-webkit-meter-optimum-value {
-  background: linear-gradient(to right, var(--color-accent), var(--color-accent-end));
-}
-
-.rate meter::-moz-meter-bar {
+/* The win rate as a share of the track, in the gradient of the Panel border. Decorative: the number is written above */
+.fill {
+  block-size: 100%;
+  border-radius: var(--radius-full);
   background: linear-gradient(to right, var(--color-accent), var(--color-accent-end));
 }

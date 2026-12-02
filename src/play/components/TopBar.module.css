@@ -1,3 +1,11 @@
+/*
+ * Height of this bar for the whole /play app (platform and login screens), used by :target and Settings to keep anchored sections in view.
+ * 84 px, measured at 390 and 1280 px. At 320 px the bar is taller, because Shards and Trophies move to a second line.
+ */
+:global(:root) {
+  --header-height: 5.25rem;
+}
+
 /* Fill of the top bar frame: lighter than the page, like the bottom navigation */
 .bar > header {
   --_fill: var(--color-surface-raised);
@@ -34,6 +42,13 @@
   .stats > * {
     padding-inline: var(--space-m);
   }
+}
+
+/* Shards and Trophies are links (Shards shop, leaderboard) with the look of the stats: no link color and no underline, on hover too */
+.statLink,
+.statLink:hover {
+  color: inherit;
+  text-decoration: none;
 }
 
 .content {
