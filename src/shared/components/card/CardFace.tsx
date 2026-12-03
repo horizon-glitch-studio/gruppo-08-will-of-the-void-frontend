@@ -20,6 +20,8 @@ interface CardFaceProps {
   loading?: 'lazy' | 'eager'
   /** false leaves the description out, so more of the art shows: for a page that writes the description beside the card. */
   description?: boolean
+  /** Current ATK and DEF in a battle (faction bonus, damage), shown in place of the printed ones. Screen readers also hear the printed value when it differs. */
+  stats?: { attack: number; defense: number }
   className?: string
 }
 
@@ -31,12 +33,14 @@ interface CardFaceProps {
  * Styles: src/styles/components/card.css (global, so the static pages can use the same markup).
  * Rarity: name and pips (from 1 to 6), and a glow from Champion up.
  */
-export function CardFace({ card, headingLevel = 3, sizes = '(min-width: 40rem) 16rem, 45vw', loading = 'lazy', description = true, className }: CardFaceProps) {
+export function CardFace({ card, headingLevel = 3, sizes = '(min-width: 40rem) 16rem, 45vw', loading = 'lazy', description = true, stats, className }: CardFaceProps) {
   const id = useId()
   const faction = factionKey(card.faction.name)
   const image = cardImage(card.imageUrl)
   const rank = card.rarity.sortOrder
   const Heading = `h${headingLevel}` as const
+  const attack = stats?.attack ?? card.attack
+  const defense = stats?.defense ?? card.defense
 
   return (
     <article className={className ? `game-card ${className}` : 'game-card'} data-faction={faction} data-rank={rank} aria-labelledby={`${id}-name`}>
@@ -75,14 +79,16 @@ export function CardFace({ card, headingLevel = 3, sizes = '(min-width: 40rem) 1
             <span className="game-card-stat-label" aria-hidden="true">
               DEF
             </span>
-            {card.defense}
+            {defense}
+            {defense !== card.defense && <span className="visually-hidden"> of {card.defense}</span>}
           </p>
           <p className="game-card-stat game-card-attack">
             <span className="visually-hidden">Attack </span>
             <span className="game-card-stat-label" aria-hidden="true">
               ATK
             </span>
-            {card.attack}
+            {attack}
+            {attack !== card.attack && <span className="visually-hidden"> (base {card.attack})</span>}
             <SwordIcon className="game-card-stat-icon" weight="bold" aria-hidden="true" />
           </p>
 
