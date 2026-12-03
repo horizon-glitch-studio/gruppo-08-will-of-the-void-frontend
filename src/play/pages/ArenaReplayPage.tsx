@@ -3,6 +3,7 @@ import { useParams } from 'react-router'
 import { arenaService } from '@/play/api/arena'
 import { Button, ButtonLink } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
+import { MeterBar } from '@/shared/components/MeterBar'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { usePrefersReducedMotion } from '@/shared/hooks/usePrefersReducedMotion'
@@ -45,7 +46,7 @@ function Creature({ title, arena }: { title: string; arena: ArenaCardState | und
         {arena.attack !== arena.card.baseAttack && ` (base ${arena.card.baseAttack})`}
       </p>
       <p>
-        <progress value={arena.defense} max={arena.card.baseDefense} aria-label="Defense" /> DEF {arena.defense} / {arena.card.baseDefense}
+        <MeterBar value={arena.defense} max={arena.card.baseDefense} /> DEF {arena.defense} / {arena.card.baseDefense}
       </p>
       {arena.defeated && <p>Defeated</p>}
     </article>
@@ -62,7 +63,7 @@ function SideInfo({ title, state, deckSize, threshold }: { title: string; state:
 
       {/* The Energy bar fills up to the win threshold of the mode */}
       <p>
-        <progress value={state.energy} max={threshold} aria-label="Energy" /> Energy {state.energy} / {threshold}
+        <MeterBar value={state.energy} max={threshold} /> Energy {state.energy} / {threshold}
       </p>
 
       <p>

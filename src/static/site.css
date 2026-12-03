@@ -480,27 +480,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-.example-side meter {
+.example-side .meter-bar {
   inline-size: 100%;
   max-inline-size: 10rem;
-  block-size: 0.5rem;
-}
-
-/* Energy bar in the accent colors instead of the browser green */
-.example-side meter::-webkit-meter-bar {
-  border: 0;
-  border-radius: var(--radius-full);
-  background: var(--color-surface-raised);
-}
-
-.example-side meter::-webkit-meter-optimum-value {
-  border-radius: var(--radius-full);
-  background: linear-gradient(to right, var(--color-accent), var(--color-accent-end));
-}
-
-.example-side meter::-moz-meter-bar {
-  border-radius: var(--radius-full);
-  background: linear-gradient(to right, var(--color-accent), var(--color-accent-end));
 }
 
 .example-log {

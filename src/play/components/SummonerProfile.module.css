@@ -128,6 +128,7 @@
 
 .rate .measure {
   grid-column: 1 / -1;
+  margin-block-start: var(--space-3xs);
 }
 
 .stats[data-standing] > .rate {
@@ -163,18 +164,4 @@
   .stats > .standing {
     grid-column: auto / span 2;
   }
-}
-
-.measure .bar {
-  block-size: 0.5rem;
-  margin-block-start: var(--space-3xs);
-  border-radius: var(--radius-full);
-  background: var(--color-border);
-}
-
-/* The win rate as a share of the track, in the gradient of the Panel border. Decorative: the number is written above */
-.fill {
-  block-size: 100%;
-  border-radius: var(--radius-full);
-  background: linear-gradient(to right, var(--color-accent), var(--color-accent-end));
 }

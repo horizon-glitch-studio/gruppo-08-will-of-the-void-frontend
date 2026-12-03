@@ -1,0 +1,22 @@
+/*
+ * Bar of a value: a track and a fill as wide as --meter-value (a percentage), in the accent gradient.
+ * Used instead of <meter> and <progress>, which Safari draws in its own system style.
+ * Decorative: the value is always written next to it, so the bar is aria-hidden.
+ * Global, so the static pages can use the same markup: <span class="meter-bar" style="--meter-value: 10%" aria-hidden="true"></span>
+ * React: MeterBar (src/shared/components/MeterBar.tsx). The width comes from the outside; the default is the whole line.
+ */
+.meter-bar {
+  display: block;
+  block-size: 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--color-border);
+}
+
+.meter-bar::before {
+  content: '';
+  display: block;
+  inline-size: var(--meter-value, 0%);
+  block-size: 100%;
+  border-radius: inherit;
+  background: linear-gradient(to right, var(--color-accent), var(--color-accent-end));
+}
