@@ -42,3 +42,18 @@
     order: 0;
   }
 }
+
+/* Event log: a drawer on small screens, the side panel from 64rem */
+.logPanel {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .logDrawer {
+    display: none;
+  }
+
+  .logPanel {
+    display: grid;
+  }
+}

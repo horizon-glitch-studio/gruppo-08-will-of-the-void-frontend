@@ -19,12 +19,22 @@ function keyTaken(target: EventTarget | null, key: string) {
   return target.isContentEditable || target.closest(owners) !== null
 }
 
+/** Props of {@link ReplayControls}. */
+interface ReplayControlsProps {
+  playback: ReplayPlayback
+  /** The event log, for the drawer. */
+  log: ReactNode
+  /** Id of the side panel of the log, and whether it is open. */
+  logPanel: { id: string; open: boolean; onToggle: () => void }
+}
+
 /**
  * Bar at the bottom of the replay: playback controls (play and speed as round buttons, the others as icons),
- * the progress as a range input, and the button of the event log, which opens in a drawer.
+ * the progress as a range input, and the event log button: on small screens it opens the log in a drawer,
+ * from 64rem it opens and closes the side panel of ReplayViewer (two buttons, each shown at its own width).
  * Keyboard anywhere on the page, except where the key already does something: Space plays and pauses, the left and right arrows go to the previous and next step.
  */
-export function ReplayControls({ playback, log }: { playback: ReplayPlayback; log: ReactNode }) {
+export function ReplayControls({ playback, log, logPanel }: ReplayControlsProps) {
   const { step, total, running, speed, goTo, togglePlay, restart, cycleSpeed } = playback
   const rangeId = useId()
   const logId = useId()
@@ -86,7 +96,17 @@ export function ReplayControls({ playback, log }: { playback: ReplayPlayback; lo
             aria-valuetext={`Step ${step} of ${total}`}
             onChange={(event) => goTo(Number(event.target.value))}
           />
-          <IconButton className={styles.control} popoverTarget={logId} label="Event log" title="Event log">
+          <IconButton className={`${styles.control} ${styles.logDrawer}`} popoverTarget={logId} label="Event log" title="Event log">
+            <ListBulletsIcon {...icon} />
+          </IconButton>
+          <IconButton
+            className={`${styles.control} ${styles.logPanel}`}
+            label="Event log"
+            title={logPanel.open ? 'Hide the event log' : 'Show the event log'}
+            aria-expanded={logPanel.open}
+            aria-controls={logPanel.id}
+            onClick={logPanel.onToggle}
+          >
             <ListBulletsIcon {...icon} />
           </IconButton>
         </div>

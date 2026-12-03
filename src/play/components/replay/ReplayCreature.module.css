@@ -1,17 +1,38 @@
+/* The card, then the DEF bar with its value */
 .creature {
   display: flex;
-  margin: 0;
   flex-direction: column;
   gap: var(--space-2xs);
   inline-size: 100%;
-}
-
-.relation,
-.defeated {
   margin: 0;
 }
 
-/* No creature in the Arena: its outline keeps the place of the card. A size container, so the dashed line is as thick as the card border (card.css: the frame stroke is twice --_bw, max(1px, 0.625cqi)) */
+/* ---------- Card, and "Defeated" over it ---------- */
+
+.card {
+  position: relative;
+}
+
+/* Defeated: the card fades, the word over it says so */
+.creature[data-defeated] :global(.game-card) {
+  opacity: 0.45;
+}
+
+.defeated {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  translate: -50% -50%;
+  margin: 0;
+  padding: var(--space-3xs) var(--space-xs);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  color: var(--color-text-muted);
+}
+
+/* ---------- No creature: an outline in place of the card ---------- */
+
+/* A size container: the dashed line is as thick as the card frame (card.css: a stroke of twice --_bw, which is max(1px, 0.625cqi)) */
 .slot {
   container-type: inline-size;
 }
@@ -19,24 +40,12 @@
 .outline {
   display: block;
   aspect-ratio: 2 / 3;
-  border: max(2px, 1.25cqi) dashed var(--color-border);
+  border: max(var(--border-width), 1.25cqi) dashed var(--color-border);
   border-radius: var(--radius-s);
 }
 
-.relation {
-  font-weight: var(--weight-semibold);
-}
+/* ---------- DEF bar and its value on one line ---------- */
 
-/* Defeated: the card fades; the word under it says so too */
-.creature[data-defeated] :global(.game-card) {
-  opacity: 0.45;
-}
-
-.defeated {
-  color: var(--color-text-muted);
-}
-
-/* DEF bar and its value on one line */
 .defense {
   display: flex;
   align-items: center;
@@ -53,7 +62,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Empty slot: dashes in place of the value, so the line keeps its height */
+/* No creature: dashes in place of the value, so the line keeps its height */
 .value[data-empty] {
   color: var(--color-text-muted);
 }

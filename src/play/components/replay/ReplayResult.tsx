@@ -1,25 +1,30 @@
 import { ButtonLink } from '@/shared/components/Button'
+import { battleEndReasonLabel } from '../../labels'
 import { paths } from '../../routes/paths'
-
-const END_REASONS: Record<string, string> = { ENERGY_THRESHOLD: 'Energy threshold reached', DECK_EXHAUSTED: 'A deck ran out of cards' }
+import styles from './ReplayResult.module.css'
 
 /** Props of {@link ReplayResult}. */
 interface ReplayResultProps {
-  outcome: 'Victory' | 'Defeat' | 'Draw'
+  outcome: 'WIN' | 'LOSS' | 'DRAW'
   endReason: string
   you: { name: string; energy: number }
   opponent: { name: string; energy: number }
   battleId: string
 }
 
-/** Result, shown when the replay reaches the end: outcome, why the battle ended, final Energy, link back to the battle result. */
+const TITLES = { WIN: 'Victory', LOSS: 'Defeat', DRAW: 'Draw' } as const
+
+/** Result in the middle of the Arena when the replay reaches the end: outcome, why the battle ended, final Energy, link back to the battle result. */
 export function ReplayResult({ outcome, endReason, you, opponent, battleId }: ReplayResultProps) {
   return (
-    <section aria-label="Result" className="column gap-xs">
-      <h2 className="h3">{outcome}</h2>
-      <p>{END_REASONS[endReason] ?? endReason}</p>
-      <p>
-        {you.name} {you.energy} · {opponent.name} {opponent.energy}
+    <section aria-label="Result" className={styles.result}>
+      <h2 className={styles.outcome} data-outcome={outcome}>
+        {TITLES[outcome]}
+      </h2>
+      <p className={styles.reason}>{battleEndReasonLabel(endReason)}</p>
+      <p className={styles.energy}>
+        <strong>You</strong> {you.energy} · <strong>{opponent.name}</strong> {opponent.energy}
+        <span className="visually-hidden"> Energy</span>
       </p>
       <ButtonLink to={paths.battle(battleId)} variant="primary" tone="arena">
         Back to the result

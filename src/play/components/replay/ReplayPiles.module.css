@@ -1,4 +1,4 @@
-/* Draw pile and defeated pile one under the other, each with its count under it */
+/* Draw pile and defeated pile one under the other beside the card, side by side under it in portrait; each with its count under it */
 .piles {
   display: flex;
   flex-direction: column;
@@ -19,17 +19,18 @@
   white-space: nowrap;
 }
 
-/* The cards on one spot; room right and below for the offset of the lower ones */
+/* ---------- Pile: the cards on one spot, each lower one a step right and down ---------- */
+
+/* Room right and below for the two lower cards */
 .pile {
+  --_step: 3px;
+
   display: grid;
   inline-size: 3.5rem;
   padding-inline-end: calc(var(--_step) * 2);
   padding-block-end: calc(var(--_step) * 2);
-
-  --_step: 3px;
 }
 
-/* Each card under the top one moves a step right and down */
 .card,
 .slot {
   grid-area: 1 / 1;
@@ -39,9 +40,15 @@
   translate: calc(var(--_depth) * var(--_step)) calc(var(--_depth) * var(--_step));
 }
 
-/* No card in the pile: its outline keeps the place */
+/* No card in the pile: its outline keeps the place, as thick as the frame of a card this small */
 .slot {
   aspect-ratio: 2 / 3;
-  border: 1px dashed var(--color-border);
+  border: var(--border-width) dashed var(--color-border);
   border-radius: var(--radius-s);
+}
+
+@media (orientation: portrait) {
+  .piles {
+    flex-direction: row;
+  }
 }

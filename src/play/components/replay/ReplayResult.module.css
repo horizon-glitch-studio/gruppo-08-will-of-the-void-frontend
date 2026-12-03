@@ -1,0 +1,39 @@
+/* In the middle of the Arena, in place of the faction advantage */
+.result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2xs);
+  text-align: center;
+}
+
+.result p,
+.outcome {
+  margin: 0;
+}
+
+.outcome {
+  font-size: var(--text-h2);
+}
+
+/* Outcome colors from the tokens; the word carries the meaning */
+.outcome[data-outcome='WIN'] {
+  color: var(--color-victory);
+}
+
+.outcome[data-outcome='LOSS'] {
+  color: var(--color-defeat);
+}
+
+.outcome[data-outcome='DRAW'] {
+  color: var(--color-draw);
+}
+
+.reason {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.energy {
+  font-variant-numeric: tabular-nums;
+}
