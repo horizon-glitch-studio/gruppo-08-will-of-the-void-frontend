@@ -1,3 +1,4 @@
+import { HourglassMediumIcon, SwordIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { arenaService } from '@/play/api/arena'
@@ -9,9 +10,11 @@ import { formatDateTime } from '@/shared/dates'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
+import type { Battle } from '../api/arena'
 import { DeckSelect } from '../components/DeckSelect'
 import { battleModeLabel } from '../labels'
 import { paths } from '../routes/paths'
+import styles from './ArenaChallengesPage.module.css'
 
 /** "in 2 days", "in 5 hours", "in 12 minutes". An expired time reads "now". */
 function timeLeft(value: string) {
@@ -61,13 +64,24 @@ export function ArenaChallengesPage() {
   const received = data.battles.items.filter((battle) => battle.opponent.id === user.id)
   const sent = data.battles.items.filter((battle) => battle.challenger.id === user.id)
 
-  /** Expiry as a relative time, with the full date in the tooltip in the Summoner's time zone. */
-  const expiry = (value: string) => (
-    <p>
-      Expires{' '}
-      <time dateTime={value} title={formatDateTime(value, user.timezone)}>
-        {timeLeft(value)}
-      </time>
+  /** Mode and expiry of a challenge on one muted line. The expiry is a relative time, with the full date in the tooltip in the Summoner's time zone. */
+  const meta = (battle: Battle) => (
+    <p className={styles.meta}>
+      <span className={styles.item}>
+        <SwordIcon size={16} weight="bold" aria-hidden="true" />
+        {battleModeLabel(battle.mode)}
+      </span>
+      {battle.expiresAt && (
+        <span className={styles.item}>
+          <HourglassMediumIcon size={16} weight="bold" aria-hidden="true" />
+          <span>
+            Expires{' '}
+            <time dateTime={battle.expiresAt} title={formatDateTime(battle.expiresAt, user.timezone)}>
+              {timeLeft(battle.expiresAt)}
+            </time>
+          </span>
+        </span>
+      )}
     </p>
   )
 
@@ -89,8 +103,7 @@ export function ArenaChallengesPage() {
                 <Panel as="div" tone="arena">
                   <div className="column gap-s">
                     <h3 className="h4">{battle.challenger.username}</h3>
-                    <p>{battleModeLabel(battle.mode)}</p>
-                    {battle.expiresAt && expiry(battle.expiresAt)}
+                    {meta(battle)}
 
                     {/* Not having a valid deck is not an alarm: a normal text with a link, like in Ranked and Quick. */}
                     {deckId === undefined ? (
@@ -130,8 +143,7 @@ export function ArenaChallengesPage() {
               <Panel as="div" tone="arena">
                 <div className="column gap-s">
                   <h3 className="h4">{battle.opponent.username}</h3>
-                  <p>{battleModeLabel(battle.mode)}</p>
-                  {battle.expiresAt && expiry(battle.expiresAt)}
+                  {meta(battle)}
                   <Button tone="arena" disabled={busy} onClick={() => void answer.run('cancel', battle.id)}>
                     Cancel<span className="visually-hidden"> challenge to {battle.opponent.username}</span>
                   </Button>
