@@ -22,6 +22,8 @@ interface CardFaceProps {
   description?: boolean
   /** Current ATK and DEF in a battle (faction bonus, damage), shown in place of the printed ones. Screen readers also hear the printed value when it differs. */
   stats?: { attack: number; defense: number }
+  /** Only the art and the frame, no name, stats or meta: for a pile of cards where only the top one matters. Named by aria-label. */
+  artOnly?: boolean
   className?: string
 }
 
@@ -33,7 +35,7 @@ interface CardFaceProps {
  * Styles: src/styles/components/card.css (global, so the static pages can use the same markup).
  * Rarity: name and pips (from 1 to 6), and a glow from Champion up.
  */
-export function CardFace({ card, headingLevel = 3, sizes = '(min-width: 40rem) 16rem, 45vw', loading = 'lazy', description = true, stats, className }: CardFaceProps) {
+export function CardFace({ card, headingLevel = 3, sizes = '(min-width: 40rem) 16rem, 45vw', loading = 'lazy', description = true, stats, artOnly = false, className }: CardFaceProps) {
   const id = useId()
   const faction = factionKey(card.faction.name)
   const image = cardImage(card.imageUrl)
@@ -43,7 +45,7 @@ export function CardFace({ card, headingLevel = 3, sizes = '(min-width: 40rem) 1
   const defense = stats?.defense ?? card.defense
 
   return (
-    <article className={className ? `game-card ${className}` : 'game-card'} data-faction={faction} data-rank={rank} aria-labelledby={`${id}-name`}>
+    <article className={className ? `game-card ${className}` : 'game-card'} data-faction={faction} data-rank={rank} {...(artOnly ? { 'aria-label': card.name } : { 'aria-labelledby': `${id}-name` })}>
       <div className="game-card-face">
         {image ? (
           <div className="game-card-art">
@@ -65,54 +67,58 @@ export function CardFace({ card, headingLevel = 3, sizes = '(min-width: 40rem) 1
 
         <CardFrame />
 
-        <header className="game-card-name">
-          <Heading id={`${id}-name`} className="game-card-title">
-            {card.name}
-          </Heading>
-        </header>
+        {!artOnly && (
+          <>
+            <header className="game-card-name">
+              <Heading id={`${id}-name`} className="game-card-title">
+                {card.name}
+              </Heading>
+            </header>
 
-        <div className="game-card-panel">
-          <p className="game-card-stat game-card-defense">
-            <ShieldIcon className="game-card-stat-icon" weight="bold" aria-hidden="true" />
-            <span className="visually-hidden">Defense </span>
-            {/* Visible only with the "Show text labels" setting: the icon in words */}
-            <span className="game-card-stat-label" aria-hidden="true">
-              DEF
-            </span>
-            {defense}
-            {defense !== card.defense && <span className="visually-hidden"> of {card.defense}</span>}
-          </p>
-          <p className="game-card-stat game-card-attack">
-            <span className="visually-hidden">Attack </span>
-            <span className="game-card-stat-label" aria-hidden="true">
-              ATK
-            </span>
-            {attack}
-            {attack !== card.attack && <span className="visually-hidden"> (base {card.attack})</span>}
-            <SwordIcon className="game-card-stat-icon" weight="bold" aria-hidden="true" />
-          </p>
+            <div className="game-card-panel">
+              <p className="game-card-stat game-card-defense">
+                <ShieldIcon className="game-card-stat-icon" weight="bold" aria-hidden="true" />
+                <span className="visually-hidden">Defense </span>
+                {/* Visible only with the "Show text labels" setting: the icon in words */}
+                <span className="game-card-stat-label" aria-hidden="true">
+                  DEF
+                </span>
+                {defense}
+                {defense !== card.defense && <span className="visually-hidden"> of {card.defense}</span>}
+              </p>
+              <p className="game-card-stat game-card-attack">
+                <span className="visually-hidden">Attack </span>
+                <span className="game-card-stat-label" aria-hidden="true">
+                  ATK
+                </span>
+                {attack}
+                {attack !== card.attack && <span className="visually-hidden"> (base {card.attack})</span>}
+                <SwordIcon className="game-card-stat-icon" weight="bold" aria-hidden="true" />
+              </p>
 
-          {description && card.description && <p className="game-card-text">{card.description}</p>}
+              {description && card.description && <p className="game-card-text">{card.description}</p>}
 
-          <footer className="game-card-meta">
-            <p className="game-card-faction">
-              {faction && <FactionIcon faction={faction} className="game-card-faction-icon" />}
-              {/* Hidden from sight unless the "Show text labels" setting is on; always read by screen readers */}
-              <span className="game-card-faction-name">
-                {card.faction.name}
-                <span className="visually-hidden"> faction</span>
-              </span>
-            </p>
-            <p className="game-card-rarity">
-              <span>{card.rarity.name}</span>
-              <span className="game-card-pips" aria-hidden="true">
-                {Array.from({ length: RARITY_STEPS }, (_, index) => (
-                  <span key={index} className="game-card-pip" data-on={index < rank || undefined} />
-                ))}
-              </span>
-            </p>
-          </footer>
-        </div>
+              <footer className="game-card-meta">
+                <p className="game-card-faction">
+                  {faction && <FactionIcon faction={faction} className="game-card-faction-icon" />}
+                  {/* Hidden from sight unless the "Show text labels" setting is on; always read by screen readers */}
+                  <span className="game-card-faction-name">
+                    {card.faction.name}
+                    <span className="visually-hidden"> faction</span>
+                  </span>
+                </p>
+                <p className="game-card-rarity">
+                  <span>{card.rarity.name}</span>
+                  <span className="game-card-pips" aria-hidden="true">
+                    {Array.from({ length: RARITY_STEPS }, (_, index) => (
+                      <span key={index} className="game-card-pip" data-on={index < rank || undefined} />
+                    ))}
+                  </span>
+                </p>
+              </footer>
+            </div>
+          </>
+        )}
       </div>
     </article>
   )
