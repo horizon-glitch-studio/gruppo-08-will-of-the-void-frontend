@@ -31,6 +31,8 @@ const messages: Record<string, string> = {
   BATTLE_ALREADY_PENDING: 'You already sent a challenge to this Summoner. Wait for their answer in Challenges.',
   DEFENSE_DECK_INVALID: 'This deck is not valid, so it cannot defend your Ship.',
   REPLAY_EXPIRED: 'This replay has expired.',
+  REMATCH_NOT_ALLOWED: 'A rematch is not available for this match.',
+  BATTLE_NOT_PLAYED: 'This match has not been played yet.',
   VALIDATION_FAILED: 'Check the information you entered.',
   TIMEZONE_CHANGE_TOO_SOON: 'You changed your time zone less than 30 days ago. Try again later.',
 }

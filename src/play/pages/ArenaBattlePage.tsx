@@ -10,6 +10,7 @@ import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { battleOutcome, formatTrophyDelta } from '../content/battles'
 import { battleModeLabel } from '../labels'
+import { RematchPanel } from '../components/RematchPanel'
 import { paths } from '../routes/paths'
 
 import styles from './ArenaBattlePage.module.css'
@@ -51,6 +52,8 @@ export function ArenaBattlePage() {
   const theirs = isChallenger ? result.opponent : result.challenger
   const outcome = battleOutcome(result.outcome, isChallenger)
   const delta = mine.trophiesDelta
+  // A rematch only exists after Quick and Friend matches: the backend refuses it in Ranked (REMATCH_NOT_ALLOWED).
+  const canRematch = !sample && (result.mode === 'QUICK' || result.mode === 'FRIEND')
 
   return (
     <section aria-labelledby="battle-verdict" className={`column gap-m ${styles.result}`}>
@@ -85,6 +88,9 @@ export function ArenaBattlePage() {
           <p className={styles.note}>{sample ? 'Sample battle result.' : 'Both Summoners started at 0 Energy. The server shuffled and simulated the match without player decisions.'}</p>
         </div>
       </Panel>
+      {/* STYLE: rematch, only in Quick and Friend. It plays at once when the opponent has a defense deck,
+        otherwise it becomes a challenge that the opponent has to accept (shown in Pending challenges). */}
+      {canRematch && <RematchPanel battleId={battleId} opponentName={theirs.player.username} />}
       <div className={`row gap-s ${styles.actions}`}>
         {!sample && (
           <ButtonLink to={paths.replay(battleId)} variant="primary" tone="arena">
