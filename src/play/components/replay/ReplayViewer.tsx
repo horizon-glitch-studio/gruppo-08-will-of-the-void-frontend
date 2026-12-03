@@ -11,7 +11,7 @@ import styles from './ReplayViewer.module.css'
 
 /**
  * The replay of one battle, as tall as the screen: Energy and position at the top, the Arena in the middle
- * (your creature on the left, the opponent's on the right, each deck in its bottom corner), controls in the bar at the bottom.
+ * (your creature on the left, the opponent's on the right, each deck in its bottom corner), controls, progress and the event log in the bar at the bottom.
  */
 export function ReplayViewer({ doc, battleId }: { doc: BattleViewer; battleId: string }) {
   const { user } = useCurrentUser()
@@ -52,8 +52,7 @@ export function ReplayViewer({ doc, battleId }: { doc: BattleViewer; battleId: s
       </output>
 
       {finished && outcome && <ReplayResult outcome={outcome} endReason={finished.endReason} you={you} opponent={opponent} battleId={battleId} />}
-      <ReplayLog doc={doc} step={step} current={lastEvent} />
-      <ReplayControls playback={playback} />
+      <ReplayControls playback={playback} log={<ReplayLog doc={doc} step={step} current={lastEvent} />} />
     </section>
   )
 }

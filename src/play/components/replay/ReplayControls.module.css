@@ -1,0 +1,44 @@
+/* Phone: progress and log button on the first line, the controls centered under them. From 48rem one line: controls, progress in the free width, log button */
+.controls {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3xs);
+}
+
+/* Icon buttons as large as the round ones, for touch */
+.control {
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+}
+
+.speed {
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  display: flex;
+  flex-basis: 100%;
+  order: -1;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.range {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+@media (min-width: 48rem) {
+  .controls {
+    flex-basis: auto;
+  }
+
+  .track {
+    flex: 1;
+    order: 0;
+  }
+}
