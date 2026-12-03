@@ -1,4 +1,5 @@
 import { MinusIcon, PlusIcon, XIcon } from '@phosphor-icons/react'
+import { RoundButton } from '@/shared/components/RoundButton'
 import styles from './CopyStepper.module.css'
 
 /** Props of {@link CopyStepper}. */
@@ -21,28 +22,25 @@ interface CopyStepperProps {
 export function CopyStepper({ name, copies, max, canAdd, removeOnly = false, onChange }: CopyStepperProps) {
   if (removeOnly) {
     return (
-      <button type="button" className={`round-button ${styles.step}`} onClick={() => onChange(0)}>
-        <XIcon size={18} weight="bold" aria-hidden="true" />
-        <span className="visually-hidden">Remove {name} from the deck</span>
-      </button>
+      <RoundButton className={styles.step} label={`Remove ${name} from the deck`} onClick={() => onChange(0)}>
+        <XIcon size={18} weight="bold" />
+      </RoundButton>
     )
   }
 
   return (
     <div className={styles.stepper}>
-      <button type="button" className={`round-button ${styles.step}`} disabled={copies === 0} onClick={() => onChange(copies - 1)}>
-        <MinusIcon size={18} weight="bold" aria-hidden="true" />
-        <span className="visually-hidden">Remove one {name}</span>
-      </button>
+      <RoundButton className={styles.step} label={`Remove one ${name}`} disabled={copies === 0} onClick={() => onChange(copies - 1)}>
+        <MinusIcon size={18} weight="bold" />
+      </RoundButton>
       <output className={styles.copies}>
         {copies}
         {max !== undefined && <span className={styles.max}> / {max}</span>}
         <span className="visually-hidden"> in the deck</span>
       </output>
-      <button type="button" className={`round-button ${styles.step}`} disabled={!canAdd} onClick={() => onChange(copies + 1)}>
-        <PlusIcon size={18} weight="bold" aria-hidden="true" />
-        <span className="visually-hidden">Add one {name}</span>
-      </button>
+      <RoundButton className={styles.step} label={`Add one ${name}`} disabled={!canAdd} onClick={() => onChange(copies + 1)}>
+        <PlusIcon size={18} weight="bold" />
+      </RoundButton>
     </div>
   )
 }
