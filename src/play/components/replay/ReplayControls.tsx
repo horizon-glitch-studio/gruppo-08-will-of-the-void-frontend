@@ -9,15 +9,20 @@ import styles from './ReplayControls.module.css'
 
 const icon = { size: 24, weight: 'bold' } as const
 
-/** True when an arrow key belongs to what has focus: a field or slider (it moves with arrows), or an open drawer. */
-function arrowsTaken(target: EventTarget | null) {
-  return target instanceof HTMLElement && (target.isContentEditable || target.closest('input, select, textarea, [popover]') !== null)
+/**
+ * True when the key belongs to what has focus: a field or slider (it moves with arrows), an open drawer,
+ * and for Space also a button, link or summary (Space presses it).
+ */
+function keyTaken(target: EventTarget | null, key: string) {
+  if (!(target instanceof HTMLElement)) return false
+  const owners = key === ' ' ? 'input, select, textarea, [popover], button, a[href], summary' : 'input, select, textarea, [popover]'
+  return target.isContentEditable || target.closest(owners) !== null
 }
 
 /**
  * Bar at the bottom of the replay: playback controls (play and speed as round buttons, the others as icons),
  * the progress as a range input, and the button of the event log, which opens in a drawer.
- * The left and right arrow keys go to the previous and next step anywhere on the page, except where the arrows already do something.
+ * Keyboard anywhere on the page, except where the key already does something: Space plays and pauses, the left and right arrows go to the previous and next step.
  */
 export function ReplayControls({ playback, log }: { playback: ReplayPlayback; log: ReactNode }) {
   const { step, total, running, speed, goTo, togglePlay, restart, cycleSpeed } = playback
@@ -27,8 +32,9 @@ export function ReplayControls({ playback, log }: { playback: ReplayPlayback; lo
   const playLabel = running ? 'Pause' : atEnd ? 'Replay' : 'Play'
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || arrowsTaken(event.target)) return
-    if (event.key === 'ArrowLeft' && step > 0) goTo(step - 1)
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || keyTaken(event.target, event.key)) return
+    if (event.key === ' ') togglePlay()
+    else if (event.key === 'ArrowLeft' && step > 0) goTo(step - 1)
     else if (event.key === 'ArrowRight' && !atEnd) goTo(step + 1)
     else return
     event.preventDefault()
@@ -50,7 +56,7 @@ export function ReplayControls({ playback, log }: { playback: ReplayPlayback; lo
           <IconButton className={styles.control} label="Previous step" title="Previous step (←)" aria-keyshortcuts="ArrowLeft" disabled={step === 0} onClick={() => goTo(step - 1)}>
             <CaretLeftIcon {...icon} />
           </IconButton>
-          <RoundButton label={playLabel} title={playLabel} onClick={togglePlay}>
+          <RoundButton label={playLabel} title={`${playLabel} (Space)`} aria-keyshortcuts="Space" onClick={togglePlay}>
             {running ? <PauseIcon size={24} weight="fill" /> : <PlayIcon size={24} weight="fill" />}
           </RoundButton>
           <IconButton className={styles.control} label="Next step" title="Next step (→)" aria-keyshortcuts="ArrowRight" disabled={atEnd} onClick={() => goTo(step + 1)}>

@@ -28,7 +28,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Avatar on the outer side: the opponent is mirrored (row-reverse), the bar fills from the outer edge too */
+/* Avatar on the outer side: you are mirrored on the right (row-reverse), the bar fills from the outer edge too */
 .player {
   display: flex;
   flex: 1 1 0;
@@ -37,16 +37,16 @@
   min-inline-size: 0;
 }
 
-.player[data-side='opponent'] {
+.player[data-side='you'] {
   flex-direction: row-reverse;
   text-align: end;
 }
 
-.player[data-side='opponent'] .line {
+.player[data-side='you'] .line {
   justify-content: flex-end;
 }
 
-.player[data-side='opponent'] .meter {
+.player[data-side='you'] .meter {
   scale: -1 1;
 }
 

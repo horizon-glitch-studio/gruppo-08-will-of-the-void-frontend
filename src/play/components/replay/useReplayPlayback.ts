@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { usePrefersReducedMotion } from '@/shared/hooks/usePrefersReducedMotion'
-import type { BattleViewer, ReplayEvent } from '../../replay'
+import type { PlaybackEvent } from '../../replay'
 
 export const SPEEDS = [1, 2, 4] as const
 export type Speed = (typeof SPEEDS)[number]
@@ -8,14 +8,29 @@ export type Speed = (typeof SPEEDS)[number]
 /** Time of one step at speed 1×. */
 const STEP_MS = 1200
 /** Events announced to screen readers during autoplay. The others (a creature sent, a round) are announced only when stepping by hand. */
-const ANNOUNCED_WHILE_PLAYING = new Set<ReplayEvent['type']>(['CLASH_RESOLVED', 'DECK_EXHAUSTED', 'BATTLE_FINISHED'])
+const ANNOUNCED_WHILE_PLAYING = new Set<PlaybackEvent['type']>(['CLASH_RESOLVED', 'DECK_EXHAUSTED', 'BATTLE_FINISHED'])
 
 /**
- * Playback of a replay: the current step (how many events are shown), play and pause, speed, and the event for the live region.
- * With reduced motion (system or account setting, updated live) the replay starts paused and Restart does not start it.
+ * How many events are shown at each step: one event per step, except creatures sent one after the other
+ * (the first two of the battle, or two new ones after both were defeated), which come into the Arena together in one step.
  */
-export function useReplayPlayback(doc: BattleViewer) {
-  const total = doc.events.length
+function stepEnds(events: PlaybackEvent[]) {
+  const ends = [0]
+  events.forEach((event, index) => {
+    const together = event.type === 'CARD_DEPLOYED' && events[index - 1]?.type === 'CARD_DEPLOYED'
+    if (together) ends[ends.length - 1] = index + 1
+    else ends.push(index + 1)
+  })
+  return ends
+}
+
+/**
+ * Playback of a replay (the events of playbackEvents): the current step, play and pause, speed, the events shown, and the events for the live region.
+ * Space plays and pauses, the arrow keys step (ReplayControls). With reduced motion (system or account setting, updated live) the replay starts paused and Restart does not start it.
+ */
+export function useReplayPlayback(events: PlaybackEvent[]) {
+  const ends = useMemo(() => stepEnds(events), [events])
+  const total = ends.length - 1
   const reduceMotion = usePrefersReducedMotion()
   const [step, setStep] = useState(0)
   const [playing, setPlaying] = useState(!reduceMotion)
@@ -42,16 +57,21 @@ export function useReplayPlayback(doc: BattleViewer) {
     setPlaying(true)
   }
 
-  const lastEvent = step > 0 ? doc.events[step - 1] : undefined
+  /** Number of events shown at this step. */
+  const shown = ends[step]
+  /** Events of the current step: one, or the creatures sent together. */
+  const stepEvents = events.slice(ends[step - 1] ?? 0, shown)
   // Paused or stepping by hand: every step. During autoplay: only the last clash result, deck exhausted or end of the battle
-  const announced = running ? doc.events.slice(playedFrom, step).findLast((event) => ANNOUNCED_WHILE_PLAYING.has(event.type)) : lastEvent
+  const important = events.slice(ends[playedFrom], shown).findLast((event) => ANNOUNCED_WHILE_PLAYING.has(event.type))
+  const announced = running ? (important ? [important] : []) : stepEvents
 
   return {
     step,
     total,
+    shown,
     running,
     speed,
-    lastEvent,
+    stepEvents,
     announced,
     goTo,
     togglePlay: () => {

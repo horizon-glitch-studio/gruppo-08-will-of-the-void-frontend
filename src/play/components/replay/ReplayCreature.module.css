@@ -1,0 +1,26 @@
+.creature {
+  display: flex;
+  margin: 0;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  inline-size: 100%;
+}
+
+.relation,
+.defeated,
+.waiting {
+  margin: 0;
+}
+
+.relation {
+  font-weight: var(--weight-semibold);
+}
+
+/* Defeated: the card fades; the word under it says so too */
+.creature[data-defeated] :global(.game-card) {
+  opacity: 0.45;
+}
+
+.defeated {
+  color: var(--color-text-muted);
+}

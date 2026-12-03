@@ -1,14 +1,26 @@
-import { describeEvent, type BattleViewer, type ReplayEvent } from '../../replay'
+import { describeEvent, type BattleViewer, type PlaybackEvent, type Side } from '../../replay'
+import { EventText } from './EventText'
 
-/** Event log: the events shown so far, as sentences, the current one marked. */
-export function ReplayLog({ doc, step, current }: { doc: BattleViewer; step: number; current: ReplayEvent | undefined }) {
-  if (step === 0) return <p>No events yet. Press play to start the replay.</p>
+/** Props of {@link ReplayLog}. */
+interface ReplayLogProps {
+  doc: BattleViewer
+  /** Events shown so far. */
+  events: PlaybackEvent[]
+  /** Side of the Summoner watching, called "You". */
+  mine: Side
+  /** Events of the current step, marked in the list. */
+  current: PlaybackEvent[]
+}
+
+/** Event log: the events shown so far, as sentences, those of the current step marked. */
+export function ReplayLog({ doc, events, mine, current }: ReplayLogProps) {
+  if (events.length === 0) return <p>No events yet. Press play to start the replay.</p>
 
   return (
     <ol className="column gap-2xs">
-      {doc.events.slice(0, step).map((event) => (
-        <li key={event.sequence} aria-current={event.sequence === current?.sequence ? 'step' : undefined}>
-          {describeEvent(doc, event)}
+      {events.map((event) => (
+        <li key={event.sequence} aria-current={current.includes(event) ? 'step' : undefined}>
+          <EventText events={[describeEvent(doc, event, mine)]} />
         </li>
       ))}
     </ol>

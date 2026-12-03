@@ -6,12 +6,11 @@
   gap: var(--space-m);
 }
 
-/* The two sides next to each other, also on a phone, centered in the free height */
+/* On a diagonal: the opponent at the top left, you at the bottom right */
 .arena {
   display: flex;
   flex: 1;
-  align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: var(--space-s);
 }
 
@@ -21,11 +20,17 @@
   flex-direction: column;
   gap: var(--space-s);
   min-inline-size: 0;
-  max-inline-size: 20rem;
+  /* The card is 2:3: on a short screen it narrows too, so card, bar and deck fit in the height left by the header and the bar */
+  max-inline-size: min(20rem, 30dvh);
 }
 
-/* The opponent on the right: its deck in the bottom right corner */
 .side[data-side='opponent'] {
+  align-self: flex-start;
+}
+
+/* Deck in the bottom right corner */
+.side[data-side='you'] {
+  align-self: flex-end;
   align-items: flex-end;
   text-align: end;
 }

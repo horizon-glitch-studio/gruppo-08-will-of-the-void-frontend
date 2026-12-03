@@ -12,7 +12,7 @@ interface ReplayHeaderProps {
   opponent: { name: string; energy: number }
 }
 
-/** One Summoner: avatar on the outer side, name and Energy on one line, the Energy bar up to the win threshold under them. The opponent is mirrored. */
+/** One Summoner: avatar on the outer side, name and Energy on one line, the Energy bar up to the win threshold under them. You are mirrored, on the right. */
 function Player({ side, name, energy, threshold }: { side: 'you' | 'opponent'; name: string; energy: number; threshold: number }) {
   return (
     <div className={styles.player} data-side={side}>
@@ -42,11 +42,11 @@ function Player({ side, name, energy, threshold }: { side: 'you' | 'opponent'; n
   )
 }
 
-/** Top of the replay: you, mode and position in the match, the opponent. */
+/** Top of the replay: the opponent on the left, mode and position in the match, you on the right (as in the Arena below). */
 export function ReplayHeader({ mode, threshold, clash, round, you, opponent }: ReplayHeaderProps) {
   return (
     <header className={styles.header}>
-      <Player side="you" name={you.name} energy={you.energy} threshold={threshold} />
+      <Player side="opponent" name={opponent.name} energy={opponent.energy} threshold={threshold} />
       <p className={styles.status}>
         <span className={styles.rules}>
           {battleModeLabel(mode)} · win at {threshold}
@@ -55,7 +55,7 @@ export function ReplayHeader({ mode, threshold, clash, round, you, opponent }: R
           Clash {clash} · Round {round}
         </span>
       </p>
-      <Player side="opponent" name={opponent.name} energy={opponent.energy} threshold={threshold} />
+      <Player side="you" name={you.name} energy={you.energy} threshold={threshold} />
     </header>
   )
 }

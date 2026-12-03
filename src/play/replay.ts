@@ -57,6 +57,15 @@ type BattleFinished = EventBase & { type: 'BATTLE_FINISHED'; endReason: string; 
 
 export type ReplayEvent = CardDeployed | RoundResolved | ClashResolved | DeckExhausted | BattleFinished
 
+/**
+ * Faction advantage of two creatures that just met: not sent by the API, added by playbackEvents before the first round
+ * of each new pair, from the ATK that round used. Its sequence sits just before that round.
+ */
+type Advantage = EventBase & { type: 'ADVANTAGE'; clashNumber: number; cards: Pick<RoundCardState, 'side' | 'deckPosition' | 'attackUsed' | 'advantageApplied'>[] }
+
+/** An event as the replay plays it: the events of the API plus the faction advantage steps. */
+export type PlaybackEvent = ReplayEvent | Advantage
+
 export interface BattleViewer {
   schemaVersion: string
   battleId: number
@@ -72,9 +81,10 @@ export interface ArenaCardState {
   card: CardSnapshot
   /** Effective ATK: base ATK plus the faction advantage when it applies. */
   attack: number
+  /** Below 0 when a blow deals more than the DEF left. */
   defense: number
   defeated: boolean
-  /** Unknown until the first round of a clash is resolved. */
+  /** Unknown until the faction advantage of the pair is shown. */
   relation?: Relation
 }
 
@@ -117,18 +127,38 @@ export function playerName(doc: BattleViewer, side: Side) {
   return doc.players.find((player) => player.side === side)?.displayName ?? `Player ${side}`
 }
 
-/** Rebuilds the whole screen state after the first `step` events. */
-export function stateAt(doc: BattleViewer, step: number): ViewState {
+/**
+ * The events in the order the replay plays them, for the Summoner watching (`mine`):
+ * creatures sent together listed with yours first, and a faction advantage step before the first round of each new pair.
+ */
+export function playbackEvents(doc: BattleViewer, mine: Side): PlaybackEvent[] {
+  const events: PlaybackEvent[] = []
+  doc.events.forEach((event, index) => {
+    const previous = doc.events[index - 1]
+    if (event.type === 'ROUND_RESOLVED' && previous?.type === 'CARD_DEPLOYED') {
+      const cards = event.cards.map(({ side, deckPosition, attackUsed, advantageApplied }) => ({ side, deckPosition, attackUsed, advantageApplied }))
+      events.push({ type: 'ADVANTAGE', sequence: event.sequence - 0.5, clashNumber: event.clashNumber, cards })
+    }
+    // Two creatures sent one after the other: yours first
+    const last = events.at(-1)
+    if (event.type === 'CARD_DEPLOYED' && last?.type === 'CARD_DEPLOYED' && event.side === mine) events.splice(-1, 0, event)
+    else events.push(event)
+  })
+  return events
+}
+
+/** Rebuilds the whole screen state after the given events (the first ones of playbackEvents). */
+export function stateAt(doc: BattleViewer, events: PlaybackEvent[]): ViewState {
   const empty = (): SideState => ({ defeated: [], deployed: 0, energy: 0 })
   const state: ViewState = { sides: { A: empty(), B: empty() }, clash: 0, round: 0 }
 
-  for (const event of doc.events.slice(0, step)) {
+  for (const event of events) {
     if (event.type === 'CARD_DEPLOYED') {
       const card = findCard(doc, event.side, event.deckPosition)
       if (!card) continue
       state.sides[event.side].arena = { card, attack: card.baseAttack, defense: event.defenseAtDeployment, defeated: false }
       state.sides[event.side].deployed++
-      // A creature that survived meets a new opponent: its effective ATK is set again on the next round.
+      // A creature that survived meets a new opponent: its effective ATK and advantage are set again at the next advantage step.
       const survivor = state.sides[other(event.side)].arena
       if (survivor && !survivor.defeated) {
         survivor.attack = survivor.card.baseAttack
@@ -136,15 +166,21 @@ export function stateAt(doc: BattleViewer, step: number): ViewState {
       }
       state.clash = event.clashNumber
       state.round = 0
+    } else if (event.type === 'ADVANTAGE') {
+      for (const card of event.cards) {
+        const arena = state.sides[card.side].arena
+        const opposing = event.cards.find((item) => item.side !== card.side)
+        if (!arena) continue
+        arena.attack = card.attackUsed
+        arena.relation = card.advantageApplied ? 'prevails' : opposing?.advantageApplied ? 'overpowered' : 'even'
+      }
     } else if (event.type === 'ROUND_RESOLVED') {
       for (const round of event.cards) {
         const arena = state.sides[round.side].arena
-        const opposing = event.cards.find((item) => item.side !== round.side)
         if (!arena) continue
         arena.attack = round.attackUsed
-        arena.defense = Math.max(0, round.defenseAfter)
+        arena.defense = round.defenseAfter
         arena.defeated = round.defeated
-        arena.relation = round.advantageApplied ? 'prevails' : opposing?.advantageApplied ? 'overpowered' : 'even'
       }
       state.clash = event.clashNumber
       state.round = event.roundNumber
@@ -152,7 +188,7 @@ export function stateAt(doc: BattleViewer, step: number): ViewState {
       for (const outcome of event.cards) {
         const side = state.sides[outcome.side]
         if (!side.arena) continue
-        side.arena.defense = Math.max(0, outcome.finalDefense)
+        side.arena.defense = outcome.finalDefense
         side.arena.defeated = outcome.defeated
         if (outcome.defeated) side.defeated.push(side.arena.card)
       }
@@ -170,29 +206,61 @@ export function stateAt(doc: BattleViewer, step: number): ViewState {
   return state
 }
 
-/** One event as a sentence, for screen readers and for the event log. */
-export function describeEvent(doc: BattleViewer, event: ReplayEvent) {
-  const nameOf = (side: Side, deckPosition: number) => findCard(doc, side, deckPosition)?.name ?? 'A creature'
+/** A piece of an event sentence: plain text, or a Summoner ("You", "Orion", "Your", "Orion's"), which the screen shows in bold. */
+export type EventPart = string | { summoner: string }
+
+/**
+ * One event as a sentence, for screen readers and for the event log. The Summoner watching (`mine`) is "You", the other one
+ * is called by name, and when both sides appear yours comes first: "Your Vaultbug deals 9 and is left with DEF -2. Orion's Hurcrick deals 9…"
+ */
+export function describeEvent(doc: BattleViewer, event: PlaybackEvent, mine: Side): EventPart[] {
+  const nameOf = (side: Side, deckPosition: number) => findCard(doc, side, deckPosition)?.name ?? 'creature'
+  const who = (side: Side): EventPart => ({ summoner: side === mine ? 'You' : playerName(doc, side) })
+  const whose = (side: Side, start = true): EventPart => ({ summoner: side === mine ? (start ? 'Your' : 'your') : `${playerName(doc, side)}'s` })
+  // Verb for the subject: "You send", "Orion sends"
+  const verb = (side: Side, you: string, others: string) => ` ${side === mine ? you : others}`
+  const mineFirst = <T extends { side: Side }>(cards: T[]) => [...cards].sort((a, b) => Number(b.side === mine) - Number(a.side === mine))
 
   switch (event.type) {
     case 'CARD_DEPLOYED':
-      return `${playerName(doc, event.side)} sends ${nameOf(event.side, event.deckPosition)} into the Arena.`
-    case 'ROUND_RESOLVED': {
-      const parts = event.cards.map((card) => `${nameOf(card.side, card.deckPosition)} deals ${card.attackUsed} and is left with DEF ${Math.max(0, card.defenseAfter)}`)
-      return `Round ${event.roundNumber}: ${parts.join('; ')}.`
+      return [who(event.side), `${verb(event.side, 'send', 'sends')} ${nameOf(event.side, event.deckPosition)}.`]
+    case 'ADVANTAGE': {
+      const [first, second] = mineFirst(event.cards)
+      const winner = event.cards.find((card) => card.advantageApplied)
+      const loser = event.cards.find((card) => card !== winner)
+      if (!winner || !loser)
+        return [
+          'No faction advantage between ',
+          whose(first.side, false),
+          ` ${nameOf(first.side, first.deckPosition)} and `,
+          whose(second.side, false),
+          ` ${nameOf(second.side, second.deckPosition)}.`,
+        ]
+      const bonus = winner.attackUsed - (findCard(doc, winner.side, winner.deckPosition)?.baseAttack ?? winner.attackUsed)
+      return [whose(winner.side), ` ${nameOf(winner.side, winner.deckPosition)} prevails over `, whose(loser.side, false), ` ${nameOf(loser.side, loser.deckPosition)}: +${bonus} ATK.`]
     }
+    case 'ROUND_RESOLVED':
+      return mineFirst(event.cards).flatMap((card, index) => [
+        index > 0 ? ' ' : '',
+        whose(card.side),
+        ` ${nameOf(card.side, card.deckPosition)} deals ${card.attackUsed} and is left with DEF ${card.defenseAfter}.`,
+      ])
     case 'CLASH_RESOLVED': {
-      const defeated = event.cards.filter((card) => card.defeated).map((card) => nameOf(card.side, card.deckPosition))
-      if (defeated.length === 2) return `${defeated.join(' and ')} are both defeated. Nobody gains Energy.`
-      const text = `${defeated[0] ?? 'A creature'} is defeated.`
+      const defeated = mineFirst(event.cards.filter((card) => card.defeated))
+      if (defeated.length === 2) {
+        const [first, second] = defeated
+        return [whose(first.side), ` ${nameOf(first.side, first.deckPosition)} and `, whose(second.side, false), ` ${nameOf(second.side, second.deckPosition)} are both defeated. Nobody gains Energy.`]
+      }
+      const text: EventPart[] = defeated[0] ? [whose(defeated[0].side), ` ${nameOf(defeated[0].side, defeated[0].deckPosition)} is defeated. `] : ['A creature is defeated. ']
       const award = event.energyAward
-      return award && award.amount > 0 ? `${text} ${playerName(doc, award.recipientSide)} gains ${award.amount} Energy.` : `${text} No Energy is gained.`
+      return award && award.amount > 0 ? [...text, who(award.recipientSide), `${verb(award.recipientSide, 'gain', 'gains')} ${award.amount} Energy.`] : [...text, 'No Energy is gained.']
     }
     case 'DECK_EXHAUSTED': {
-      const who = event.exhaustedSide === 'BOTH' ? 'Both decks are empty.' : `${playerName(doc, event.exhaustedSide)} has no cards left.`
-      return `${who} Every card still held gives ${event.bonusPerCard} Energy: ${playerName(doc, 'A')} +${event.bonusAwardedBySide.A}, ${playerName(doc, 'B')} +${event.bonusAwardedBySide.B}.`
+      const theirs = mine === 'A' ? 'B' : 'A'
+      const empty: EventPart[] = event.exhaustedSide === 'BOTH' ? ['Both decks are empty.'] : [who(event.exhaustedSide), `${verb(event.exhaustedSide, 'have', 'has')} no cards left.`]
+      return [...empty, ` Every card still held gives ${event.bonusPerCard} Energy: `, who(mine), ` +${event.bonusAwardedBySide[mine]}, `, who(theirs), ` +${event.bonusAwardedBySide[theirs]}.`]
     }
     case 'BATTLE_FINISHED':
-      return event.winnerSide === 'DRAW' ? 'The battle ends in a draw.' : `${playerName(doc, event.winnerSide)} wins the battle.`
+      return event.winnerSide === 'DRAW' ? ['The battle ends in a draw.'] : [who(event.winnerSide), `${verb(event.winnerSide, 'win', 'wins')} the battle.`]
   }
 }
