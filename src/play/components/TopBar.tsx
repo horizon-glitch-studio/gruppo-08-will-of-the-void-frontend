@@ -2,6 +2,7 @@ import { CurrencyEthIcon, ListIcon, TrophyIcon, UserIcon } from '@phosphor-icons
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Badge } from '@/shared/components/Badge'
+import { IconButton } from '@/shared/components/IconButton'
 import { Panel } from '@/shared/components/Panel'
 import { Stat } from '@/shared/components/Stat'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
@@ -20,9 +21,9 @@ function TopBarFrame({ variant, logo, children }: { variant: 'player' | 'minimal
     <div className={styles.bar} data-variant={variant}>
       <Panel as="header">
         <div className={styles.content}>
-          <button type="button" popoverTarget={SITE_MENU_ID} className={styles.iconButton} aria-label="Site menu">
-            <ListIcon size={28} weight="bold" aria-hidden="true" />
-          </button>
+          <IconButton popoverTarget={SITE_MENU_ID} label="Site menu">
+            <ListIcon size={28} weight="bold" />
+          </IconButton>
           {logo}
           {children}
         </div>
@@ -62,14 +63,14 @@ export function TopBar({ minimal = false }: { minimal?: boolean }) {
               </Link>
             </div>
           )}
-          <button type="button" popoverTarget={ACCOUNT_MENU_ID} className={styles.iconButton} aria-label="Account and notifications">
-            <UserIcon size={28} weight="bold" aria-hidden="true" />
+          <IconButton popoverTarget={ACCOUNT_MENU_ID} className={styles.account} label="Account and notifications">
+            <UserIcon size={28} weight="bold" />
             {unread.status === 'success' && (
               <span className={styles.badge}>
                 <Badge count={unread.data.count} label="unread notifications" />
               </span>
             )}
-          </button>
+          </IconButton>
         </div>
       </TopBarFrame>
       <AccountMenu />

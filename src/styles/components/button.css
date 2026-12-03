@@ -107,3 +107,28 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+/* ---------- Icon button without border or fill (top bar menus, replay controls) ---------- */
+
+/* Positioned: a badge can sit over its corner */
+.icon-button {
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-3xs);
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.icon-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Icon of the IconButton component, centered like a direct child */
+.icon-button-mark {
+  display: grid;
+  place-items: center;
+}
