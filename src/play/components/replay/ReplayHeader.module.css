@@ -1,0 +1,97 @@
+/* Phone: mode and position on their own line, the two Summoners side by side under it. From 48rem all three fit in one line */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-xs) var(--space-s);
+}
+
+/* Mode and win threshold small, clash and round larger under them, centered */
+.status {
+  display: flex;
+  flex-basis: 100%;
+  flex-direction: column;
+  align-items: center;
+  order: -1;
+  margin: 0;
+  text-align: center;
+}
+
+.rules {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.position {
+  font-size: var(--text-h4);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Avatar on the outer side: the opponent is mirrored (row-reverse), the bar fills from the outer edge too */
+.player {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: var(--space-xs);
+  min-inline-size: 0;
+}
+
+.player[data-side='opponent'] {
+  flex-direction: row-reverse;
+  text-align: end;
+}
+
+.player[data-side='opponent'] .line {
+  justify-content: flex-end;
+}
+
+.player[data-side='opponent'] .meter {
+  scale: -1 1;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 2.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font-weight: var(--weight-bold);
+}
+
+.info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3xs);
+  min-inline-size: 0;
+}
+
+.name {
+  margin: 0;
+  font-size: var(--text-base);
+  overflow-wrap: anywhere;
+}
+
+/* Name · Energy on one line; on a narrow phone the Energy goes under the name */
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-3xs);
+}
+
+.energy {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 48rem) {
+  .status {
+    flex-basis: auto;
+    order: 0;
+  }
+}

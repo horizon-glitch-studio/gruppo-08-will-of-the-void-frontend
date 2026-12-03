@@ -1,0 +1,61 @@
+import { MeterBar } from '@/shared/components/MeterBar'
+import { battleModeLabel } from '../../labels'
+import styles from './ReplayHeader.module.css'
+
+/** Props of {@link ReplayHeader}. */
+interface ReplayHeaderProps {
+  mode: string
+  threshold: number
+  clash: number
+  round: number
+  you: { name: string; energy: number }
+  opponent: { name: string; energy: number }
+}
+
+/** One Summoner: avatar on the outer side, name and Energy on one line, the Energy bar up to the win threshold under them. The opponent is mirrored. */
+function Player({ side, name, energy, threshold }: { side: 'you' | 'opponent'; name: string; energy: number; threshold: number }) {
+  return (
+    <div className={styles.player} data-side={side}>
+      {/* Space of the avatar: the initial until the preset avatars have images */}
+      <span className={styles.avatar} aria-hidden="true">
+        {name.charAt(0).toUpperCase()}
+      </span>
+      <div className={styles.info}>
+        <div className={styles.line}>
+          <h2 className={styles.name}>
+            {side === 'you' ? (
+              'You'
+            ) : (
+              <>
+                <span className="visually-hidden">Opponent: </span>
+                {name}
+              </>
+            )}
+          </h2>
+          <p className={styles.energy}>
+            <span aria-hidden="true">· </span>Energy {energy} / {threshold}
+          </p>
+        </div>
+        <MeterBar className={styles.meter} value={energy} max={threshold} />
+      </div>
+    </div>
+  )
+}
+
+/** Top of the replay: you, mode and position in the match, the opponent. */
+export function ReplayHeader({ mode, threshold, clash, round, you, opponent }: ReplayHeaderProps) {
+  return (
+    <header className={styles.header}>
+      <Player side="you" name={you.name} energy={you.energy} threshold={threshold} />
+      <p className={styles.status}>
+        <span className={styles.rules}>
+          {battleModeLabel(mode)} · win at {threshold}
+        </span>
+        <span className={styles.position}>
+          Clash {clash} · Round {round}
+        </span>
+      </p>
+      <Player side="opponent" name={opponent.name} energy={opponent.energy} threshold={threshold} />
+    </header>
+  )
+}

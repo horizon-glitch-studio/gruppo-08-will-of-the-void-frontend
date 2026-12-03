@@ -1,0 +1,36 @@
+/* As tall as the space between the top bar and the screen bottom: the Arena takes what the other parts leave */
+.viewer {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+/* The two sides next to each other, also on a phone, centered in the free height */
+.arena {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-s);
+}
+
+.side {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--space-s);
+  min-inline-size: 0;
+  max-inline-size: 20rem;
+}
+
+/* The opponent on the right: its deck in the bottom right corner */
+.side[data-side='opponent'] {
+  align-items: flex-end;
+  text-align: end;
+}
+
+.description {
+  margin: 0;
+  text-align: center;
+}
