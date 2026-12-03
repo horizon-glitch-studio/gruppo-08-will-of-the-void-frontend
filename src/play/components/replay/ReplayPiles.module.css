@@ -1,0 +1,47 @@
+/* Draw pile and defeated pile one under the other, each with its count under it */
+.piles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3xs);
+}
+
+.count {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The cards on one spot; room right and below for the offset of the lower ones */
+.pile {
+  display: grid;
+  inline-size: 3.5rem;
+  padding-inline-end: calc(var(--_step) * 2);
+  padding-block-end: calc(var(--_step) * 2);
+
+  --_step: 3px;
+}
+
+/* Each card under the top one moves a step right and down */
+.card,
+.slot {
+  grid-area: 1 / 1;
+}
+
+.card {
+  translate: calc(var(--_depth) * var(--_step)) calc(var(--_depth) * var(--_step));
+}
+
+/* No card in the pile: its outline keeps the place */
+.slot {
+  aspect-ratio: 2 / 3;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-s);
+}

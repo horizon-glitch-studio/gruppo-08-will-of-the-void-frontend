@@ -89,6 +89,7 @@ export interface ArenaCardState {
 }
 
 export interface SideState {
+  /** The creature in the Arena: none before the first one is sent, and between a defeat and the next one. */
   arena?: ArenaCardState
   defeated: CardSnapshot[]
   /** Cards taken from the deck so far. */
@@ -190,7 +191,11 @@ export function stateAt(doc: BattleViewer, events: PlaybackEvent[]): ViewState {
         if (!side.arena) continue
         side.arena.defense = outcome.finalDefense
         side.arena.defeated = outcome.defeated
-        if (outcome.defeated) side.defeated.push(side.arena.card)
+        // The clash is over: a defeated creature leaves the Arena for the defeated pile, its place stays empty until the next one is sent
+        if (outcome.defeated) {
+          side.defeated.push(side.arena.card)
+          side.arena = undefined
+        }
       }
       state.sides.A.energy = event.energyAfter.A
       state.sides.B.energy = event.energyAfter.B

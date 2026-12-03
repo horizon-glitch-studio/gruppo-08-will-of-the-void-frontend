@@ -4,9 +4,9 @@ import { describeEvent, playbackEvents, playerName, stateAt, type BattleViewer, 
 import { EventText } from './EventText'
 import { ReplayControls } from './ReplayControls'
 import { ReplayCreature } from './ReplayCreature'
-import { ReplayDeck } from './ReplayDeck'
 import { ReplayHeader } from './ReplayHeader'
 import { ReplayLog } from './ReplayLog'
+import { ReplayPiles } from './ReplayPiles'
 import { ReplayResult } from './ReplayResult'
 import type { CardCatalog } from './replayCards'
 import { useReplayPlayback } from './useReplayPlayback'
@@ -14,7 +14,7 @@ import styles from './ReplayViewer.module.css'
 
 /**
  * The replay of one battle, as tall as the screen: Energy and position at the top, the Arena in the middle
- * (the opponent at the top left, you at the bottom right, nearer to the player; each deck in its outer corner),
+ * (the opponent at the top left, you at the bottom right, nearer to the player; each creature with its draw and defeated piles toward the middle),
  * controls, progress and the event log in the bar at the bottom.
  */
 export function ReplayViewer({ doc, catalog, battleId }: { doc: BattleViewer; catalog: CardCatalog; battleId: string }) {
@@ -30,6 +30,8 @@ export function ReplayViewer({ doc, catalog, battleId }: { doc: BattleViewer; ca
   const opponent = { name: playerName(doc, theirs), energy: state.sides[theirs].energy }
   const finished = state.finished
   const outcome = finished ? (finished.winnerSide === 'DRAW' ? 'Draw' : finished.winnerSide === mine ? 'Victory' : 'Defeat') : undefined
+  // A card just drawn shows its back for a third of a step, then turns: the turn ends before the next step at every speed
+  const revealDelay = playback.stepMs / 3
   const sentences = (list: PlaybackEvent[]) => list.map((event) => describeEvent(doc, event, mine))
 
   return (
@@ -38,12 +40,16 @@ export function ReplayViewer({ doc, catalog, battleId }: { doc: BattleViewer; ca
 
       <div className={styles.arena}>
         <div className={styles.side} data-side="opponent">
-          <ReplayDeck deck={`the deck of ${opponent.name}`} state={state.sides[theirs]} deckSize={deckSize(theirs)} />
-          <ReplayCreature label={`Creature of ${opponent.name}`} arena={state.sides[theirs].arena} catalog={catalog} />
+          <div className={styles.card}>
+            <ReplayCreature label={`Creature of ${opponent.name}`} arena={state.sides[theirs].arena} catalog={catalog} revealDelay={revealDelay} />
+          </div>
+          <ReplayPiles deck={`the deck of ${opponent.name}`} state={state.sides[theirs]} deckSize={deckSize(theirs)} catalog={catalog} />
         </div>
         <div className={styles.side} data-side="you">
-          <ReplayCreature label="Your creature" arena={state.sides[mine].arena} catalog={catalog} />
-          <ReplayDeck deck="your deck" state={state.sides[mine]} deckSize={deckSize(mine)} />
+          <ReplayPiles deck="your deck" state={state.sides[mine]} deckSize={deckSize(mine)} catalog={catalog} />
+          <div className={styles.card}>
+            <ReplayCreature label="Your creature" arena={state.sides[mine].arena} catalog={catalog} revealDelay={revealDelay} />
+          </div>
         </div>
       </div>
 

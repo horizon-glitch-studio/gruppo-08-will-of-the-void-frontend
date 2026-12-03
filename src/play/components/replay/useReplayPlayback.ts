@@ -71,6 +71,8 @@ export function useReplayPlayback(events: PlaybackEvent[]) {
     shown,
     running,
     speed,
+    /** Time of one step at the current speed, in milliseconds. */
+    stepMs: STEP_MS / speed,
     stepEvents,
     announced,
     goTo,

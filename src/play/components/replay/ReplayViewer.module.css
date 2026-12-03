@@ -6,33 +6,45 @@
   gap: var(--space-m);
 }
 
-/* On a diagonal: the opponent at the top left, you at the bottom right */
+/*
+ * On a diagonal: the opponent at the top left, you at the bottom right.
+ * Landscape: the two sides in a row, at the top and at the bottom of the Arena. Portrait: one above the other, at the left and at the right.
+ * The card is 2:3, so its width also follows the height: card, bars and the header fit on the screen.
+ */
 .arena {
+  --_card: min(20rem, 30dvh);
+
   display: flex;
   flex: 1;
   justify-content: space-between;
   gap: var(--space-s);
 }
 
+@media (orientation: portrait) {
+  .arena {
+    --_card: min(20rem, 18dvh);
+
+    flex-direction: column;
+  }
+}
+
+/* A creature and its piles side by side, the piles toward the middle of the Arena and level with the top of the card */
 .side {
   display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-s);
-  min-inline-size: 0;
-  /* The card is 2:3: on a short screen it narrows too, so card, bar and deck fit in the height left by the header and the bar */
-  max-inline-size: min(20rem, 30dvh);
 }
 
 .side[data-side='opponent'] {
   align-self: flex-start;
 }
 
-/* Deck in the bottom right corner */
 .side[data-side='you'] {
   align-self: flex-end;
-  align-items: flex-end;
-  text-align: end;
+}
+
+.card {
+  inline-size: var(--_card);
 }
 
 .description {
