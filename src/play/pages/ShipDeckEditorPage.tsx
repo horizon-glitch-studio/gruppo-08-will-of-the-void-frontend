@@ -264,7 +264,7 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
             Add from collection
           </h2>
           {/* Only playable cards are listed here, so no "Only cards I can play" switch */}
-          <CardFilters values={filters} onChange={(changes) => setFilters((previous) => ({ ...previous, ...changes }))} factions={gameData.factions} rarities={gameData.rarities} />
+          <CardFilters values={filters} onChange={(changes) => setFilters((previous) => ({ ...previous, ...changes }))} factions={gameData.factions} rarities={gameData.rarities} compact />
           <fieldset className={styles.view}>
             <legend className="visually-hidden">Show the collection as</legend>
             <Button tone="ship" variant={showImages ? 'primary' : 'secondary'} aria-pressed={showImages} onClick={() => changeView(true)} icon={<CardsIcon size={18} weight="bold" />}>
