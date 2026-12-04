@@ -73,9 +73,9 @@ export function RequireAuth({ requiredRole }: { requiredRole?: PlayerRole }) {
 
   const currentUser = useMemo(() => (result && 'user' in result ? { user: result.user, reload } : null), [result, reload])
 
-  const login = <Navigate to="/login" state={{ returnTo: `${pathname}${search}${hash}` }} replace />
+  const returnTo = `${pathname}${search}${hash}`
 
-  if (session === null) return login
+  if (session === null) return <Navigate to="/login" state={{ returnTo }} replace />
   if (result?.session !== session || result.attempt !== attempt) return <LoadingStatus size="screen" label="Checking your session…" />
   if ('error' in result) {
     return (
@@ -84,7 +84,7 @@ export function RequireAuth({ requiredRole }: { requiredRole?: PlayerRole }) {
       </main>
     )
   }
-  if (requiredRole && result.user.role !== requiredRole) return login
+  if (requiredRole && result.user.role !== requiredRole) return <Navigate to="/login" state={{ returnTo, roleDenied: true }} replace />
 
   return (
     <CurrentUserContext value={currentUser}>

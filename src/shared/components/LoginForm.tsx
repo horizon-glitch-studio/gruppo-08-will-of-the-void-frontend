@@ -1,5 +1,6 @@
 import type { FormEvent } from 'react'
 import { useFormErrorFocus } from '../hooks/useFormErrorFocus'
+import { Button } from './Button'
 import { ErrorBox } from './ErrorBox'
 import { Field } from './Field'
 
@@ -19,20 +20,20 @@ export function LoginForm({ login, pending, errorMessage, fieldErrors, roleDenie
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
-    void login(String(data.get('identifier')), String(data.get('password')))
+    void login(String(data.get('identifier')).trim(), String(data.get('password')))
   }
 
   return (
     <form ref={formRef} className="column gap-s" onSubmit={submit}>
-      <Field name="identifier" label="Username or email" autoComplete="username" required error={fieldErrors.identifier} />
+      <Field name="identifier" label="Username or email" autoComplete="username" autoCapitalize="none" required error={fieldErrors.identifier} />
       <Field name="password" label="Password" type="password" autoComplete="current-password" required error={fieldErrors.password} />
-      <div>
-        <button type="submit" disabled={pending}>
-          {pending ? 'Please wait…' : 'Log in'}
-        </button>
-      </div>
       {errorMessage && <ErrorBox message={errorMessage} />}
       {roleError && <ErrorBox message={roleError} />}
+      <div>
+        <Button type="submit" variant="primary" disabled={pending}>
+          {pending ? 'Logging in…' : 'Log in'}
+        </Button>
+      </div>
     </form>
   )
 }

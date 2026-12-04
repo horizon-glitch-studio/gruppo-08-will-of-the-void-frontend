@@ -12,7 +12,7 @@ import { useApiAction } from './useApiAction'
 export function useLogin(requiredRole?: PlayerRole, firstLoginTo?: string) {
   const { state } = useLocation()
   const navigate = useNavigate()
-  const [roleDenied, setRoleDenied] = useState(false)
+  const [roleDenied, setRoleDenied] = useState(Boolean(requiredRole && state?.roleDenied))
 
   const {
     run: login,

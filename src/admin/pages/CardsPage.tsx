@@ -1,28 +1,18 @@
-import { authService } from '@/shared/api/auth'
-import { Button } from '@/shared/components/Button'
-import { Skeleton, SkeletonText } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
-import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { adminCardsService } from '../api/cards'
+import { AdminPageHeader } from '../components/AdminPageHeader'
 
 /** Cards screen of the backoffice. */
 export function CardsPage() {
   const { status, data: cards, errorMessage, reload } = useApiQuery(adminCardsService.list)
-  const logout = useApiAction(authService.logout)
 
   return (
-    <section>
-      <title>Cards – Will of the Void admin</title>
-      <h1>Cards</h1>
-      <Skeleton loading={status === 'loading'} label="Loading the card catalog…" fallback={<SkeletonText width="32rem" />}>
-        {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
-        {status === 'success' && <p>Catalog preview: {cards.map(({ name }) => name).join(', ')}</p>}
-      </Skeleton>
-      <Button disabled={logout.pending} pending={logout.pending} onClick={() => void logout.run()}>
-        {logout.pending ? 'Logging out…' : 'Log out'}
-      </Button>
-      {logout.errorMessage && <ErrorBox message={logout.errorMessage} />}
+    <section className="column">
+      <AdminPageHeader title="Cards" />
+      {status === 'loading' && <output>Loading…</output>}
+      {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
+      {status === 'success' && <p>Catalog preview: {cards.map(({ name }) => name).join(', ')}</p>}
     </section>
   )
 }
