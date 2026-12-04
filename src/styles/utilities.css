@@ -185,11 +185,11 @@
  * The image shows through, blurred. Opaque with the reduce transparency setting or the system preference; more opaque without backdrop blur.
  */
 .glass {
-  --_glass: hsl(250deg 60% 6% / 0.5);
+  --_glass: hsl(250deg 55% 10% / 0.8);
 
   border-radius: var(--radius-m);
   background: var(--_glass);
-  backdrop-filter: blur(2px);
+  backdrop-filter: blur(4px);
 }
 
 @supports not (backdrop-filter: blur(1px)) {

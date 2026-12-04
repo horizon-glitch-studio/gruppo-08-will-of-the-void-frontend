@@ -1,124 +1,158 @@
-.result {
-  width: 100%;
-  max-inline-size: 56rem;
-  margin-inline: auto;
+/* The Arena image of the replay behind the whole screen, still while the page scrolls: text sits on the panel or on frosted glass (.glass) */
+.result::before {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background: url('../../assets/images/lore/lore-06-square-2048w.webp') center / cover no-repeat;
+  opacity: 0.5;
+  pointer-events: none;
 }
 
-.panel {
-  --_padding: clamp(var(--space-s), 4vw, var(--space-l));
-}
-
-.hero {
+/* Outcome: mode, verdict, the two Summoners, end reason and reward, the replay and leaderboard links, centered */
+.outcome {
   display: grid;
   justify-items: center;
-  gap: var(--space-2xs);
-  padding-block: var(--space-s) var(--space-m);
+  gap: var(--space-s);
+  padding-block: var(--space-xs);
   text-align: center;
 }
 
-.hero > *,
-.note {
+.outcome > p,
+.outcome h2,
+.box > *,
+.player p {
   margin: 0;
 }
 
 .mode {
-  padding: 0.2em 0.75em;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-s);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  color: var(--color-text-muted);
   font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
 }
 
-.hero h2 {
+.outcome h2 {
   font-size: clamp(1.45rem, 4vw, 2.65rem);
   text-wrap: balance;
 }
 
 /* Outcome colors from the tokens (--color-victory, --color-defeat, --color-draw) */
-.hero[data-outcome='WIN'] h2 {
+/* A victory lights up once and keeps a soft glow, as the replay result */
+.outcome[data-outcome='WIN'] h2 {
   color: var(--color-victory);
+  text-shadow: 0 0 16px color-mix(in srgb, var(--color-victory) 60%, transparent);
+  animation: victory calc(var(--duration-base) * 2) var(--ease-out) var(--duration-base) backwards;
 }
 
-.hero[data-outcome='LOSS'] h2 {
+@keyframes victory {
+  from {
+    text-shadow: none;
+  }
+}
+
+.outcome[data-outcome='LOSS'] h2 {
   color: var(--color-defeat);
 }
 
-.hero[data-outcome='DRAW'] h2 {
+.outcome[data-outcome='DRAW'] h2 {
   color: var(--color-draw);
 }
 
-.opponent {
-  color: var(--color-text-muted);
-  font-weight: var(--weight-semibold);
-  overflow-wrap: anywhere;
-}
-
-.scores {
+/* You on the left, the opponent on the right */
+.players {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: var(--space-2xs);
-  inline-size: min(100%, 28rem);
-  margin-block-start: var(--space-s);
+  gap: var(--space-xs);
+  inline-size: min(100%, 36rem);
 }
 
-.scores p,
-.facts > div {
-  padding: var(--space-xs);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-s);
-  background: var(--color-surface);
-}
-
-.scores p {
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: center;
+.player {
+  display: grid;
   gap: var(--space-3xs);
-  padding-inline: var(--space-3xs);
-  margin: 0;
+  justify-items: start;
+  text-align: start;
 }
 
-.scores p > span {
-  grid-column: 1;
-  line-height: 1.25;
+/* The opponent is mirrored: the bar fills from the outer edge */
+.player[data-side='opponent'] {
+  justify-items: end;
+  text-align: end;
 }
 
-.scores p > span:last-child {
-  grid-row: 1;
+.player[data-side='opponent'] .meter {
+  scale: -1 1;
+}
+
+.name {
+  max-inline-size: 100%;
+  font-weight: var(--weight-semibold);
+  overflow-wrap: break-word;
+}
+
+.energy {
   font-size: clamp(2rem, 8vw, 3.4rem);
+  font-variant-numeric: tabular-nums;
   font-weight: var(--weight-bold);
+  line-height: 1;
+}
+
+.meter {
+  inline-size: 100%;
+}
+
+.versus,
+.note,
+.facts dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
 
 .versus {
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
 }
 
+/* End reason and reward: one box each, side by side, one under the other when they do not fit */
 .facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
   gap: var(--space-xs);
+  inline-size: 100%;
   padding-block-start: var(--space-m);
   margin: 0;
   border-block-start: 1px solid var(--color-border);
+  text-align: start;
 }
 
 .facts > div {
   display: grid;
   align-content: start;
   gap: var(--space-3xs);
-}
-
-.facts dt,
-.note {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
+  padding: var(--space-xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
 }
 
 .facts dd {
   margin: 0;
   font-weight: var(--weight-semibold);
+}
+
+/* The Trophy icon before the Trophies won or lost */
+.reward {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3xs);
+}
+
+/* Rematch: frosted glass over the Arena image, no frame */
+.box {
+  display: grid;
+  gap: var(--space-2xs);
+  padding: var(--space-s);
 }
 
 .actions {

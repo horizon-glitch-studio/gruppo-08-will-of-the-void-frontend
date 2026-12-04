@@ -28,7 +28,7 @@ const BATTLE_MODE: Record<string, string> = { RANKED: 'Ranked', QUICK: 'Quick', 
 
 const BATTLE_OUTCOME: Record<string, string> = { WIN: 'Victory', LOSS: 'Defeat', DRAW: 'Draw' }
 
-const BATTLE_END_REASON: Record<string, string> = { ENERGY_THRESHOLD: 'Energy threshold reached', DECK_EXHAUSTED: 'A deck ran out of cards' }
+const BATTLE_END_REASON: Record<string, string> = { ENERGY_THRESHOLD: 'Energy threshold', DECK_EXHAUSTED: 'Deck exhaustion' }
 
 /** Looks a value up in a table of texts. A value that is not in the table is shown as it is. */
 function lookup(table: Record<string, string>, key: string) {

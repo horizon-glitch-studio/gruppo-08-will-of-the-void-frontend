@@ -1,0 +1,4 @@
+/* The message in the feedback color for errors: 7:1 on the background, as the field errors (forms.css) */
+.message {
+  color: var(--color-danger);
+}

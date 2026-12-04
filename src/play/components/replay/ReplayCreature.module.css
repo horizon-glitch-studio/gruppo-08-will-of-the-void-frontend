@@ -38,6 +38,7 @@
   filter: grayscale(1);
 }
 
+/* Frosted glass (.glass) over the grayed card, pill-shaped */
 .defeated {
   position: absolute;
   inset-block-start: 50%;
@@ -46,7 +47,6 @@
   margin: 0;
   padding: var(--space-3xs) var(--space-xs);
   border-radius: var(--radius-full);
-  background: var(--color-surface-raised);
   color: var(--color-text-muted);
 }
 
