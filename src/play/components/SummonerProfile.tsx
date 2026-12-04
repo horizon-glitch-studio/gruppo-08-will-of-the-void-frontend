@@ -1,6 +1,7 @@
 import { SwordIcon, TrophyIcon } from '@phosphor-icons/react'
 import { useId, type ReactNode } from 'react'
 import type { BattleStats, PublicProfile } from '@/shared/api/users'
+import { MeterBar } from '@/shared/components/MeterBar'
 import { Panel } from '@/shared/components/Panel'
 import { orbitName, type Orbit } from '@/shared/orbits'
 import { formatDate } from '@/shared/dates'
@@ -76,9 +77,7 @@ export function BattleRecord({ stats, standing, title = 'Battle record', childre
           <dd>{hasBattles ? `${numbers.format(stats.winRate)}%` : '–'}</dd>
           {hasBattles && (
             <dd className={styles.measure} aria-hidden="true">
-              <div className={styles.bar}>
-                <div className={styles.fill} style={{ inlineSize: `${Math.min(100, Math.max(0, stats.winRate))}%` }} />
-              </div>
+              <MeterBar value={stats.winRate} max={100} />
             </dd>
           )}
         </div>

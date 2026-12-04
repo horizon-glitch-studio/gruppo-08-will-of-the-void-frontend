@@ -9,18 +9,12 @@ import { Stat } from '@/shared/components/Stat'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { battleOutcome, formatTrophyDelta } from '../content/battles'
-import { battleModeLabel } from '../labels'
+import { battleEndReasonLabel, battleModeLabel } from '../labels'
 import { RematchPanel } from '../components/RematchPanel'
 import { paths } from '../routes/paths'
 
 import styles from './ArenaBattlePage.module.css'
 const verdict = { WIN: 'The Void remembers your victory', LOSS: 'The Void remembers your defeat', DRAW: 'The Void remembers a draw' } as const
-
-function formatEndReason(reason: string | null) {
-  if (!reason) return '–'
-  const words = reason.toLowerCase().replaceAll('_', ' ')
-  return words.charAt(0).toUpperCase() + words.slice(1)
-}
 
 /** Battle result screen. */
 export function ArenaBattlePage() {
@@ -74,7 +68,7 @@ export function ArenaBattlePage() {
           <dl className={styles.facts}>
             <div>
               <dt>End reason</dt>
-              <dd>{formatEndReason(result.endReason)}</dd>
+              <dd>{result.endReason ? battleEndReasonLabel(result.endReason) : '–'}</dd>
             </div>
             <div>
               <dt>Trophies</dt>

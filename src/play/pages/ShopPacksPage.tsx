@@ -4,6 +4,7 @@ import { Button } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Modal } from '@/shared/components/Modal'
 import { Panel } from '@/shared/components/Panel'
+import { RoundButton } from '@/shared/components/RoundButton'
 import { formatDate } from '@/shared/dates'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
@@ -119,10 +120,9 @@ export function ShopPacksPage() {
                         {pack.name}
                       </h2>
                       {pack.slots.length > 0 && (
-                        <button type="button" className={`round-button ${styles.info}`} onClick={() => setInfo(pack)}>
-                          <span aria-hidden="true">?</span>
-                          <span className="visually-hidden">Drop rates and guarantees of {pack.name}</span>
-                        </button>
+                        <RoundButton className={styles.info} label={`Drop rates and guarantees of ${pack.name}`} onClick={() => setInfo(pack)}>
+                          ?
+                        </RoundButton>
                       )}
                     </div>
                     <p className={styles.price}>

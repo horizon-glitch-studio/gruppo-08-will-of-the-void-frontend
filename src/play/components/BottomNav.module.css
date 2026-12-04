@@ -1,9 +1,11 @@
+/* box-shadow: Safari on iOS can leave a hairline of the page visible under the bar while its toolbar resizes; the shadow carries the background past the edge without making the page taller */
 .nav {
   position: sticky;
   inset-block-end: 0;
   z-index: var(--z-header);
   padding-block-end: env(safe-area-inset-bottom, 0);
   background: var(--color-surface-raised);
+  box-shadow: 0 var(--space-xs) 0 var(--color-surface-raised);
 }
 
 /* Short screens (phone in landscape, large text): the navigation waits at the end of the page, as the top bar scrolls away */

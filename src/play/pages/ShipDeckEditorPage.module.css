@@ -28,9 +28,6 @@
 .view {
   display: flex;
   gap: var(--space-2xs);
-  margin: 0;
-  padding: 0;
-  border: 0;
 }
 
 .full {
@@ -126,29 +123,6 @@
   display: none;
 }
 
-.bar {
-  position: sticky;
-  inset-block-end: 0;
-  z-index: var(--z-header);
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  /* Out to the screen edges and down over the bottom padding of <main>: a sticky bar stops where its form ends, so nothing may stay under it */
-  margin-inline: calc(var(--space-s) * -1);
-  margin-block-end: calc(var(--space-m) * -1);
-  padding: var(--space-xs) var(--space-s) calc(var(--space-xs) + env(safe-area-inset-bottom, 0px));
-  border-block-start: var(--border-width) solid var(--color-ship);
-  background: var(--color-surface-raised);
-}
-
-/* From 40rem <main> (.container) has wider side padding: the bar follows it, out to the edges and its content in line with the page */
-@media (min-width: 40rem) {
-  .bar {
-    margin-inline: calc(var(--space-l) * -1);
-    padding-inline: var(--space-l);
-  }
-}
-
 .barStatus {
   display: inline-flex;
   align-items: center;
@@ -203,7 +177,8 @@
     padding-block: var(--space-s);
   }
 
-  .bar {
+  /* Two classes: more specific than the display of BottomBar, whatever the order of the stylesheets */
+  .editor > .bar {
     display: none;
   }
 

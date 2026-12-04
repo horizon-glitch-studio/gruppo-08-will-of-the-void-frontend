@@ -20,6 +20,8 @@ function setupContents() {
 /**
  * Match example: one step at a time inside its box, with previous and next arrows and the step count.
  * On the last step the next arrow gives way to Play now. The step count is announced when it changes.
+ * A step starts from the one shown before it: its Energy bars fill from the previous values (meter-bar.css),
+ * and only the cards whose result changed lift or dim (site.css).
  */
 function setupExample() {
   const example = document.querySelector<HTMLElement>('[data-example]')
@@ -33,6 +35,13 @@ function setupExample() {
 
   let current = 0
   function show(index: number) {
+    const before = steps[current]
+    const bars = Array.from(before.querySelectorAll<HTMLElement>('.meter-bar'))
+    const cards = Array.from(before.querySelectorAll<HTMLElement>('.example-card'))
+    steps[index].querySelectorAll<HTMLElement>('.meter-bar').forEach((bar, i) => bar.style.setProperty('--meter-from', bars[i]?.style.getPropertyValue('--meter-value') ?? ''))
+    steps[index].querySelectorAll<HTMLElement>('.example-card').forEach((card, i) => {
+      card.toggleAttribute('data-same', cards[i]?.dataset.result === card.dataset.result && cards[i]?.dataset.faction === card.dataset.faction)
+    })
     current = index
     const last = index === steps.length - 1
     steps.forEach((step, i) => (step.hidden = i !== index))
