@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { cardsService } from '@/shared/api/cards'
 import { Button, ButtonLink } from '@/shared/components/Button'
+import { LoadingStatus, Skeleton, SkeletonBlock, SkeletonPanel } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Field } from '@/shared/components/Field'
 import { Modal } from '@/shared/components/Modal'
@@ -49,17 +50,20 @@ export function ShipDecksPage() {
     else document.getElementById(`deck-panel-${target}`)?.focus()
   }, [status, refreshing])
 
-  const change = useApiAction(async (action: DeckAction, deckId: number) => {
-    if (action === 'setDefense') {
-      await decksService.setDefense(deckId)
-      refocus.current = deckId
-    } else {
-      await decksService.remove(deckId)
-      refocus.current = 'count'
-    }
-    setDeleting(undefined)
-    reload()
-  })
+  const change = useApiAction(
+    async (action: DeckAction, deckId: number) => {
+      if (action === 'setDefense') {
+        await decksService.setDefense(deckId)
+        refocus.current = deckId
+      } else {
+        await decksService.remove(deckId)
+        refocus.current = 'count'
+      }
+      setDeleting(undefined)
+      reload()
+    },
+    { trackPendingArgs: true },
+  )
 
   const [searchParams, setSearchParams] = useSearchParams()
   const sortParam = searchParams.get('sort')
@@ -71,100 +75,108 @@ export function ShipDecksPage() {
 
   return (
     <div className={`column gap-m ${styles.page}`}>
-      {status === 'loading' && <output>Loading…</output>}
+      <Skeleton loading={status === 'loading'} label="Loading decks…" className="column gap-m" fallback={<DeckListSkeleton />}>
+        {errorMessage && <ErrorBox message={errorMessage} onRetry={reload} />}
 
-      {errorMessage && <ErrorBox message={errorMessage} onRetry={reload} />}
+        {status === 'success' && (
+          <>
+            {/* At the limit the action is replaced by a text, because the API refuses a new deck (DECK_LIMIT_REACHED) */}
+            <div className={styles.toolbar}>
+              <Field as="select" label="Sort by" value={sort} onChange={(event) => setSearchParams(event.target.value === 'edited' ? {} : { sort: event.target.value }, { replace: true })}>
+                {Object.entries(SORTS).map(([value, { label }]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </Field>
+              {limitReached ? (
+                <p className={styles.count}>You reached the deck limit. Delete a deck to create a new one.</p>
+              ) : (
+                <ButtonLink to={paths.deckNew} variant="primary" tone="ship" icon={<PlusIcon size={20} weight="bold" />}>
+                  New deck
+                </ButtonLink>
+              )}
+            </div>
 
-      {status === 'success' && (
-        <>
-          {/* At the limit the action is replaced by a text, because the API refuses a new deck (DECK_LIMIT_REACHED) */}
-          <div className={styles.toolbar}>
-            <Field as="select" label="Sort by" value={sort} onChange={(event) => setSearchParams(event.target.value === 'edited' ? {} : { sort: event.target.value }, { replace: true })}>
-              {Object.entries(SORTS).map(([value, { label }]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </Field>
-            {limitReached ? (
-              <p className={styles.count}>You reached the deck limit. Delete a deck to create a new one.</p>
-            ) : (
-              <ButtonLink to={paths.deckNew} variant="primary" tone="ship" icon={<PlusIcon size={20} weight="bold" />}>
-                New deck
-              </ButtonLink>
-            )}
-          </div>
+            {refreshing && <LoadingStatus size="inline" label="Updating decks…" />}
+            <p ref={countRef} tabIndex={-1} className={styles.count}>
+              {maxDecks !== undefined ? `${data.length} / ${maxDecks} decks` : `${data.length} decks`}
+            </p>
 
-          <p ref={countRef} tabIndex={-1} className={styles.count}>
-            {maxDecks !== undefined ? `${data.length} / ${maxDecks} decks` : `${data.length} decks`}
-          </p>
+            {/* Every Summoner gets a starter deck at registration, so this should rarely appear */}
+            {data.length === 0 && <p className={styles.empty}>You have no decks yet.</p>}
 
-          {/* Every Summoner gets a starter deck at registration, so this should rarely appear */}
-          {data.length === 0 && <p className={styles.empty}>You have no decks yet.</p>}
+            {/* While the delete modal is open its error shows inside it, not here too */}
+            {change.errorMessage && !deleting && <ErrorBox message={change.errorMessage} />}
 
-          {/* While the delete modal is open its error shows inside it, not here too */}
-          {change.errorMessage && !deleting && <ErrorBox message={change.errorMessage} />}
+            <ul className={styles.list} aria-busy={refreshing || undefined} data-refreshing={refreshing || undefined}>
+              {decks.map((deck) => {
+                return (
+                  <li key={deck.id}>
+                    <Panel as="article" id={`deck-panel-${deck.id}`} tabIndex={-1} tone="ship" className={styles.deck} aria-labelledby={`deck-${deck.id}`}>
+                      <div className={styles.head}>
+                        <h2 id={`deck-${deck.id}`} className={styles.name}>
+                          {deck.name}
+                        </h2>
+                        {/* The defense deck is the one other Summoners face in Ranked: without a valid one, the Summoner cannot play Ranked */}
+                        {deck.isDefenseDeck && (
+                          <span className={styles.defense}>
+                            <ShieldIcon size={18} weight="fill" aria-hidden="true" />
+                            Defense deck
+                          </span>
+                        )}
+                      </div>
 
-          <ul className={styles.list} aria-busy={refreshing || undefined} data-refreshing={refreshing || undefined}>
-            {decks.map((deck) => {
-              return (
-                <li key={deck.id}>
-                  <Panel as="article" id={`deck-panel-${deck.id}`} tabIndex={-1} tone="ship" className={styles.deck} aria-labelledby={`deck-${deck.id}`}>
-                    <div className={styles.head}>
-                      <h2 id={`deck-${deck.id}`} className={styles.name}>
-                        {deck.name}
-                      </h2>
-                      {/* The defense deck is the one other Summoners face in Ranked: without a valid one, the Summoner cannot play Ranked */}
-                      {deck.isDefenseDeck && (
-                        <span className={styles.defense}>
-                          <ShieldIcon size={18} weight="fill" aria-hidden="true" />
-                          Defense deck
+                      <p className={styles.status} data-status={deck.status}>
+                        <DeckStatusIcon status={deck.status} />
+                        {deckStatusLabel(deck.status)}
+                        <span className={styles.size}>
+                          {deck.totalCards}
+                          {deckSize !== undefined ? ` / ${deckSize}` : ''} cards
                         </span>
+                      </p>
+
+                      {deck.validationErrors.length > 0 && (
+                        <ul className={styles.errors}>
+                          {deck.validationErrors.map((error, index) => (
+                            <li key={`${error.code}-${index}`}>{deckErrorText(error)}</li>
+                          ))}
+                        </ul>
                       )}
-                    </div>
 
-                    <p className={styles.status} data-status={deck.status}>
-                      <DeckStatusIcon status={deck.status} />
-                      {deckStatusLabel(deck.status)}
-                      <span className={styles.size}>
-                        {deck.totalCards}
-                        {deckSize !== undefined ? ` / ${deckSize}` : ''} cards
-                      </span>
-                    </p>
+                      {!deck.isDefenseDeck && deck.status !== 'VALID' && <p className={styles.hint}>Only a valid deck can defend your Ship.</p>}
 
-                    {deck.validationErrors.length > 0 && (
-                      <ul className={styles.errors}>
-                        {deck.validationErrors.map((error, index) => (
-                          <li key={`${error.code}-${index}`}>{deckErrorText(error)}</li>
-                        ))}
-                      </ul>
-                    )}
-
-                    {!deck.isDefenseDeck && deck.status !== 'VALID' && <p className={styles.hint}>Only a valid deck can defend your Ship.</p>}
-
-                    {/* All buttons are disabled while one request is running. The deck name is hidden text, so each action says which deck it is about */}
-                    <div className={styles.actions}>
-                      <ButtonLink to={paths.deck(deck.id)} variant={deck.status === 'VALID' ? 'secondary' : 'primary'} tone="ship" icon={<PencilSimpleIcon size={18} weight="bold" />}>
-                        {deck.status === 'VALID' ? 'Edit' : 'Fix deck'}
-                        <span className="visually-hidden"> {deck.name}</span>
-                      </ButtonLink>
-                      {/* The defense deck can be replaced by choosing another one, so there is no "remove" action: a Summoner with no defense deck cannot play Ranked */}
-                      {!deck.isDefenseDeck && deck.status === 'VALID' && (
-                        <Button tone="ship" disabled={change.pending || refreshing} onClick={() => change.run('setDefense', deck.id)} icon={<ShieldIcon size={18} weight="bold" />}>
-                          Set as defense<span className="visually-hidden"> deck: {deck.name}</span>
+                      {/* All buttons are disabled while one request is running. The deck name is hidden text, so each action says which deck it is about */}
+                      <div className={styles.actions}>
+                        <ButtonLink to={paths.deck(deck.id)} variant={deck.status === 'VALID' ? 'secondary' : 'primary'} tone="ship" icon={<PencilSimpleIcon size={18} weight="bold" />}>
+                          {deck.status === 'VALID' ? 'Edit' : 'Fix deck'}
+                          <span className="visually-hidden"> {deck.name}</span>
+                        </ButtonLink>
+                        {/* The defense deck can be replaced by choosing another one, so there is no "remove" action: a Summoner with no defense deck cannot play Ranked */}
+                        {!deck.isDefenseDeck && deck.status === 'VALID' && (
+                          <Button
+                            tone="ship"
+                            disabled={change.pending || refreshing}
+                            pending={change.pendingArgs?.[0] === 'setDefense' && change.pendingArgs[1] === deck.id}
+                            onClick={() => change.run('setDefense', deck.id)}
+                            icon={<ShieldIcon size={18} weight="bold" />}
+                          >
+                            {change.pendingArgs?.[0] === 'setDefense' && change.pendingArgs[1] === deck.id ? 'Setting defense…' : 'Set as defense'}
+                            <span className="visually-hidden"> deck: {deck.name}</span>
+                          </Button>
+                        )}
+                        <Button tone="danger" disabled={change.pending || refreshing} onClick={() => setDeleting(deck)} icon={<TrashIcon size={18} weight="bold" />}>
+                          Delete<span className="visually-hidden"> {deck.name}</span>
                         </Button>
-                      )}
-                      <Button tone="danger" disabled={change.pending || refreshing} onClick={() => setDeleting(deck)} icon={<TrashIcon size={18} weight="bold" />}>
-                        Delete<span className="visually-hidden"> {deck.name}</span>
-                      </Button>
-                    </div>
-                  </Panel>
-                </li>
-              )
-            })}
-          </ul>
-        </>
-      )}
+                      </div>
+                    </Panel>
+                  </li>
+                )
+              })}
+            </ul>
+          </>
+        )}
+      </Skeleton>
 
       <Modal open={deleting !== undefined} onClose={() => setDeleting(undefined)} title="Delete deck">
         <div className="column gap-s">
@@ -174,12 +186,44 @@ export function ShipDecksPage() {
           {change.errorMessage && <ErrorBox message={change.errorMessage} />}
           <div className={styles.actions}>
             <Button onClick={() => setDeleting(undefined)}>Keep the deck</Button>
-            <Button tone="danger" variant="primary" disabled={change.pending} onClick={() => deleting && change.run('remove', deleting.id)}>
+            <Button tone="danger" variant="primary" disabled={change.pending} pending={change.pending} onClick={() => deleting && change.run('remove', deleting.id)}>
               {change.pending ? 'Deleting…' : 'Delete deck'}
             </Button>
           </div>
         </div>
       </Modal>
+    </div>
+  )
+}
+
+function DeckListSkeleton() {
+  return (
+    <div className="column gap-m">
+      <div className={styles.toolbar}>
+        <SkeletonBlock shape="control" width="16rem" />
+        <SkeletonBlock shape="button" width="8rem" />
+      </div>
+      <SkeletonBlock width="6rem" />
+      <ul className={styles.list}>
+        {Array.from({ length: 3 }, (_, index) => (
+          <li key={index}>
+            <SkeletonPanel className={styles.deck}>
+              <div className={styles.head}>
+                <SkeletonBlock shape="heading" width="50%" />
+                {index === 0 && <SkeletonBlock width="6rem" />}
+              </div>
+              <div className={styles.status}>
+                <SkeletonBlock shape="avatar" width="1.25rem" />
+                <SkeletonBlock width="7rem" />
+              </div>
+              <div className={styles.actions}>
+                <SkeletonBlock shape="button" width="5rem" />
+                <SkeletonBlock shape="button" width="6rem" />
+              </div>
+            </SkeletonPanel>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }

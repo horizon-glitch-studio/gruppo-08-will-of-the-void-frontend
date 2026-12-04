@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 import { PlusIcon } from '@phosphor-icons/react'
 import { ButtonLink } from '@/shared/components/Button'
+import { LoadingStatus, Skeleton } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Field } from '@/shared/components/Field'
 import { useApiAction } from '@/shared/hooks/useApiAction'
@@ -8,7 +9,7 @@ import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { tradesService, type Trade } from '../api/trades'
 import { LinkTabs } from '../components/LinkTabs'
 import { Pagination } from '../components/Pagination'
-import { TradeItem, type TradeAction } from '../components/TradeItem'
+import { TradeItem, TradeSkeleton, type TradeAction } from '../components/TradeItem'
 import { toInt, useUrlParams } from '../hooks/useUrlParams'
 import { tradeStatusLabel } from '../labels'
 import { paths } from '../routes/paths'
@@ -35,13 +36,16 @@ export function ShipTradesPage() {
   const query = useApiQuery(load)
 
   // The list is reloaded after an error too: a failed trade is closed by the backend (TRADE_FAILED).
-  const respond = useApiAction(async (tradeId: number, action: TradeAction) => {
-    try {
-      await tradesService.respond(tradeId, action)
-    } finally {
-      query.reload()
-    }
-  })
+  const respond = useApiAction(
+    async (tradeId: number, action: TradeAction) => {
+      try {
+        await tradesService.respond(tradeId, action)
+      } finally {
+        query.reload()
+      }
+    },
+    { trackPendingArgs: true },
+  )
 
   return (
     <div className={`column gap-m ${styles.page}`}>
@@ -68,25 +72,45 @@ export function ShipTradesPage() {
         </ButtonLink>
       </div>
 
-      {query.status === 'loading' && <output>Loading…</output>}
-      {query.errorMessage && <ErrorBox message={query.errorMessage} onRetry={query.reload} />}
-      {query.status === 'success' && (
-        <>
-          {query.data.items.length === 0 && <p className={styles.empty}>{status ? 'No trades with this status.' : direction === 'incoming' ? 'No trades received.' : 'No trades sent.'}</p>}
-
-          {respond.errorMessage && <ErrorBox message={respond.errorMessage} />}
-
-          <ul className={styles.list} aria-busy={query.refreshing || undefined} data-refreshing={query.refreshing || undefined}>
-            {pendingFirst(query.data.items).map((trade) => (
-              <li key={trade.id}>
-                <TradeItem trade={trade} onRespond={(action) => void respond.run(trade.id, action)} pending={respond.pending || query.refreshing} />
+      <Skeleton
+        loading={query.status === 'loading'}
+        label="Loading trades…"
+        className="column gap-m"
+        fallback={
+          <ul className={styles.list}>
+            {Array.from({ length: 3 }, (_, index) => (
+              <li key={index}>
+                <TradeSkeleton />
               </li>
             ))}
           </ul>
+        }
+      >
+        {query.refreshing && <LoadingStatus size="inline" label="Updating trades…" />}
+        {query.errorMessage && <ErrorBox message={query.errorMessage} onRetry={query.reload} />}
+        {query.status === 'success' && (
+          <>
+            {query.data.items.length === 0 && <p className={styles.empty}>{status ? 'No trades with this status.' : direction === 'incoming' ? 'No trades received.' : 'No trades sent.'}</p>}
 
-          <Pagination page={query.data.page} totalPages={query.data.totalPages} tone="ship" onChange={(next) => update({ page: next === 0 ? undefined : String(next) })} />
-        </>
-      )}
+            {respond.errorMessage && <ErrorBox message={respond.errorMessage} />}
+
+            <ul className={styles.list} aria-busy={query.refreshing || undefined} data-refreshing={query.refreshing || undefined}>
+              {pendingFirst(query.data.items).map((trade) => (
+                <li key={trade.id}>
+                  <TradeItem
+                    trade={trade}
+                    onRespond={(action) => void respond.run(trade.id, action)}
+                    pending={respond.pending || query.refreshing}
+                    pendingAction={respond.pendingArgs?.[0] === trade.id ? respond.pendingArgs[1] : undefined}
+                  />
+                </li>
+              ))}
+            </ul>
+
+            <Pagination page={query.data.page} totalPages={query.data.totalPages} tone="ship" onChange={(next) => update({ page: next === 0 ? undefined : String(next) })} />
+          </>
+        )}
+      </Skeleton>
     </div>
   )
 }
