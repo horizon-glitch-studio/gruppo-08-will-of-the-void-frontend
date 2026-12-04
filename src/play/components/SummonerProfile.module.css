@@ -59,7 +59,7 @@
   margin: 0;
 }
 
-@media (min-width: 37rem) {
+@media (min-width: 36rem) {
   .stats {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -159,7 +159,7 @@
   grid-area: 2 / 2;
 }
 
-@media (min-width: 37rem) {
+@media (min-width: 36rem) {
   .stats[data-standing] > .rate,
   .stats > .standing {
     grid-column: auto / span 2;
