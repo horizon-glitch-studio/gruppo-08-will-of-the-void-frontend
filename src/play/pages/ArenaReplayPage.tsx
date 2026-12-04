@@ -3,6 +3,7 @@ import { useParams } from 'react-router'
 import { arenaService } from '@/play/api/arena'
 import { cardsService } from '@/shared/api/cards'
 import { ErrorBox } from '@/shared/components/ErrorBox'
+import { LoadingStatus } from '@/shared/components/Loading'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import type { CardCatalog } from '../components/replay/replayCards'
 import { ReplayViewer } from '../components/replay/ReplayViewer'
@@ -31,7 +32,7 @@ export function ArenaReplayPage() {
   )
   const { status, data, errorMessage, reload } = useApiQuery(load)
 
-  if (status === 'loading') return <output>Loading the replay…</output>
+  if (status === 'loading') return <LoadingStatus label="Loading the replay…" />
   if (status === 'error') return <ErrorBox message={errorMessage} onRetry={reload} />
 
   const doc = readReplay(data.replay)

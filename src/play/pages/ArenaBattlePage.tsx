@@ -1,9 +1,10 @@
 import { useCallback, useEffect } from 'react'
 import { useParams } from 'react-router'
-import { arenaService } from '@/play/api/arena'
+import { arenaService, type BattleResult } from '@/play/api/arena'
 import { mockArenaEnabled, mockBattleResult } from '@/play/api/mock/arena'
 import { ButtonLink } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
+import { Skeleton, SkeletonBlock, SkeletonPanel } from '@/shared/components/Loading'
 import { Panel } from '@/shared/components/Panel'
 import { Stat } from '@/shared/components/Stat'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
@@ -37,63 +38,103 @@ export function ArenaBattlePage() {
     if (ranked && !sample) void reloadUser().catch(() => undefined)
   }, [ranked, reloadUser, sample])
 
-  if (status === 'loading') return <output>Loading…</output>
-  if (status === 'error') return <ErrorBox message={errorMessage} onRetry={reload} />
-
-  const isChallenger = result.challenger.player.id === user.id
-  const mine = isChallenger ? result.challenger : result.opponent
-  const theirs = isChallenger ? result.opponent : result.challenger
-  const outcome = battleOutcome(result.outcome, isChallenger)
-  const delta = mine.trophiesDelta
-
   return (
-    <section aria-labelledby="battle-verdict" className={`column gap-m ${styles.result}`}>
-      <Panel tone="arena" className={styles.panel}>
-        <div className="column gap-s">
-          <header className={styles.hero} data-outcome={outcome}>
-            <p className={styles.mode}>{battleModeLabel(result.mode)}</p>
-            <h2 id="battle-verdict">{verdict[outcome]}</h2>
-            <p className={styles.opponent}>vs. {theirs.player.username}</p>
-            <div className={styles.scores}>
-              <Stat label="Your Energy" value={mine.energy} />
-              <span className={styles.versus} aria-hidden="true">
-                VS
-              </span>
-              <Stat label="Opponent Energy" value={theirs.energy} />
-            </div>
-          </header>
-          <dl className={styles.facts}>
-            <div>
-              <dt>End reason</dt>
-              <dd>{result.endReason ? battleEndReasonLabel(result.endReason) : '–'}</dd>
-            </div>
-            <div>
-              <dt>Trophies</dt>
-              <dd>{ranked && delta !== null ? formatTrophyDelta(delta) : 'No change'}</dd>
-            </div>
-            <div>
-              <dt>Match rewards</dt>
-              <dd>{ranked ? 'Season participation recorded' : 'No Shards or Trophies'}</dd>
-            </div>
-          </dl>
-          <p className={styles.note}>{sample ? 'Sample battle result.' : 'Both Summoners started at 0 Energy. The server shuffled and simulated the match without player decisions.'}</p>
+    <Skeleton loading={status === 'loading'} label="Loading the battle result…" fallback={<BattleResultSkeleton />}>
+      {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
+      {status === 'success' && renderResult(result)}
+    </Skeleton>
+  )
+
+  function renderResult(battle: BattleResult) {
+    const isChallenger = battle.challenger.player.id === user.id
+    const mine = isChallenger ? battle.challenger : battle.opponent
+    const theirs = isChallenger ? battle.opponent : battle.challenger
+    const outcome = battleOutcome(battle.outcome, isChallenger)
+    const delta = mine.trophiesDelta
+
+    return (
+      <section aria-labelledby="battle-verdict" className={`column gap-m ${styles.result}`}>
+        <Panel tone="arena" className={styles.panel}>
+          <div className="column gap-s">
+            <header className={styles.hero} data-outcome={outcome}>
+              <p className={styles.mode}>{battleModeLabel(battle.mode)}</p>
+              <h2 id="battle-verdict">{verdict[outcome]}</h2>
+              <p className={styles.opponent}>vs. {theirs.player.username}</p>
+              <div className={styles.scores}>
+                <Stat label="Your Energy" value={mine.energy} />
+                <span className={styles.versus} aria-hidden="true">
+                  VS
+                </span>
+                <Stat label="Opponent Energy" value={theirs.energy} />
+              </div>
+            </header>
+            <dl className={styles.facts}>
+              <div>
+                <dt>End reason</dt>
+                <dd>{battle.endReason ? battleEndReasonLabel(battle.endReason) : '–'}</dd>
+              </div>
+              <div>
+                <dt>Trophies</dt>
+                <dd>{ranked && delta !== null ? formatTrophyDelta(delta) : 'No change'}</dd>
+              </div>
+              <div>
+                <dt>Match rewards</dt>
+                <dd>{ranked ? 'Season participation recorded' : 'No Shards or Trophies'}</dd>
+              </div>
+            </dl>
+            <p className={styles.note}>{sample ? 'Sample battle result.' : 'Both Summoners started at 0 Energy. The server shuffled and simulated the match without player decisions.'}</p>
+          </div>
+        </Panel>
+        <div className={`row gap-s ${styles.actions}`}>
+          {!sample && (
+            <ButtonLink to={paths.replay(battleId)} variant="primary" tone="arena">
+              Watch replay
+            </ButtonLink>
+          )}
+          {ranked && (
+            <ButtonLink to={paths.leaderboard} tone="arena">
+              View leaderboard
+            </ButtonLink>
+          )}
+          <ButtonLink to={paths.battleHistory} tone="arena">
+            Battle history
+          </ButtonLink>
         </div>
-      </Panel>
+      </section>
+    )
+  }
+}
+
+function BattleResultSkeleton() {
+  return (
+    <div className={`column gap-m ${styles.result}`}>
+      <SkeletonPanel className={styles.panel}>
+        <div className="column gap-s">
+          <div className={styles.hero}>
+            <SkeletonBlock width="7rem" />
+            <SkeletonBlock shape="heading" width="min(100%, 22rem)" />
+            <SkeletonBlock width="7rem" />
+            <div className={styles.scores}>
+              <SkeletonBlock shape="control" width="6rem" />
+              <SkeletonBlock width="1.5rem" />
+              <SkeletonBlock shape="control" width="6rem" />
+            </div>
+          </div>
+          <div className={styles.facts}>
+            {['reason', 'trophies', 'rewards'].map((fact) => (
+              <div className="column gap-xs" key={fact}>
+                <SkeletonBlock width="5rem" />
+                <SkeletonBlock width="7rem" />
+              </div>
+            ))}
+          </div>
+          <SkeletonBlock width="65%" />
+        </div>
+      </SkeletonPanel>
       <div className={`row gap-s ${styles.actions}`}>
-        {!sample && (
-          <ButtonLink to={paths.replay(battleId)} variant="primary" tone="arena">
-            Watch replay
-          </ButtonLink>
-        )}
-        {ranked && (
-          <ButtonLink to={paths.leaderboard} tone="arena">
-            View leaderboard
-          </ButtonLink>
-        )}
-        <ButtonLink to={paths.battleHistory} tone="arena">
-          Battle history
-        </ButtonLink>
+        <SkeletonBlock shape="button" width="8rem" />
+        <SkeletonBlock shape="button" width="8rem" />
       </div>
-    </section>
+    </div>
   )
 }
