@@ -30,7 +30,7 @@ export function PlayerLoginForm({ login, pending, errorMessage, fieldErrors }: P
         <Field name="identifier" label="Summoner name or email" placeholder="name@example.com" autoComplete="username" autoCapitalize="none" required error={fieldErrors.identifier} />
         <Field name="password" label="Password" placeholder="Enter your password" type="password" autoComplete="current-password" required error={fieldErrors.password} />
         {errorMessage && <ErrorBox message={errorMessage} />}
-        <Button className={styles.submit} variant="primary" type="submit" disabled={pending}>
+        <Button className={styles.submit} variant="primary" type="submit" disabled={pending} pending={pending}>
           {pending ? 'Logging in…' : 'Log in'}
         </Button>
       </form>

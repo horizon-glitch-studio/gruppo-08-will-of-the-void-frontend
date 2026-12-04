@@ -6,6 +6,7 @@ import { apiErrorMessage } from '@/shared/api/error-message'
 import { usersService, type CurrentUser } from '@/shared/api/users'
 import { CurrentUserContext } from '@/shared/hooks/useCurrentUser'
 import { ErrorBox } from './ErrorBox'
+import { LoadingStatus } from './Loading'
 
 /** Least time between two checks of the session when the tab comes back into view. */
 const RECHECK_MS = 60_000
@@ -75,7 +76,7 @@ export function RequireAuth({ requiredRole }: { requiredRole?: PlayerRole }) {
   const login = <Navigate to="/login" state={{ returnTo: `${pathname}${search}${hash}` }} replace />
 
   if (session === null) return login
-  if (result?.session !== session || result.attempt !== attempt) return <output className="h3 screen-center">Checking your session…</output>
+  if (result?.session !== session || result.attempt !== attempt) return <LoadingStatus size="screen" label="Checking your session…" />
   if ('error' in result) {
     return (
       <main>

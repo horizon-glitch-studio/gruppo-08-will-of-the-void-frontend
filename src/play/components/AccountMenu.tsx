@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { authService } from '@/shared/api/auth'
 import { Button } from '@/shared/components/Button'
 import { Drawer } from '@/shared/components/Drawer'
+import { LoadingStatus } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
@@ -40,7 +41,7 @@ export function AccountMenu() {
 
         <section aria-labelledby="notifications-title" className="column gap-xs">
           <h3 id="notifications-title">Notifications</h3>
-          {notifications.status === 'loading' && <output>Loading…</output>}
+          {notifications.status === 'loading' && <LoadingStatus size="inline" label="Loading notifications…" />}
           {notifications.status === 'error' && <ErrorBox message={notifications.errorMessage} onRetry={notifications.reload} />}
           {notifications.status === 'success' &&
             (notifications.data.length === 0 ? (
@@ -55,7 +56,7 @@ export function AccountMenu() {
         </section>
 
         <div className="column gap-xs">
-          <Button onClick={() => void logout.run()} disabled={logout.pending} icon={<SignOutIcon size={20} weight="bold" />}>
+          <Button onClick={() => void logout.run()} disabled={logout.pending} pending={logout.pending} icon={<SignOutIcon size={20} weight="bold" />}>
             {logout.pending ? 'Logging out…' : 'Log out'}
           </Button>
           {logout.errorMessage && <ErrorBox message={logout.errorMessage} />}

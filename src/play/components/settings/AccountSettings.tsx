@@ -25,7 +25,7 @@ export function AccountSettings() {
         Account
       </h2>
       <div className={`row gap-s ${styles.actions}`}>
-        <Button icon={<SignOutIcon size={20} weight="bold" />} disabled={logout.pending} onClick={() => void logout.run()}>
+        <Button icon={<SignOutIcon size={20} weight="bold" />} disabled={logout.pending} pending={logout.pending} onClick={() => void logout.run()}>
           {logout.pending ? 'Logging out…' : 'Log out'}
         </Button>
         <Button
@@ -78,7 +78,7 @@ function DeleteAccountModal({ open, onClose }: { open: boolean; onClose: () => v
         {remove.errorMessage && Object.keys(remove.fieldErrors).length === 0 && <ErrorBox message={remove.errorMessage} />}
         <div className={`row gap-s ${styles.actions}`}>
           <Button onClick={onClose}>Keep my account</Button>
-          <Button tone="danger" variant="primary" type="submit" disabled={remove.pending}>
+          <Button tone="danger" variant="primary" type="submit" disabled={remove.pending} pending={remove.pending}>
             {remove.pending ? 'Deleting…' : 'Delete account'}
           </Button>
         </div>

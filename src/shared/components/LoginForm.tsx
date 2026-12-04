@@ -2,6 +2,7 @@ import type { FormEvent } from 'react'
 import { useFormErrorFocus } from '../hooks/useFormErrorFocus'
 import { ErrorBox } from './ErrorBox'
 import { Field } from './Field'
+import { VoidSpinner } from './Loading'
 
 interface LoginFormProps {
   login: (identifier: string, password: string) => Promise<void>
@@ -27,8 +28,9 @@ export function LoginForm({ login, pending, errorMessage, fieldErrors, roleDenie
       <Field name="identifier" label="Username or email" autoComplete="username" required error={fieldErrors.identifier} />
       <Field name="password" label="Password" type="password" autoComplete="current-password" required error={fieldErrors.password} />
       <div>
-        <button type="submit" disabled={pending}>
-          {pending ? 'Please wait…' : 'Log in'}
+        <button type="submit" disabled={pending} aria-busy={pending || undefined}>
+          {pending && <VoidSpinner />}
+          {pending ? ' Please wait…' : 'Log in'}
         </button>
       </div>
       {errorMessage && <ErrorBox message={errorMessage} />}

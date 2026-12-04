@@ -61,7 +61,7 @@ export function PasswordSettings() {
         {change.errorMessage && Object.keys(change.fieldErrors).length === 0 && <ErrorBox message={change.errorMessage} />}
         <output className={styles.hint}>{change.success ? 'Password changed. Other devices will need to log in again.' : ''}</output>
         <div>
-          <Button variant="primary" type="submit" disabled={change.pending}>
+          <Button variant="primary" type="submit" disabled={change.pending} pending={change.pending}>
             {change.pending ? 'Changing password…' : 'Change password'}
           </Button>
         </div>

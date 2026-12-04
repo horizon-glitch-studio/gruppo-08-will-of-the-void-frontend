@@ -35,7 +35,7 @@ export function AuthForgotPasswordPage() {
         <form ref={formRef} className="column gap-s" onSubmit={submit}>
           <Field name="email" label="Email" placeholder="name@example.com" type="email" autoComplete="email" autoCapitalize="none" maxLength={255} required error={fieldErrors.email} />
           {errorMessage && <ErrorBox message={errorMessage} />}
-          <Button className={styles.submit} variant="primary" type="submit" disabled={pending}>
+          <Button className={styles.submit} variant="primary" type="submit" disabled={pending} pending={pending}>
             {pending ? 'Sending…' : 'Send reset link'}
           </Button>
         </form>

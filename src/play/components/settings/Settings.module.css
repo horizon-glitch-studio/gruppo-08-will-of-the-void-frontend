@@ -23,7 +23,8 @@
   padding-block-start: 0;
 }
 
-.switch > p {
+.switch > p,
+.skeletonHint {
   grid-column: 1 / -1;
 }
 
