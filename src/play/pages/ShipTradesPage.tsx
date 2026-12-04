@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import { PlusIcon } from '@phosphor-icons/react'
 import { ButtonLink } from '@/shared/components/Button'
-import { LoadingStatus, Skeleton } from '@/shared/components/Loading'
+import { Skeleton } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Field } from '@/shared/components/Field'
 import { useApiAction } from '@/shared/hooks/useApiAction'
@@ -86,7 +86,6 @@ export function ShipTradesPage() {
           </ul>
         }
       >
-        {query.refreshing && <LoadingStatus size="inline" label="Updating trades…" />}
         {query.errorMessage && <ErrorBox message={query.errorMessage} onRetry={query.reload} />}
         {query.status === 'success' && (
           <>

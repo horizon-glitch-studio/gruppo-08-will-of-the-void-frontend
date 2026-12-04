@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { useParams } from 'react-router'
-import { LoadingStatus, Skeleton } from '@/shared/components/Loading'
+import { Skeleton } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
@@ -36,7 +36,6 @@ export function ShipTradeDetailPage() {
   return (
     <div className="column gap-m">
       <Skeleton loading={query.status === 'loading'} label="Loading trade details…" className="column gap-m" fallback={<TradeSkeleton detail />}>
-        {refreshing && <LoadingStatus size="inline" label="Updating trade…" />}
         {query.errorMessage && <ErrorBox message={query.errorMessage} onRetry={query.reload} />}
         {respond.errorMessage && <ErrorBox message={respond.errorMessage} />}
         {trade && (

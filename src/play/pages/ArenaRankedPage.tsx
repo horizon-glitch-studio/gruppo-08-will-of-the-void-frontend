@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router'
 import { arenaService, opponentClosed } from '@/play/api/arena'
 import { decksService } from '@/play/api/decks'
 import { Button, ButtonLink } from '@/shared/components/Button'
-import { LoadingStatus, Skeleton } from '@/shared/components/Loading'
+import { Skeleton } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Modal } from '@/shared/components/Modal'
 import { Panel } from '@/shared/components/Panel'
@@ -157,7 +157,6 @@ export function ArenaRankedPage() {
         ) : (
           <NoValidDeck />
         )}
-        {updatingDefense && <LoadingStatus size="inline" label="Updating defense…" />}
         {setDefense.errorMessage && <ErrorBox message={setDefense.errorMessage} />}
 
         {shieldUntil && (

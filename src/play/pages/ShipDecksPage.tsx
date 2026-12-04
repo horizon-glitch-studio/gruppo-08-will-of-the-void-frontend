@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { cardsService } from '@/shared/api/cards'
 import { Button, ButtonLink } from '@/shared/components/Button'
-import { LoadingStatus, Skeleton, SkeletonBlock, SkeletonPanel } from '@/shared/components/Loading'
+import { Skeleton, SkeletonBlock, SkeletonPanel } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Field } from '@/shared/components/Field'
 import { Modal } from '@/shared/components/Modal'
@@ -97,8 +97,6 @@ export function ShipDecksPage() {
                 </ButtonLink>
               )}
             </div>
-
-            {refreshing && <LoadingStatus size="inline" label="Updating decks…" />}
             <p ref={countRef} tabIndex={-1} className={styles.count}>
               {maxDecks !== undefined ? `${data.length} / ${maxDecks} decks` : `${data.length} decks`}
             </p>

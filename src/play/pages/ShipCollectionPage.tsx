@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import { cardsService } from '@/shared/api/cards'
-import { LoadingStatus, Skeleton, SkeletonBlock, SkeletonCards } from '@/shared/components/Loading'
+import { Skeleton, SkeletonBlock, SkeletonCards } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { CardFace } from '@/shared/components/card/CardFace'
 import { formatDate, formatDateTime } from '@/shared/dates'
@@ -115,8 +115,6 @@ export function ShipCollectionPage() {
           error={gameData.status === 'error' ? 'Filters could not be loaded.' : undefined}
         />
       )}
-
-      {!archive && gameData.status === 'loading' && <LoadingStatus size="inline" label="Loading faction and rarity options…" />}
       <Skeleton
         loading={status === 'loading'}
         label={archive ? 'Loading Archive…' : 'Loading cards…'}
@@ -128,7 +126,6 @@ export function ShipCollectionPage() {
           </div>
         }
       >
-        {refreshing && <LoadingStatus size="inline" label={archive ? 'Updating Archive…' : 'Updating cards…'} />}
         {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
 
         {status === 'success' && data.kind === 'collection' && (
@@ -141,7 +138,7 @@ export function ShipCollectionPage() {
             {visible.length === 0 && <p className={styles.empty}>{owned.length === 0 && !hasFilters ? 'You have no cards yet. Open a pack in the Shop.' : 'No cards match these filters.'}</p>}
 
             {shown.length > 0 && (
-              <ul className={styles.grid}>
+              <ul className={styles.grid} aria-busy={refreshing || undefined} data-refreshing={refreshing || undefined}>
                 {shown.map((item) => {
                   const left = item.expiresAt !== null && new Date(item.expiresAt).getTime() < now
                   return (
@@ -188,7 +185,7 @@ export function ShipCollectionPage() {
             {data.result.items.length === 0 && <p className={styles.empty}>No Wanderer has left your Ship yet.</p>}
 
             {data.result.items.length > 0 && (
-              <ul className={styles.grid}>
+              <ul className={styles.grid} aria-busy={refreshing || undefined} data-refreshing={refreshing || undefined}>
                 {data.result.items.map((item) => (
                   <li key={item.id} className={styles.item} data-left>
                     <CardFace card={item.card} headingLevel={2} sizes={CARD_SIZES} />
