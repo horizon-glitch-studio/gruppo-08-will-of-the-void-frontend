@@ -1,6 +1,7 @@
 import { PencilSimpleIcon, PlusIcon, ShieldIcon, TrashIcon } from '@phosphor-icons/react'
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { cardImage, CARD_IMAGE_SIZE } from '@/shared/api/card-images'
 import { cardsService } from '@/shared/api/cards'
 import { Button, ButtonLink } from '@/shared/components/Button'
 import { Skeleton, SkeletonBlock, SkeletonPanel, SkeletonText, SkeletonList } from '@/shared/components/Loading'
@@ -11,6 +12,7 @@ import { Panel } from '@/shared/components/Panel'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { decksService, type Deck } from '../api/decks'
+import { deckCover } from '../cardSort'
 import { DeckStatusIcon } from '../components/DeckStatusIcon'
 import { deckErrorText, deckStatusLabel } from '../labels'
 import { paths } from '../routes/paths'
@@ -110,9 +112,13 @@ export function ShipDecksPage() {
 
             <ul className={styles.list} aria-busy={refreshing || undefined} data-refreshing={refreshing || undefined}>
               {decks.map((deck) => {
+                const cover = deckCover(deck.cards, deck.coverCardId)
+                const image = cover && cardImage(cover.imageUrl)
                 return (
                   <li key={deck.id}>
                     <Panel as="article" id={`deck-panel-${deck.id}`} tabIndex={-1} tone="ship" className={styles.deck} aria-labelledby={`deck-${deck.id}`}>
+                      {/* Cover art on the left, decorative: an empty deck or a card without image leaves the space empty */}
+                      <span className={styles.cover}>{image && <img src={image.src} srcSet={image.srcSet} sizes="7rem" {...CARD_IMAGE_SIZE} alt="" loading="lazy" decoding="async" />}</span>
                       <div className={styles.head}>
                         <h2 id={`deck-${deck.id}`} className={styles.name}>
                           {deck.name}
@@ -202,6 +208,7 @@ function DeckListSkeleton() {
       <SkeletonText className={styles.count} width="6rem" />
       <SkeletonList count={3} className={styles.list}>
         <SkeletonPanel className={styles.deck}>
+          <span className={styles.cover} data-skeleton />
           <div className={styles.head}>
             <SkeletonText as="h2" className={styles.name} width="12rem" />
           </div>

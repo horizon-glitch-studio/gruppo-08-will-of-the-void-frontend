@@ -1,3 +1,4 @@
+import { Field } from '@/shared/components/Field'
 import { LoadingStatus } from '@/shared/components/Loading'
 import { useId } from 'react'
 import type { Card } from '@/shared/api/cards'
@@ -61,6 +62,20 @@ export function CardRows({ rows, collection = false, onChange, labelledBy }: { r
         <CardRow key={row.card.id} row={row} collection={collection} onChange={(copies) => onChange(row.card.id, copies)} />
       ))}
     </ul>
+  )
+}
+
+/** Choice of the deck cover among its cards, in the order of the deck. The first option, null, is the default cover (see deckCover). */
+export function CoverSelect({ rows, value, onChange }: { rows: Row[]; value: number | null; onChange: (cardId: number | null) => void }) {
+  return (
+    <Field as="select" label="Cover" value={value ?? ''} onChange={(event) => onChange(event.target.value === '' ? null : Number(event.target.value))}>
+      <option value="">Default (rarest)</option>
+      {rows.map(({ card }) => (
+        <option key={card.id} value={card.id}>
+          {card.name}
+        </option>
+      ))}
+    </Field>
   )
 }
 
