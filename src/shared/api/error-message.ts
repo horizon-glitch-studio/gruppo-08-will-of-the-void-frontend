@@ -41,6 +41,8 @@ const messages: Record<string, string> = {
 const detailMessages: Record<string, (details: Record<string, unknown>) => string | undefined> = {
   ATTACK_LIMIT_REACHED: ({ limit }) =>
     typeof limit === 'number' ? `You already attacked this Summoner ${limit === 1 ? 'once' : `${limit} times`} in the last 24 hours, the most allowed. Choose another opponent.` : undefined,
+  CHALLENGE_INBOX_FULL: ({ limit }) =>
+    typeof limit === 'number' ? `This Summoner already has ${limit === 1 ? '1 challenge' : `${limit} challenges`} waiting for an answer, the most allowed. Try again later.` : undefined,
 }
 
 const fieldMessages: Record<string, string> = {
