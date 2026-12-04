@@ -1,4 +1,6 @@
+import { useEffect, useRef } from 'react'
 import { CardsIcon, FlagCheckeredIcon, ScalesIcon, SkullIcon, StackIcon } from '@phosphor-icons/react'
+import { usePrefersReducedMotion } from '@/shared/hooks/usePrefersReducedMotion'
 import { describeEvent, type BattleViewer, type PlaybackEvent, type Side } from '../../replay'
 import { EventText } from './EventText'
 import styles from './ReplayLog.module.css'
@@ -46,15 +48,57 @@ function byClash(events: PlaybackEvent[]) {
   return groups
 }
 
+/** The nearest box that scrolls on its own (the side panel or the drawer); none when the log is part of the page. */
+function scrollBox(element: HTMLElement) {
+  for (let box = element.parentElement; box; box = box.parentElement) {
+    if (['auto', 'scroll'].includes(getComputedStyle(box).overflowY)) return box
+  }
+  return undefined
+}
+
+/** Scrolls the box of the log, never the page, just enough to show the last event of the current step. */
+function revealCurrent(list: HTMLElement, behavior: ScrollBehavior) {
+  const item = Array.from(list.querySelectorAll<HTMLElement>('[aria-current]')).at(-1)
+  const box = scrollBox(list)
+  if (!item || !box) return
+  const itemRect = item.getBoundingClientRect()
+  const boxRect = box.getBoundingClientRect()
+  if (itemRect.top < boxRect.top) box.scrollBy({ top: itemRect.top - boxRect.top, behavior })
+  else if (itemRect.bottom > boxRect.bottom) box.scrollBy({ top: itemRect.bottom - boxRect.bottom, behavior })
+}
+
 /**
  * Event log: the events shown so far, grouped by clash, on a timeline with a mark for each event
  * (its kind, or the round number). The events of the current step are marked.
+ * The log follows the current step inside its box: it scrolls to it at each step (at once with reduced motion), and when the panel or drawer opens.
  */
 export function ReplayLog({ doc, events, mine, current }: ReplayLogProps) {
-  if (events.length === 0) return <p>No events yet. Press play to start the replay.</p>
+  const list = useRef<HTMLOListElement>(null)
+  const reduceMotion = usePrefersReducedMotion()
+  const step = current.at(-1)?.sequence
+  const empty = events.length === 0
+
+  useEffect(() => {
+    if (step !== undefined && list.current) revealCurrent(list.current, reduceMotion ? 'instant' : 'smooth')
+  }, [step, reduceMotion])
+
+  // A closed panel or drawer has no size: when it opens (its width goes from 0), the log is already on the current step
+  useEffect(() => {
+    const element = list.current
+    if (empty || !element) return
+    let width = element.offsetWidth
+    const observer = new ResizeObserver(() => {
+      if (width === 0 && element.offsetWidth > 0) revealCurrent(element, 'instant')
+      width = element.offsetWidth
+    })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [empty])
+
+  if (empty) return <p>No events yet. Press play to start the replay.</p>
 
   return (
-    <ol className={styles.clashes}>
+    <ol ref={list} className={styles.clashes}>
       {byClash(events).map((group) => (
         <li key={group.events[0].sequence}>
           <h3 className={styles.clash}>{group.clash === undefined ? 'End of the battle' : `Clash ${group.clash}`}</h3>
