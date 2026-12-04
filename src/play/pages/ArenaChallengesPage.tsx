@@ -1,8 +1,10 @@
 import { HourglassMediumIcon, SwordIcon } from '@phosphor-icons/react'
-import { useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { arenaService } from '@/play/api/arena'
 import { decksService } from '@/play/api/decks'
+import { apiErrorMessage } from '@/shared/api/error-message'
+import { usersService } from '@/shared/api/users'
 import { Button } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Panel } from '@/shared/components/Panel'
@@ -10,6 +12,7 @@ import { formatDateTime } from '@/shared/dates'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
+import { applyPreferences } from '@/shared/preferences'
 import type { Battle } from '../api/arena'
 import { DeckSelect } from '../components/DeckSelect'
 import { battleModeLabel } from '../labels'
@@ -26,7 +29,80 @@ async function load(signal: AbortSignal) {
   return { battles, decks, now: Date.now() }
 }
 
-/** Challenges screen: challenges waiting for an answer, received and sent. */
+/**
+ * Automatic defense switch, saved to the account settings (GET/PATCH /users/me/settings) like the switches in Settings.
+ * Every answer goes to applyPreferences, so the settings kept for the whole platform stay the ones the server has.
+ * The switch moves at once; saves run one at a time, and if one fails the switch goes back and says so.
+ */
+function AutomaticDefenseSwitch() {
+  const id = useId()
+  const query = useApiQuery(usersService.getSettings)
+  const [shown, setShown] = useState<boolean>()
+  const [status, setStatus] = useState<{ saved: true } | { error: string }>()
+  // Last value the server confirmed, and the first error since the last answer shown
+  const confirmed = useRef<boolean>(undefined)
+  const failure = useRef<string>(undefined)
+  const queue = useRef(Promise.resolve())
+  const latest = useRef(0)
+  const checked = shown ?? query.data?.automaticDefense
+
+  // The account may have changed on another device since the platform loaded the settings
+  useEffect(() => {
+    if (query.data) applyPreferences(query.data)
+  }, [query.data])
+
+  function toggle(value: boolean) {
+    const request = ++latest.current
+    const loaded = query.data?.automaticDefense ?? value
+    setShown(value)
+    setStatus(undefined)
+    queue.current = queue.current.then(async () => {
+      try {
+        const settings = await usersService.updateSettings({ automaticDefense: value })
+        applyPreferences(settings)
+        confirmed.current = settings.automaticDefense
+      } catch (error) {
+        failure.current ??= apiErrorMessage(error)
+      }
+      if (request !== latest.current) return
+      setShown(confirmed.current ?? loaded)
+      setStatus(failure.current ? { error: failure.current } : { saved: true })
+      failure.current = undefined
+    })
+  }
+
+  if (query.status === 'loading') return <output>Loading…</output>
+  if (query.status === 'error') return <ErrorBox message={query.errorMessage} onRetry={query.reload} />
+
+  const saved = status !== undefined && 'saved' in status
+  return (
+    <Panel as="div" tone="arena">
+      <div className={styles.setting}>
+        <label htmlFor={id} className={styles.label}>
+          Automatic defense
+        </label>
+        <input
+          id={id}
+          type="checkbox"
+          // No aria-checked: the browser exposes the checked state of the native checkbox (ARIA in HTML)
+          // oxlint-disable-next-line jsx-a11y/role-has-required-aria-props
+          role="switch"
+          checked={checked}
+          aria-describedby={`${id}-hint`}
+          onChange={(event) => toggle(event.currentTarget.checked)}
+        />
+        <p id={`${id}-hint`} className={styles.hint}>
+          When off, Friend and Quick attacks always arrive here as challenges, even if you have a valid defense deck. Ranked is not affected.
+        </p>
+        {/* Always in the page, so screen readers read it when it changes. Hidden while empty, so it takes no room */}
+        <output className={saved ? styles.hint : 'visually-hidden'}>{saved ? 'Saved to your account.' : ''}</output>
+        {status && 'error' in status && <ErrorBox message={status.error} />}
+      </div>
+    </Panel>
+  )
+}
+
+/** Challenges screen: the automatic defense switch, then the challenges waiting for an answer, received and sent. */
 export function ArenaChallengesPage() {
   const navigate = useNavigate()
   const { user, reload: reloadUser } = useCurrentUser()
@@ -82,6 +158,8 @@ export function ArenaChallengesPage() {
     <div className="column gap-m">
       {/* A failed reload keeps the old data on screen: the error is shown here, above the lists. */}
       {errorMessage && <ErrorBox message={errorMessage} onRetry={reload} />}
+
+      <AutomaticDefenseSwitch />
 
       <section aria-labelledby="received-challenges" className="column gap-s">
         <h2 id="received-challenges" className="h3">
