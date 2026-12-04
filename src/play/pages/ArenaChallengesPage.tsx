@@ -1,6 +1,236 @@
-import { PagePlaceholder } from '../components/PagePlaceholder'
+import { HourglassMediumIcon, SwordIcon } from '@phosphor-icons/react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { arenaService } from '@/play/api/arena'
+import { decksService } from '@/play/api/decks'
+import { apiErrorMessage } from '@/shared/api/error-message'
+import { usersService } from '@/shared/api/users'
+import { Button } from '@/shared/components/Button'
+import { ErrorBox } from '@/shared/components/ErrorBox'
+import { Panel } from '@/shared/components/Panel'
+import { formatDateTime } from '@/shared/dates'
+import { useApiAction } from '@/shared/hooks/useApiAction'
+import { useApiQuery } from '@/shared/hooks/useApiQuery'
+import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
+import { applyPreferences } from '@/shared/preferences'
+import type { Battle } from '../api/arena'
+import { DeckSelect } from '../components/DeckSelect'
+import { battleModeLabel } from '../labels'
+import { paths } from '../routes/paths'
+import { timeUntil } from '../timeLeft'
+import styles from './ArenaChallengesPage.module.css'
 
-/** Challenges screen. */
+/**
+ * Loads the pending challenges and the decks of the Summoner. Declared outside the component so the function stays stable.
+ * now is the time of the answer: the expiry times count from the last load.
+ */
+async function load(signal: AbortSignal) {
+  const [battles, decks] = await Promise.all([arenaService.history({ status: 'PENDING', size: 50 }, signal), decksService.list(signal)])
+  return { battles, decks, now: Date.now() }
+}
+
+/**
+ * Automatic defense switch, saved to the account settings (GET/PATCH /users/me/settings) like the switches in Settings.
+ * Every answer goes to applyPreferences, so the settings kept for the whole platform stay the ones the server has.
+ * The switch moves at once; saves run one at a time, and if one fails the switch goes back and says so.
+ */
+function AutomaticDefenseSwitch() {
+  const id = useId()
+  const query = useApiQuery(usersService.getSettings)
+  const [shown, setShown] = useState<boolean>()
+  const [status, setStatus] = useState<{ saved: true } | { error: string }>()
+  // Last value the server confirmed, and the first error since the last answer shown
+  const confirmed = useRef<boolean>(undefined)
+  const failure = useRef<string>(undefined)
+  const queue = useRef(Promise.resolve())
+  const latest = useRef(0)
+  const checked = shown ?? query.data?.automaticDefense
+
+  // The account may have changed on another device since the platform loaded the settings
+  useEffect(() => {
+    if (query.data) applyPreferences(query.data)
+  }, [query.data])
+
+  function toggle(value: boolean) {
+    const request = ++latest.current
+    const loaded = query.data?.automaticDefense ?? value
+    setShown(value)
+    setStatus(undefined)
+    queue.current = queue.current.then(async () => {
+      try {
+        const settings = await usersService.updateSettings({ automaticDefense: value })
+        applyPreferences(settings)
+        confirmed.current = settings.automaticDefense
+      } catch (error) {
+        failure.current ??= apiErrorMessage(error)
+      }
+      if (request !== latest.current) return
+      setShown(confirmed.current ?? loaded)
+      setStatus(failure.current ? { error: failure.current } : { saved: true })
+      failure.current = undefined
+    })
+  }
+
+  if (query.status === 'loading') return <output>Loading…</output>
+  if (query.status === 'error') return <ErrorBox message={query.errorMessage} onRetry={query.reload} />
+
+  const saved = status !== undefined && 'saved' in status
+  return (
+    <Panel as="div" tone="arena">
+      <div className={styles.setting}>
+        <label htmlFor={id} className={styles.label}>
+          Automatic defense
+        </label>
+        <input
+          id={id}
+          type="checkbox"
+          // No aria-checked: the browser exposes the checked state of the native checkbox (ARIA in HTML)
+          // oxlint-disable-next-line jsx-a11y/role-has-required-aria-props
+          role="switch"
+          checked={checked}
+          aria-describedby={`${id}-hint`}
+          onChange={(event) => toggle(event.currentTarget.checked)}
+        />
+        <p id={`${id}-hint`} className={styles.hint}>
+          When off, Friend and Quick attacks always arrive here as challenges, even if you have a valid defense deck. Ranked is not affected.
+        </p>
+        {/* Always in the page, so screen readers read it when it changes. Hidden while empty, so it takes no room */}
+        <output className={saved ? styles.hint : 'visually-hidden'}>{saved ? 'Saved to your account.' : ''}</output>
+        {status && 'error' in status && <ErrorBox message={status.error} />}
+      </div>
+    </Panel>
+  )
+}
+
+/** Challenges screen: the automatic defense switch, then the challenges waiting for an answer, received and sent. */
 export function ArenaChallengesPage() {
-  return <PagePlaceholder />
+  const navigate = useNavigate()
+  const { user, reload: reloadUser } = useCurrentUser()
+  const { status, data, errorMessage, refreshing, reload } = useApiQuery(load)
+  // Deck chosen for each received challenge (battle id -> deck id). The first valid deck is used until the Summoner chooses.
+  const [chosen, setChosen] = useState<Record<number, number>>({})
+  // The challenge the last action was about, so its error appears next to it.
+  const [actingOn, setActingOn] = useState<number>()
+
+  const answer = useApiAction(async (action: 'accept' | 'reject' | 'cancel', battleId: number, deckId?: number) => {
+    setActingOn(battleId)
+    if (action === 'accept') {
+      if (deckId === undefined) return
+      // The match is played as soon as the challenge is accepted, so we go straight to its result.
+      const battle = await arenaService.accept(battleId, deckId)
+      await reloadUser()
+      await navigate(paths.battle(battle.id))
+      return
+    }
+    await arenaService.decline(battleId, action)
+    // The number of pending challenges in the Hub, Arena and Fight comes from /users/me: it must be read again too.
+    reload()
+    await reloadUser()
+  })
+
+  if (status === 'loading') return <output>Loading…</output>
+  if (status === 'error') return <ErrorBox message={errorMessage} onRetry={reload} />
+
+  const busy = answer.pending || refreshing
+  const validDecks = data.decks.filter((deck) => deck.status === 'VALID')
+  const received = data.battles.items.filter((battle) => battle.opponent.id === user.id)
+  const sent = data.battles.items.filter((battle) => battle.challenger.id === user.id)
+
+  /** Mode and expiry of a challenge on one muted line. The expiry is a relative time, or "Expired" once past, with the full date in the tooltip in the Summoner's time zone. */
+  const meta = (battle: Battle) => (
+    <p className={styles.meta}>
+      <span className={styles.item}>
+        <SwordIcon size={16} weight="bold" aria-hidden="true" />
+        {battleModeLabel(battle.mode)}
+      </span>
+      {battle.expiresAt && (
+        <span className={styles.item}>
+          <HourglassMediumIcon size={16} weight="bold" aria-hidden="true" />
+          <time dateTime={battle.expiresAt} title={formatDateTime(battle.expiresAt, user.timezone)}>
+            {new Date(battle.expiresAt).getTime() <= data.now ? 'Expired' : `Expires ${timeUntil(battle.expiresAt, data.now)}`}
+          </time>
+        </span>
+      )}
+    </p>
+  )
+
+  return (
+    <div className="column gap-m">
+      {/* A failed reload keeps the old data on screen: the error is shown here, above the lists. */}
+      {errorMessage && <ErrorBox message={errorMessage} onRetry={reload} />}
+
+      <AutomaticDefenseSwitch />
+
+      <section aria-labelledby="received-challenges" className="column gap-s">
+        <h2 id="received-challenges" className="h3">
+          Received
+        </h2>
+        {received.length === 0 ? (
+          <p>No challenges waiting for you.</p>
+        ) : (
+          <ul className="list-plain column gap-s" data-refreshing={refreshing || undefined} aria-busy={refreshing}>
+            {received.map((battle) => {
+              const deckId = chosen[battle.id] ?? validDecks[0]?.id
+              return (
+                <li key={battle.id}>
+                  <Panel as="div" tone="arena">
+                    <div className="column gap-s">
+                      <h3 className="h4">{battle.challenger.username}</h3>
+                      {meta(battle)}
+
+                      {/* Not having a valid deck is not an alarm: a normal text with a link, like in Ranked and Quick. */}
+                      {deckId === undefined ? (
+                        <p>
+                          You have no valid deck. <Link to={paths.decks}>Fix or create a deck</Link> to accept.
+                        </p>
+                      ) : (
+                        <DeckSelect label="Your deck" decks={validDecks} value={deckId} onChange={(id) => setChosen((previous) => ({ ...previous, [battle.id]: id }))} />
+                      )}
+
+                      <div className="row gap-s">
+                        <Button tone="arena" disabled={busy || deckId === undefined} onClick={() => deckId !== undefined && void answer.run('accept', battle.id, deckId)}>
+                          Accept<span className="visually-hidden"> challenge from {battle.challenger.username}</span>
+                        </Button>
+                        <Button tone="arena" disabled={busy} onClick={() => void answer.run('reject', battle.id)}>
+                          Reject<span className="visually-hidden"> challenge from {battle.challenger.username}</span>
+                        </Button>
+                      </div>
+
+                      {actingOn === battle.id && answer.errorMessage && <ErrorBox message={answer.errorMessage} />}
+                    </div>
+                  </Panel>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="sent-challenges" className="column gap-s">
+        <h2 id="sent-challenges" className="h3">
+          Sent
+        </h2>
+        {sent.length === 0 ? (
+          <p>You have no challenges waiting for an answer.</p>
+        ) : (
+          <ul className="list-plain column gap-s" data-refreshing={refreshing || undefined} aria-busy={refreshing}>
+            {sent.map((battle) => (
+              <li key={battle.id}>
+                <Panel as="div" tone="arena">
+                  <div className="column gap-s">
+                    <h3 className="h4">{battle.opponent.username}</h3>
+                    {meta(battle)}
+                    <Button tone="arena" disabled={busy} onClick={() => void answer.run('cancel', battle.id)}>
+                      Cancel<span className="visually-hidden"> challenge to {battle.opponent.username}</span>
+                    </Button>
+                    {actingOn === battle.id && answer.errorMessage && <ErrorBox message={answer.errorMessage} />}
+                  </div>
+                </Panel>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  )
 }

@@ -1,0 +1,39 @@
+/* Mode and expiry of a challenge: one muted line under the name, each with its icon. Wraps on narrow screens */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3xs) var(--space-2xs);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3xs);
+}
+
+/* Automatic defense: label and switch on one line, the hint, the status and the error under both */
+.setting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3xs) var(--space-m);
+}
+
+.setting > :not(label, input) {
+  grid-column: 1 / -1;
+}
+
+.label {
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}

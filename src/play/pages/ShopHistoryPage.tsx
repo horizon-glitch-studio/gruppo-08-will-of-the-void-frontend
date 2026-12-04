@@ -2,7 +2,8 @@ import { CurrencyEthIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import type { PageResponse } from '@/shared/api/queries'
-import { Skeleton, SkeletonBlock, VoidSpinner } from '@/shared/components/Loading'
+import { Button } from '@/shared/components/Button'
+import { Skeleton, SkeletonBlock } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { formatDateTime } from '@/shared/dates'
 import { useApiAction } from '@/shared/hooks/useApiAction'
@@ -59,15 +60,9 @@ function MoreButton({ list }: { list: { hasMore: boolean; loading: boolean; erro
     <div className="column gap-2xs">
       {list.errorMessage && <ErrorBox message={list.errorMessage} />}
       {list.hasMore && (
-        <button type="button" className={styles.more} disabled={list.loading} onClick={list.loadMore}>
-          {list.loading ? (
-            <>
-              <VoidSpinner /> Loading…
-            </>
-          ) : (
-            'Load more'
-          )}
-        </button>
+        <Button tone="shop" className={styles.more} disabled={list.loading} pending={list.loading} onClick={list.loadMore}>
+          {list.loading ? 'Loading…' : 'Load more'}
+        </Button>
       )}
     </div>
   )

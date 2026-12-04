@@ -85,7 +85,7 @@ export function ReplayCreature({ label, arena, catalog, revealDelay, hit, leavin
           <CardFace card={replayCard(arena.card, catalog)} stats={{ attack: arena.attack, defense: arena.defense }} description={false} loading="eager" sizes="20rem" />
         </DrawnCard>
         {/* Over the faded card, so it takes no line of its own */}
-        {arena.defeated && <p className={styles.defeated}>Defeated</p>}
+        {arena.defeated && <p className={`glass ${styles.defeated}`}>Defeated</p>}
         {/* Decorative: the sentence of the step and the DEF say it. Keyed by the round, so the number floats again at each one */}
         {hit && hit.damage > 0 && (
           <span key={hit.sequence} className={styles.damage} aria-hidden="true">

@@ -14,16 +14,19 @@ const CHANGE_EVENT = 'wotv:preferences'
 
 let version = 0
 
+/** The settings that change the page. Automatic defense is saved with them but changes only the Arena. */
+type AccessibilitySetting = Exclude<keyof Settings, 'automaticDefense'>
+
 const attributes = {
   reduceMotion: ['data-motion', 'reduced'],
   reduceTransparency: ['data-transparency', 'reduced'],
   showTextLabels: ['data-labels', 'text'],
-} as const satisfies Record<keyof Settings, readonly [string, string]>
+} as const satisfies Record<AccessibilitySetting, readonly [string, string]>
 
 /** Applies the settings to the page and remembers them; null removes them (log out, deleted account). */
 export function applyPreferences(settings: Settings | null) {
   const root = document.documentElement
-  for (const [key, [name, value]] of Object.entries(attributes) as [keyof Settings, readonly [string, string]][]) {
+  for (const [key, [name, value]] of Object.entries(attributes) as [AccessibilitySetting, readonly [string, string]][]) {
     if (settings?.[key]) root.setAttribute(name, value)
     else root.removeAttribute(name)
   }

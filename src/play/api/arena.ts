@@ -58,7 +58,8 @@ interface OpponentList {
   mode: MatchmakingMode
   generatedAt: string
   refreshAvailableAt: string
-  opponents: { position: number; opponent: PlayerRef; trophiesAtGeneration: number; orbit: Orbit; attacked: boolean; battleId: number | null }[]
+  /** trophies are the current ones, trophiesAtGeneration the ones when the list was made. avatar is the avatar key, as in the player profile. */
+  opponents: { position: number; opponent: PlayerRef; trophies: number; trophiesAtGeneration: number; avatar: string | null; orbit: Orbit; attacked: boolean; battleId: number | null }[]
 }
 
 /** A row of the current-season leaderboard. avatar is the avatar key, as in the player profile. */

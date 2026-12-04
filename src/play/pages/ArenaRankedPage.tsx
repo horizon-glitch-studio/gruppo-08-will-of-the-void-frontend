@@ -191,7 +191,7 @@ export function ArenaRankedPage() {
                   <div className="column gap-s">
                     <h3 className="h4">{entry.opponent.username}</h3>
                     <p>
-                      {entry.trophiesAtGeneration.toLocaleString('en-US')} Trophies · {orbitName(entry.orbit)}
+                      {entry.trophies.toLocaleString('en-US')} Trophies · {orbitName(entry.orbit)}
                     </p>
                     <Button
                       tone="arena"
