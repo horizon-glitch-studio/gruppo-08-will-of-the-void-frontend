@@ -5,14 +5,9 @@ import styles from './ShipDeckEditorPage.module.css'
 /** Placeholder of the deck editor, with its real labels, headings and buttons. showImages: the collection as cards or as rows, as the player chose. */
 export function ShipDeckEditorSkeleton({ showImages }: { showImages: boolean }) {
   return (
-    <div className="column gap-m">
-      <div className={styles.top}>
-        <div className={styles.name}>
-          <SkeletonField label="Deck name" />
-        </div>
-        <div className={styles.topSave}>
-          <SkeletonBlock shape="button" label="Save deck" />
-        </div>
+    <div className={`column gap-m ${styles.editor}`}>
+      <div className={styles.name}>
+        <SkeletonField label="Deck name" />
       </div>
       <div className={styles.layout}>
         <div className="column gap-s">
@@ -36,6 +31,7 @@ export function ShipDeckEditorSkeleton({ showImages }: { showImages: boolean }) 
           </SkeletonList>
         </div>
         <div className={styles.side}>
+          <SkeletonBlock shape="button" label="Save deck" />
           <SkeletonPanel className={styles.panel}>
             <div className="column gap-m">
               <SkeletonBlock width="10rem" />

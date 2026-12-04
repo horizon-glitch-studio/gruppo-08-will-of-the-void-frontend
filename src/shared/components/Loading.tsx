@@ -49,7 +49,7 @@ export function Skeleton({ loading, label, fallback, className, children }: { lo
 
 /**
  * One placeholder shape, sized like the element it stands for. width: any CSS length (default: the full width).
- * line: text, a pill as tall as the capitals. Use SkeletonText, which puts it in the real element (p, h2…) so it takes that line height. meter: a MeterBar track (meter-bar.css), same size. control: a form field. button: a Button outline. card: a card outline (card.css). image, avatar, switch: as named.
+ * line: text, a pill as tall as the capitals. Use SkeletonText, which puts it in the real element (p, h2…) so it takes that line height. meter: an empty MeterBar track (meter-bar.css). control: a form field. button: a Button outline. card: a card outline (card.css). image, avatar, switch: as named.
  * label (button only): the text of the real button when it is known, invisible, so the outline gets the real width.
  */
 export function SkeletonBlock({
@@ -77,7 +77,7 @@ export function SkeletonBlock({
   }
 
   if (shape === 'meter') {
-    return <span className={`meter-bar ${styles.meter}${className ? ` ${className}` : ''}`} style={style} />
+    return <span className={className ? `meter-bar ${className}` : 'meter-bar'} />
   }
 
   if (shape === 'card') {
