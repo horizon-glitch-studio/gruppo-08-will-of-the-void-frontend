@@ -21,15 +21,15 @@
   min-inline-size: 0;
 }
 
-/* Under the top bar while the page scrolls, as tall as the screen above the bottom bar; the log scrolls inside it */
+/*
+ * As tall as the Arena and the sentence beside it, never taller: its content does not count for the height (contain: size),
+ * so the replay stays above the bottom bar, and the log scrolls inside it
+ */
 .log {
   display: none;
-  position: sticky;
-  inset-block-start: calc(var(--header-height) + var(--space-s));
-  align-self: flex-start;
   flex: none;
   inline-size: 22rem;
-  max-block-size: calc(100dvh - var(--header-height) - 10rem);
+  contain: size;
   overflow-y: auto;
   padding: var(--space-s);
   border: 1px solid var(--color-border);
