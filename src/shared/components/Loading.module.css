@@ -1,0 +1,161 @@
+.spinner {
+  --void-size: 2rem;
+
+  display: inline-flex;
+  flex: none;
+  vertical-align: middle;
+}
+
+.spinner[data-size='section'] {
+  --void-size: 3.5rem;
+}
+
+.spinner[data-size='screen'] {
+  --void-size: clamp(5rem, 18vw, 8rem);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-text-muted);
+}
+
+.status[data-size='inline'] {
+  display: inline-flex;
+  font-size: var(--text-sm);
+}
+
+.status[data-size='screen'] {
+  min-block-size: 100svh;
+  justify-content: center;
+  flex-direction: column;
+  font-size: var(--text-h3);
+}
+
+.swap {
+  --_skeleton-surface: color-mix(in oklch, var(--color-skeleton) 34%, var(--color-bg));
+  --_skeleton-fade: 220ms;
+
+  position: relative;
+  min-inline-size: 0;
+}
+
+/* Once data arrives the placeholder leaves the layout immediately and fades in place. */
+.fallback {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: none;
+  opacity: 0;
+  overflow: clip;
+  pointer-events: none;
+  transition:
+    opacity var(--_skeleton-fade) ease-out,
+    display var(--_skeleton-fade) allow-discrete;
+}
+
+.fallback[data-loading] {
+  position: relative;
+  display: block;
+  opacity: 1;
+  overflow: visible;
+  transition: none;
+}
+
+.block {
+  display: block;
+  flex-shrink: 0;
+  inline-size: var(--skeleton-width, 100%);
+  max-inline-size: 100%;
+  block-size: 0.75em;
+  border-radius: var(--space-2xs);
+  background: linear-gradient(145deg, var(--color-skeleton-highlight), var(--color-skeleton));
+  animation: skeleton-pulse 1.8s ease-in-out infinite;
+}
+
+.block[data-shape='heading'] {
+  block-size: 1.25em;
+}
+
+.block[data-shape='control'],
+.block[data-shape='button'] {
+  block-size: 2.75rem;
+}
+
+.block[data-shape='button'] {
+  --_cut: 0.7rem;
+
+  clip-path: polygon(var(--_cut) 0, calc(100% - var(--_cut)) 0, 100% 50%, calc(100% - var(--_cut)) 100%, var(--_cut) 100%, 0 50%);
+}
+
+.block[data-shape='card'],
+.block[data-shape='image'],
+.block[data-shape='avatar'] {
+  block-size: auto;
+  aspect-ratio: 1;
+}
+
+.block[data-shape='card'] {
+  aspect-ratio: 2 / 3;
+  clip-path: polygon(6.25% 0, 93.75% 0, 100% 4.1667%, 100% 95.8333%, 93.75% 100%, 6.25% 100%, 0 95.8333%, 0 4.1667%);
+  border-radius: 0;
+  background:
+    linear-gradient(to bottom, transparent 9%, var(--color-skeleton-highlight) 9% 10%, transparent 10% 70%, var(--color-skeleton-highlight) 70% 71%, transparent 71%),
+    linear-gradient(145deg, var(--color-skeleton-highlight), var(--color-skeleton));
+}
+
+.block[data-shape='avatar'] {
+  border-radius: 50%;
+}
+
+.block[data-shape='switch'] {
+  position: relative;
+  inline-size: 2.75rem;
+  block-size: 1.5rem;
+  border-radius: 1rem;
+}
+
+.block[data-shape='switch']::before {
+  content: '';
+  position: absolute;
+  inset: 0.2rem auto 0.2rem 0.2rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--_skeleton-surface);
+}
+
+.panel:global(.panel) {
+  --_color: var(--color-skeleton);
+  --_color-end: var(--color-skeleton-highlight);
+  --_fill: var(--_skeleton-surface);
+
+  filter: none;
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.8;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fallback {
+    transition: none;
+  }
+
+  .block {
+    animation: none;
+  }
+}
+
+:global(:root[data-motion='reduced']) .fallback,
+:global(:root[data-motion='reduced']) .block {
+  animation: none;
+  transition: none;
+}

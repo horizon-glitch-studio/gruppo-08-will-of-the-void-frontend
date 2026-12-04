@@ -47,6 +47,8 @@
   /* ---------- Level 2: roles ---------- */
 
   /* Surfaces */
+  --color-skeleton: oklch(0.61 0.125 298);
+  --color-skeleton-highlight: oklch(0.71 0.115 301);
   --color-bg: var(--indigo-950);
   --color-surface: var(--indigo-900);
   --color-surface-raised: var(--indigo-800);

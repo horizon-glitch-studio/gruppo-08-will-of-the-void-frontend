@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { Link, type LinkProps } from 'react-router'
+import { VoidSpinner } from './Loading'
 import { Panel, type PanelShape, type Tone } from './Panel'
 
 /** Visual options shared by {@link Button} and {@link ButtonLink}. */
@@ -39,11 +40,12 @@ export function Button({
   className,
   children,
   type = 'button',
+  pending = false,
   ...props
-}: ButtonLookProps & ButtonHTMLAttributes<HTMLButtonElement>) {
+}: ButtonLookProps & ButtonHTMLAttributes<HTMLButtonElement> & { pending?: boolean }) {
   return (
-    <Panel as="button" inline type={type} className={buttonClass(className)} shape={shape} tone={tone} data-variant={variant} data-size={size} {...props}>
-      <Label icon={icon}>{children}</Label>
+    <Panel as="button" inline type={type} className={buttonClass(className)} shape={shape} tone={tone} data-variant={variant} data-size={size} aria-busy={pending || undefined} {...props}>
+      <Label icon={pending ? <VoidSpinner /> : icon}>{children}</Label>
     </Panel>
   )
 }

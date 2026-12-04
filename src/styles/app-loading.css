@@ -1,0 +1,29 @@
+@import './components/void-orbit.css';
+
+/* Rendered before the app bundles and their styles are ready. */
+body:has(#root > .app-loading) {
+  background: var(--color-bg, #090618);
+  margin: 0;
+}
+
+.app-loading {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.75rem;
+  min-block-size: 100svh;
+  color: var(--color-text, #eeeafa);
+  font:
+    1rem system-ui,
+    sans-serif;
+}
+
+.app-loading .void-orbit {
+  --void-size: clamp(5rem, 18vw, 8rem);
+}
+
+@media (scripting: none) {
+  .app-loading {
+    display: none;
+  }
+}

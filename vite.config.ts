@@ -95,9 +95,10 @@ const CARDS_BLOCK = /<!-- cards:([\w-]+) -->/g
 /**
  * Static pages: replaces `<!-- cards:ring -->` with the cards rendered by the React components (src/static/cards.tsx),
  * so the static site and the platform share one card markup and one stylesheet (card.css), with no React in the page.
+ * The play and admin entry points also get the shared Void scene before their JavaScript boots.
  * Dev: the running server loads the module. Build: a private server in SSR mode, with the same mode and env (image host).
  */
-function staticCards(): Plugin {
+function staticMarkup(): Plugin {
   let mode = 'development'
   let devServer: ViteDevServer | undefined
   let buildServer: Promise<ViteDevServer> | undefined
@@ -117,7 +118,7 @@ function staticCards(): Plugin {
     }))
 
   return {
-    name: 'static-cards',
+    name: 'static-markup',
     configResolved(config) {
       mode = config.mode
     },
@@ -128,6 +129,12 @@ function staticCards(): Plugin {
       // Before Vite resolves the asset URLs of the page: the card back image goes through the normal pipeline
       order: 'pre',
       async handler(html) {
+        if (html.includes('<!-- partial:app-loading -->')) {
+          const server = await loader()
+          const { renderAppOrbit } = (await server.ssrLoadModule('/src/static/app-orbit.tsx')) as { renderAppOrbit: () => string }
+          const markup = insertPartials('<!-- partial:app-loading -->').replace('<!-- app-orbit -->', () => renderAppOrbit())
+          html = html.replace('<!-- partial:app-loading -->', () => markup)
+        }
         if (!html.includes('<!-- cards:')) return html
         const server = await loader()
         const { renderCards } = (await server.ssrLoadModule('/src/static/cards.tsx')) as { renderCards: (block: string) => string }
@@ -225,7 +232,7 @@ function preloadFonts(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
   appType: 'mpa',
-  plugins: [react(), htmlPartials(), staticCards(), seo(), preloadFonts(), spaFallback(['/play', '/admin']), notFoundPage()],
+  plugins: [react(), htmlPartials(), staticMarkup(), seo(), preloadFonts(), spaFallback(['/play', '/admin']), notFoundPage()],
   resolve: {
     alias: { '@': resolve(root, 'src') },
   },
