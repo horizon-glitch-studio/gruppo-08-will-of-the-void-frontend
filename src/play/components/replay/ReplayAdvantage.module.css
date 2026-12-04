@@ -1,0 +1,28 @@
+/* The shared versus block (src/styles/components/versus.css), at the pace of the replay */
+.advantage {
+  --versus-duration: var(--replay-duration);
+
+  padding: var(--space-s) var(--space-m);
+}
+
+/* A pair whose creature left goes out downward and stays invisible; its factions do not lift or dim again */
+.advantage[data-state='out'] {
+  animation: go-out var(--replay-duration) ease-in forwards;
+}
+
+.advantage[data-state='out'] :global(.versus-card) {
+  animation: none;
+}
+
+@keyframes go-out {
+  to {
+    opacity: 0;
+    translate: 0 var(--space-s);
+  }
+}
+
+/* Icon only: the sentence under it names the factions (a faction the app does not know shows its name instead) */
+.faction {
+  min-inline-size: 3.5rem;
+  font-size: var(--text-sm);
+}

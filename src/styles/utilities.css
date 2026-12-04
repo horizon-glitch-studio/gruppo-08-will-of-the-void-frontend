@@ -179,3 +179,35 @@
   animation: none;
   opacity: 0.75;
 }
+
+/*
+ * Frosted glass behind text over an image (the replay background), as the description box of the cards (card.css), without border.
+ * The image shows through, blurred. Opaque with the reduce transparency setting or the system preference; more opaque without backdrop blur.
+ */
+.glass {
+  --_glass: hsl(250deg 60% 6% / 0.5);
+
+  border-radius: var(--radius-m);
+  background: var(--_glass);
+  backdrop-filter: blur(2px);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .glass {
+    --_glass: hsl(250deg 60% 6% / 0.9);
+  }
+}
+
+:root[data-transparency='reduced'] .glass {
+  --_glass: var(--color-bg);
+
+  backdrop-filter: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root:not([data-transparency='full']) .glass {
+    --_glass: var(--color-bg);
+
+    backdrop-filter: none;
+  }
+}

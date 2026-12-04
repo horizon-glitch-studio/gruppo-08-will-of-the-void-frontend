@@ -128,7 +128,7 @@
   }
 }
 
-@media (min-width: 51rem) {
+@media (min-width: 52rem) {
   .battle {
     grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.8fr) auto;
     grid-template-areas: 'identity score action';

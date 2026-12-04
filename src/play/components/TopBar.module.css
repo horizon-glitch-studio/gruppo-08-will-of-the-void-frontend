@@ -85,7 +85,7 @@
     display: contents;
   }
 
-  .bar[data-variant='player'] .end > .iconButton {
+  .bar[data-variant='player'] .end > .account {
     margin-inline-start: auto;
   }
 
@@ -114,17 +114,6 @@
   .stats > * {
     padding-inline: var(--space-2xs);
   }
-}
-
-.iconButton {
-  position: relative;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  padding: var(--space-3xs);
-  border: 0;
-  background: none;
-  cursor: pointer;
 }
 
 /* Badge over the corner of the account icon */

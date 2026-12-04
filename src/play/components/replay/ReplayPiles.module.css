@@ -1,0 +1,72 @@
+/* Draw pile and defeated pile side by side under the card, one under the other beside it; each with its count under it */
+.piles {
+  display: flex;
+  gap: var(--space-s);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3xs);
+}
+
+.count {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- Pile: the cards on one spot, each lower one a step right and down ---------- */
+
+/* Room right and below for the two lower cards */
+.pile {
+  --_step: 3px;
+
+  display: grid;
+  inline-size: 3.5rem;
+  padding-inline-end: calc(var(--_step) * 2);
+  padding-block-end: calc(var(--_step) * 2);
+}
+
+.card,
+.slot {
+  grid-area: 1 / 1;
+}
+
+.card {
+  translate: calc(var(--_depth) * var(--_step)) calc(var(--_depth) * var(--_step));
+}
+
+/* Defeated pile: a new card settles from a little larger and fades in, after the creature has faded out of the Arena */
+.pile[data-arrive] .card {
+  animation: arrive var(--replay-duration) var(--ease-out) var(--replay-duration) backwards;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    scale: 1.15;
+  }
+}
+
+/* No card in the pile: its outline keeps the place, as thick as the frame of a card this small */
+.slot {
+  aspect-ratio: 2 / 3;
+  border: var(--border-width) dashed var(--color-border);
+  border-radius: var(--radius-s);
+}
+
+/* Beside the card (the diagonal of wide screens from 48rem, or the narrowest phones: ReplayViewer) one under the other; under the card side by side */
+@media (min-width: 48rem) and (orientation: landscape) {
+  .piles {
+    flex-direction: column;
+  }
+}
+
+@container (width < 21rem) {
+  .piles {
+    flex-direction: column;
+  }
+}
