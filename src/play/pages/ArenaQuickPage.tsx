@@ -105,7 +105,7 @@ export function ArenaQuickPage() {
                       disabled={!deck || busy || entry.attacked || closed.has(entry.opponent.id)}
                       onClick={() => deck && void attack.run(entry.opponent.id, entry.opponent.username, deck.id)}
                     >
-                      {attack.pendingArgs?.[0] === entry.opponent.id ? 'Playing…' : entry.attacked ? 'Already attacked' : 'Play Quick'}
+                      {attack.pendingArgs?.[0] === entry.opponent.id ? 'Attacking…' : entry.attacked ? 'Already attacked' : 'Play Quick'}
                     </Button>
                     {sentTo === entry.opponent.username && <output>Challenge sent. Waiting for {entry.opponent.username} to accept.</output>}
                     {entry.battleId !== null && (

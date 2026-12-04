@@ -199,7 +199,7 @@ export function ArenaRankedPage() {
                       disabled={!deck || busy || entry.attacked || closed.has(entry.opponent.id)}
                       onClick={() => deck && void attack.run(entry.opponent.id, deck.id)}
                     >
-                      {attack.pendingArgs?.[0] === entry.opponent.id ? 'Playing…' : entry.attacked ? 'Already attacked' : 'Attack in Ranked'}
+                      {attack.pendingArgs?.[0] === entry.opponent.id ? 'Attacking…' : entry.attacked ? 'Already attacked' : 'Attack in Ranked'}
                     </Button>
                     {entry.battleId !== null && (
                       <ButtonLink to={paths.battle(entry.battleId)} tone="arena">
