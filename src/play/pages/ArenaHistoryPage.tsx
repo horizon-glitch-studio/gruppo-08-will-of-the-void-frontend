@@ -2,6 +2,7 @@ import { ArrowRightIcon, ClockCounterClockwiseIcon } from '@phosphor-icons/react
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import { Button, ButtonLink } from '@/shared/components/Button'
+import { Skeleton, SkeletonBlock, SkeletonPanel, SkeletonText, SkeletonList } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Field } from '@/shared/components/Field'
 import { Panel } from '@/shared/components/Panel'
@@ -91,30 +92,38 @@ function BattleList({ mode, result }: { mode?: BattleMode; result?: Outcome }) {
   const { status, data, errorMessage, reload } = useApiQuery(load)
   const backHere = useBackToHere()
 
-  if (status === 'loading') return <output>Loading battles…</output>
-  if (status === 'error') return <ErrorBox message={errorMessage} onRetry={reload} />
+  return (
+    <Skeleton loading={status === 'loading'} label="Loading battles…" className="column gap-m" fallback={<BattleListSkeleton />}>
+      {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
+      {renderBattles()}
+    </Skeleton>
+  )
 
-  if (data.items.length === 0 && page === 0) {
+  function renderBattles() {
+    if (!data) return null
+
+    if (data.items.length === 0 && page === 0) {
+      return (
+        <Panel tone="arena">
+          <div className="row gap-xs">
+            <ClockCounterClockwiseIcon size={24} aria-hidden="true" />
+            <p>{mode || result ? 'No battles match these filters.' : 'Your completed battles will appear here.'}</p>
+          </div>
+        </Panel>
+      )
+    }
+
     return (
-      <Panel tone="arena">
-        <div className="row gap-xs">
-          <ClockCounterClockwiseIcon size={24} aria-hidden="true" />
-          <p>{mode || result ? 'No battles match these filters.' : 'Your completed battles will appear here.'}</p>
-        </div>
-      </Panel>
+      <>
+        <ul className={`list-plain ${styles.battles}`} aria-label="Completed battles">
+          {data.items.map((battle) => (
+            <BattleCard key={battle.id} battle={battle} playerId={user.id} timeZone={user.timezone} backHere={backHere} />
+          ))}
+        </ul>
+        <Pagination page={page} totalPages={data.totalPages} tone="arena" onChange={setPage} />
+      </>
     )
   }
-
-  return (
-    <>
-      <ul className={`list-plain ${styles.battles}`} aria-label="Completed battles">
-        {data.items.map((battle) => (
-          <BattleCard key={battle.id} battle={battle} playerId={user.id} timeZone={user.timezone} backHere={backHere} />
-        ))}
-      </ul>
-      <Pagination page={page} totalPages={data.totalPages} tone="arena" onChange={setPage} />
-    </>
-  )
 }
 
 function BattleCard({ battle, playerId, timeZone, backHere }: { battle: Battle; playerId: number; timeZone: string; backHere: ReturnType<typeof useBackToHere> }) {
@@ -188,5 +197,35 @@ function BattleCard({ battle, playerId, timeZone, backHere }: { battle: Battle; 
         </div>
       </Panel>
     </li>
+  )
+}
+
+/** Placeholder of the battle list, in the real elements: the score labels and the action are known, the rest are pills. */
+function BattleListSkeleton() {
+  return (
+    <SkeletonList count={4} className={`list-plain ${styles.battles}`}>
+      <SkeletonPanel>
+        <div className={styles.battle}>
+          <div className={`column gap-3xs ${styles.identity}`}>
+            <h2 className={`h4 ${styles.rival}`}>
+              <SkeletonBlock width="10rem" />
+            </h2>
+            <SkeletonText className={styles.summary} width="9rem" />
+            <SkeletonBlock width="8rem" />
+          </div>
+          <dl className={styles.score}>
+            <div>
+              <dt>Final Energy</dt>
+              <SkeletonText as="dd" width="3rem" />
+            </div>
+            <div>
+              <dt>Trophies</dt>
+              <SkeletonText as="dd" width="2rem" />
+            </div>
+          </dl>
+          <SkeletonBlock shape="button" label="View result" className={styles.action} />
+        </div>
+      </SkeletonPanel>
+    </SkeletonList>
   )
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Button } from '@/shared/components/Button'
+import { Skeleton, SkeletonBlock, SkeletonPanel, SkeletonList } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Modal } from '@/shared/components/Modal'
 import { Panel } from '@/shared/components/Panel'
@@ -98,72 +99,73 @@ export function ShopPacksPage() {
 
   return (
     <div className={`column gap-m ${styles.page}`}>
-      {status === 'loading' && <output>Loading…</output>}
-      {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
+      <Skeleton loading={status === 'loading'} label="Loading packs…" fallback={<PackListSkeleton />}>
+        {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
 
-      {status === 'success' && (
-        <ul className={styles.list}>
-          {data.map((pack) => {
-            const ended = pack.availableUntil !== null && new Date(pack.availableUntil).getTime() < now
-            // Shards missing to buy this pack. Only known when the balance has loaded.
-            const missing = balance !== undefined ? pack.shardCost - balance : 0
-            const image = areaImages['shop-packs']
-            return (
-              <li key={pack.id}>
-                <Panel as="article" tone="shop" className={styles.pack} aria-labelledby={`pack-${pack.id}`}>
-                  <span className={styles.media}>
-                    <img src={image.src} srcSet={image.srcSet} sizes="(min-width: 48rem) 24rem, 100vw" width={1024} height={1024} alt="" className={styles.image} />
-                  </span>
-                  <div className={styles.body}>
-                    <div className={styles.head}>
-                      <h2 id={`pack-${pack.id}`} className={styles.name}>
-                        {pack.name}
-                      </h2>
-                      {pack.slots.length > 0 && (
-                        <RoundButton className={styles.info} label={`Drop rates and guarantees of ${pack.name}`} onClick={() => setInfo(pack)}>
-                          ?
-                        </RoundButton>
-                      )}
-                    </div>
-                    <p className={styles.price}>
-                      {pack.slots.length} cards · <strong>{shards(pack.shardCost)}</strong>
-                    </p>
-
-                    {/* Event pack only: end date and its Wanderers */}
-                    {pack.availableUntil && (
-                      <p className={styles.muted}>
-                        {ended ? 'Ended on' : 'Available until'} {formatDate(pack.availableUntil, user.timezone)}
+        {status === 'success' && (
+          <ul className={styles.list}>
+            {data.map((pack) => {
+              const ended = pack.availableUntil !== null && new Date(pack.availableUntil).getTime() < now
+              // Shards missing to buy this pack. Only known when the balance has loaded.
+              const missing = balance !== undefined ? pack.shardCost - balance : 0
+              const image = areaImages['shop-packs']
+              return (
+                <li key={pack.id}>
+                  <Panel as="article" tone="shop" className={styles.pack} aria-labelledby={`pack-${pack.id}`}>
+                    <span className={styles.media}>
+                      <img src={image.src} srcSet={image.srcSet} sizes="(min-width: 48rem) 24rem, 100vw" width={1024} height={1024} alt="" className={styles.image} />
+                    </span>
+                    <div className={styles.body}>
+                      <div className={styles.head}>
+                        <h2 id={`pack-${pack.id}`} className={styles.name}>
+                          {pack.name}
+                        </h2>
+                        {pack.slots.length > 0 && (
+                          <RoundButton className={styles.info} label={`Drop rates and guarantees of ${pack.name}`} onClick={() => setInfo(pack)}>
+                            ?
+                          </RoundButton>
+                        )}
+                      </div>
+                      <p className={styles.price}>
+                        {pack.slots.length} cards · <strong>{shards(pack.shardCost)}</strong>
                       </p>
-                    )}
-                    {pack.eventCards.length > 0 && <p className={styles.muted}>Wanderers: {pack.eventCards.map((card) => card.name).join(', ')}</p>}
 
-                    {/* Three states: not available, not enough Shards, or ready to buy. Buying asks for confirmation: it spends Shards and cannot be undone */}
-                    <div className={styles.buy}>
-                      {!pack.available ? (
-                        <p className={styles.muted}>{ended ? 'This event has ended.' : 'Not available.'}</p>
-                      ) : missing > 0 ? (
-                        <p className={styles.muted}>You need {shards(missing)} more to buy this pack.</p>
-                      ) : (
-                        <Button
-                          tone="shop"
-                          variant="primary"
-                          disabled={buy.pending}
-                          onClick={() => {
-                            setAttempted(undefined)
-                            setBuying(pack)
-                          }}
-                        >
-                          Buy<span className="visually-hidden"> {pack.name}</span>
-                        </Button>
+                      {/* Event pack only: end date and its Wanderers */}
+                      {pack.availableUntil && (
+                        <p className={styles.muted}>
+                          {ended ? 'Ended on' : 'Available until'} {formatDate(pack.availableUntil, user.timezone)}
+                        </p>
                       )}
+                      {pack.eventCards.length > 0 && <p className={styles.muted}>Wanderers: {pack.eventCards.map((card) => card.name).join(', ')}</p>}
+
+                      {/* Three states: not available, not enough Shards, or ready to buy. Buying asks for confirmation: it spends Shards and cannot be undone */}
+                      <div className={styles.buy}>
+                        {!pack.available ? (
+                          <p className={styles.muted}>{ended ? 'This event has ended.' : 'Not available.'}</p>
+                        ) : missing > 0 ? (
+                          <p className={styles.muted}>You need {shards(missing)} more to buy this pack.</p>
+                        ) : (
+                          <Button
+                            tone="shop"
+                            variant="primary"
+                            disabled={buy.pending}
+                            onClick={() => {
+                              setAttempted(undefined)
+                              setBuying(pack)
+                            }}
+                          >
+                            Buy<span className="visually-hidden"> {pack.name}</span>
+                          </Button>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                </Panel>
-              </li>
-            )
-          })}
-        </ul>
-      )}
+                  </Panel>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </Skeleton>
 
       <Modal open={buying !== undefined} onClose={() => !buy.pending && setBuying(undefined)} title={`Open ${buying?.name ?? 'pack'}?`}>
         {buying && (
@@ -181,6 +183,7 @@ export function ShopPacksPage() {
                 tone="shop"
                 variant="primary"
                 disabled={buy.pending}
+                pending={buy.pending}
                 onClick={() => {
                   setAttempted(buying.id)
                   void buy.run(buying)
@@ -197,5 +200,24 @@ export function ShopPacksPage() {
         {info && <PackOdds pack={info} />}
       </Modal>
     </div>
+  )
+}
+
+function PackListSkeleton() {
+  return (
+    <SkeletonList count={1} className={styles.list}>
+      <SkeletonPanel className={styles.pack}>
+        <span className={styles.media}>
+          <SkeletonBlock shape="image" className={styles.image} />
+        </span>
+        <div className={styles.body}>
+          <SkeletonBlock width="65%" />
+          <SkeletonBlock width="45%" />
+          <div className={styles.buy}>
+            <SkeletonBlock shape="button" label="Buy" />
+          </div>
+        </div>
+      </SkeletonPanel>
+    </SkeletonList>
   )
 }

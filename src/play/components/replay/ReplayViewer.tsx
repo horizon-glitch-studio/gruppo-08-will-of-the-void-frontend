@@ -1,11 +1,11 @@
 import { useId, useMemo, useState, type CSSProperties } from 'react'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
-import { describeEvent, playbackEvents, playerName, stateAt, type BattleViewer, type PlaybackEvent, type Side } from '../../replay'
+import { describeEvent, playbackEvents, playerName, stateAt, type BattleViewer, type PlaybackEvent, type Side, type SideState } from '../../replay'
 import { EventText } from './EventText'
 import { ReplayAdvantage } from './ReplayAdvantage'
 import { ReplayControls } from './ReplayControls'
 import { ReplayCreature } from './ReplayCreature'
-import { ReplayHeader } from './ReplayHeader'
+import { ReplayHeader, ReplayHeaderSkeleton } from './ReplayHeader'
 import { ReplayLog } from './ReplayLog'
 import { ReplayPiles } from './ReplayPiles'
 import { ReplayResult } from './ReplayResult'
@@ -95,6 +95,51 @@ export function ReplayViewer({ doc, catalog, battleId }: { doc: BattleViewer; ca
       </div>
 
       <ReplayControls playback={playback} log={log} logPanel={{ id: logPanelId, open: logOpen, onToggle: () => setLogOpen((open) => !open) }} />
+    </section>
+  )
+}
+
+/** Start of a match, before anything is drawn: no creature in the Arena, a full deck. */
+const EMPTY_SIDE: SideState = { defeated: [], deployed: 0, energy: 0 }
+const NO_CARDS: CardCatalog = new Map()
+/** Every deck has 30 cards (game rules), so the piles are right before the replay arrives. */
+const RULE_DECK_SIZE = 30
+
+/**
+ * The replay screen while it loads, in its final layout: the stage at the start of a match (empty creature slots, the decks face down),
+ * placeholders in the header, the loading message in place of the event text, and the control bar disabled.
+ */
+export function ReplayViewerSkeleton() {
+  const logPanelId = useId()
+  const side = (which: 'you' | 'opponent') => {
+    const creature = (
+      <div className={styles.card}>
+        <ReplayCreature label="" arena={undefined} catalog={NO_CARDS} revealDelay={0} />
+      </div>
+    )
+    const piles = <ReplayPiles deck="" state={EMPTY_SIDE} deckSize={RULE_DECK_SIZE} catalog={NO_CARDS} />
+    return (
+      <div className={styles.side} data-side={which}>
+        {which === 'opponent' ? creature : piles}
+        {which === 'opponent' ? piles : creature}
+      </div>
+    )
+  }
+  return (
+    <section aria-label="Battle replay" className={styles.viewer}>
+      <ReplayHeaderSkeleton />
+      <div className={styles.stage}>
+        <div className={styles.play}>
+          <div className={styles.arena} aria-hidden="true">
+            {side('opponent')}
+            <div className={styles.center} />
+            {side('you')}
+          </div>
+          <output className={`glass ${styles.description}`}>Loading the replay…</output>
+        </div>
+      </div>
+
+      <ReplayControls log={null} logPanel={{ id: logPanelId, open: false, onToggle: () => undefined }} />
     </section>
   )
 }

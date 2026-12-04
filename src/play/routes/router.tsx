@@ -1,5 +1,6 @@
-import { lazy } from 'react'
+import { lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
+import { LoadingStatus } from '@/shared/components/Loading'
 import { AuthLayout } from '../layouts/AuthLayout'
 import { PlatformLayout } from '../layouts/PlatformLayout'
 import { RequireAuth } from '../layouts/RequireAuth'
@@ -43,7 +44,25 @@ import { ShopShardsPage } from '../pages/ShopShardsPage'
 import { meta } from './meta'
 
 /** Development only: card preview with the mock catalog, no session needed. Left out of the production build. */
-const devRoutes: RouteObject[] = import.meta.env.DEV ? [{ path: 'dev/cards', Component: lazy(() => import('../pages/DevCardsPage').then((module) => ({ default: module.DevCardsPage }))) }] : []
+const devRoutes: RouteObject[] = []
+
+if (import.meta.env.DEV) {
+  const DevCardsPage = lazy(() => import('../pages/DevCardsPage').then((module) => ({ default: module.DevCardsPage })))
+  devRoutes.push({
+    path: 'dev/cards',
+    element: (
+      <Suspense
+        fallback={
+          <main className="container">
+            <LoadingStatus label="Opening the card preview…" />
+          </main>
+        }
+      >
+        <DevCardsPage />
+      </Suspense>
+    ),
+  })
+}
 
 /**
  * Router of the /play app. Paths are relative to the basename /play.

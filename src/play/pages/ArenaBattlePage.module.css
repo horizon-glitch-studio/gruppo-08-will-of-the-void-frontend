@@ -158,3 +158,10 @@
 .actions {
   justify-content: center;
 }
+
+/* Loading placeholder of the verdict: its two lines centered, as the text */
+.verdictSkeleton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}

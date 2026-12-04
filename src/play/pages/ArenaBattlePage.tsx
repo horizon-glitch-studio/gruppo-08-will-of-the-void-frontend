@@ -1,10 +1,11 @@
 import { LightningIcon, TrophyIcon, UsersThreeIcon } from '@phosphor-icons/react'
 import { useCallback, useEffect } from 'react'
 import { useParams } from 'react-router'
-import { arenaService } from '@/play/api/arena'
+import { arenaService, type BattleResult } from '@/play/api/arena'
 import { mockArenaEnabled, mockBattleResult } from '@/play/api/mock/arena'
 import { ButtonLink } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
+import { Skeleton, SkeletonBlock, SkeletonPanel, SkeletonText } from '@/shared/components/Loading'
 import { Panel } from '@/shared/components/Panel'
 import { MeterBar } from '@/shared/components/MeterBar'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
@@ -68,75 +69,126 @@ export function ArenaBattlePage() {
     if (ranked && !sample) void reloadUser().catch(() => undefined)
   }, [ranked, reloadUser, sample])
 
-  if (status === 'loading') return <output>Loading…</output>
-  if (status === 'error') return <ErrorBox message={errorMessage} onRetry={reload} />
-
-  const isChallenger = result.challenger.player.id === user.id
-  const mine = isChallenger ? result.challenger : result.opponent
-  const theirs = isChallenger ? result.opponent : result.challenger
-  const outcome = battleOutcome(result.outcome, isChallenger)
-  const delta = mine.trophiesDelta
-  // A rematch only exists after Quick and Friend matches: the backend refuses it in Ranked (REMATCH_NOT_ALLOWED).
-  const canRematch = !sample && (result.mode === 'QUICK' || result.mode === 'FRIEND')
-
-  const ModeIcon = MODE_ICONS[result.mode]
-  const trophies = ranked && delta !== null
-  const reward = !ranked ? 'No reward' : delta === null ? 'No change' : `${formatTrophyDelta(delta)} Trophies`
-
   return (
-    <section aria-labelledby="battle-verdict" className={`column gap-m ${styles.result}`}>
-      <Panel tone="arena">
-        <div className={styles.outcome} data-outcome={outcome}>
-          <p className={styles.mode}>
-            <ModeIcon size={16} weight="bold" aria-hidden="true" />
-            {battleModeLabel(result.mode)} · win at {result.winThreshold}
-          </p>
-          <h2 id="battle-verdict">{verdict[outcome]}</h2>
+    <Skeleton loading={status === 'loading'} label="Loading the battle result…" fallback={<BattleResultSkeleton />}>
+      {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
+      {status === 'success' && renderResult(result)}
+    </Skeleton>
+  )
+
+  function renderResult(battle: BattleResult) {
+    const isChallenger = battle.challenger.player.id === user.id
+    const mine = isChallenger ? battle.challenger : battle.opponent
+    const theirs = isChallenger ? battle.opponent : battle.challenger
+    const outcome = battleOutcome(battle.outcome, isChallenger)
+    const delta = mine.trophiesDelta
+    // A rematch only exists after Quick and Friend matches: the backend refuses it in Ranked (REMATCH_NOT_ALLOWED).
+    const canRematch = !sample && (battle.mode === 'QUICK' || battle.mode === 'FRIEND')
+
+    const ModeIcon = MODE_ICONS[battle.mode]
+    const trophies = ranked && delta !== null
+    const reward = !ranked ? 'No reward' : delta === null ? 'No change' : `${formatTrophyDelta(delta)} Trophies`
+
+    return (
+      <section aria-labelledby="battle-verdict" className={`column gap-m ${styles.result}`}>
+        <Panel tone="arena">
+          <div className={styles.outcome} data-outcome={outcome}>
+            <p className={styles.mode}>
+              <ModeIcon size={16} weight="bold" aria-hidden="true" />
+              {battleModeLabel(battle.mode)} · win at {battle.winThreshold}
+            </p>
+            <h2 id="battle-verdict">{verdict[outcome]}</h2>
+            <div className={styles.players}>
+              <Summoner side="you" name={mine.player.username} energy={mine.energy} threshold={battle.winThreshold} />
+              <span className={styles.versus} aria-hidden="true">
+                VS
+              </span>
+              <Summoner side="opponent" name={theirs.player.username} energy={theirs.energy} threshold={battle.winThreshold} />
+            </div>
+            <dl className={styles.facts}>
+              {battle.endReason && (
+                <div>
+                  <dt>End reason</dt>
+                  <dd>{battleEndReasonLabel(battle.endReason)}</dd>
+                </div>
+              )}
+              <div>
+                <dt>Reward</dt>
+                <dd className={styles.reward}>
+                  {trophies && <TrophyIcon size={18} weight="bold" aria-hidden="true" />}
+                  {reward}
+                </dd>
+              </div>
+            </dl>
+            {sample && <p className={styles.note}>Sample battle result.</p>}
+            {(!sample || ranked) && (
+              <div className={`row gap-s ${styles.actions}`}>
+                {!sample && (
+                  <ButtonLink to={paths.replay(battleId)} variant="primary" tone="arena">
+                    Watch replay
+                  </ButtonLink>
+                )}
+                {ranked && (
+                  <ButtonLink to={paths.leaderboard} tone="arena">
+                    View leaderboard
+                  </ButtonLink>
+                )}
+              </div>
+            )}
+          </div>
+        </Panel>
+
+        {canRematch && (
+          <section aria-labelledby="battle-rematch" className={`glass ${styles.box}`}>
+            <RematchPanel headingId="battle-rematch" battleId={battleId} opponentName={theirs.player.username} />
+          </section>
+        )}
+      </section>
+    )
+  }
+}
+
+/** Placeholder of the result in its real layout: the VS, the fact labels and the replay action are known, the rest are pills. */
+function BattleResultSkeleton() {
+  const player = (side: 'you' | 'opponent') => (
+    <div className={styles.player} data-side={side}>
+      <SkeletonText className={styles.name} width="4rem" />
+      <SkeletonText className={styles.energy} width="2rem" />
+      <SkeletonBlock shape="meter" className={styles.meter} />
+    </div>
+  )
+  return (
+    <div className={`column gap-m ${styles.result}`}>
+      <SkeletonPanel>
+        <div className={styles.outcome}>
+          <SkeletonText className={styles.mode} width="10rem" />
+          {/* Two lines: the verdict wraps on phones */}
+          <h2 className={styles.verdictSkeleton}>
+            <SkeletonBlock width="12rem" />
+            <SkeletonBlock width="8rem" />
+          </h2>
           <div className={styles.players}>
-            <Summoner side="you" name={mine.player.username} energy={mine.energy} threshold={result.winThreshold} />
+            {player('you')}
             <span className={styles.versus} aria-hidden="true">
               VS
             </span>
-            <Summoner side="opponent" name={theirs.player.username} energy={theirs.energy} threshold={result.winThreshold} />
+            {player('opponent')}
           </div>
           <dl className={styles.facts}>
-            {result.endReason && (
-              <div>
-                <dt>End reason</dt>
-                <dd>{battleEndReasonLabel(result.endReason)}</dd>
-              </div>
-            )}
+            <div>
+              <dt>End reason</dt>
+              <SkeletonText as="dd" width="8rem" />
+            </div>
             <div>
               <dt>Reward</dt>
-              <dd className={styles.reward}>
-                {trophies && <TrophyIcon size={18} weight="bold" aria-hidden="true" />}
-                {reward}
-              </dd>
+              <SkeletonText as="dd" width="6rem" />
             </div>
           </dl>
-          {sample && <p className={styles.note}>Sample battle result.</p>}
-          {(!sample || ranked) && (
-            <div className={`row gap-s ${styles.actions}`}>
-              {!sample && (
-                <ButtonLink to={paths.replay(battleId)} variant="primary" tone="arena">
-                  Watch replay
-                </ButtonLink>
-              )}
-              {ranked && (
-                <ButtonLink to={paths.leaderboard} tone="arena">
-                  View leaderboard
-                </ButtonLink>
-              )}
-            </div>
-          )}
+          <div className={`row gap-s ${styles.actions}`}>
+            <SkeletonBlock shape="button" label="Watch replay" />
+          </div>
         </div>
-      </Panel>
-
-      {canRematch && (
-        <section aria-labelledby="battle-rematch" className={`glass ${styles.box}`}>
-          <RematchPanel headingId="battle-rematch" battleId={battleId} opponentName={theirs.player.username} />
-        </section>
-      )}
-    </section>
+      </SkeletonPanel>
+    </div>
   )
 }

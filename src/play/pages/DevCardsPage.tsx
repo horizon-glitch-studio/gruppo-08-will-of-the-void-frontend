@@ -4,6 +4,7 @@ import { Button } from '@/shared/components/Button'
 import { CardBack } from '@/shared/components/card/CardBack'
 import { CardFace } from '@/shared/components/card/CardFace'
 import { CardFlip } from '@/shared/components/card/CardFlip'
+import { Skeleton, SkeletonCards } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import styles from './DevCardsPage.module.css'
@@ -31,7 +32,6 @@ export function DevCardsPage() {
         Card width: {width}px
         <input type="range" min={120} max={480} step={10} value={width} onChange={(event) => setWidth(Number(event.target.value))} />
       </label>
-      {query.status === 'loading' && <output>Loading the catalog…</output>}
       {query.status === 'error' && <ErrorBox message={query.errorMessage} onRetry={query.reload} />}
 
       <section className="column gap-s">
@@ -64,13 +64,17 @@ export function DevCardsPage() {
 
       <section className="column gap-s">
         <h2>All cards</h2>
-        <ul className={styles.grid} style={grid}>
-          {catalog.map((card) => (
-            <li key={card.id}>
-              <CardFace card={card} sizes={`${width}px`} />
-            </li>
-          ))}
-        </ul>
+        <div style={grid}>
+          <Skeleton loading={query.status === 'loading'} label="Loading the catalog…" fallback={<SkeletonCards className={styles.grid} count={6} />}>
+            <ul className={styles.grid} style={grid}>
+              {catalog.map((card) => (
+                <li key={card.id}>
+                  <CardFace card={card} sizes={`${width}px`} />
+                </li>
+              ))}
+            </ul>
+          </Skeleton>
+        </div>
       </section>
     </main>
   )

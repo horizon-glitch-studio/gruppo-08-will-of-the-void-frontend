@@ -819,3 +819,29 @@
     opacity: 1;
   }
 }
+
+/* ---------- Loading placeholder (SkeletonBlock shape="card" in Loading.tsx): the card outline in the skeleton colors, filled where the art goes ---------- */
+
+.game-card-skeleton {
+  --_from: var(--color-skeleton-border);
+  --_mid: var(--color-skeleton-border);
+  --_to: var(--color-skeleton-border);
+}
+
+.game-card-skeleton::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-skeleton-surface);
+  clip-path: polygon(
+    var(--_cut) 0,
+    calc(100% - var(--_cut)) 0,
+    100% var(--_cut),
+    100% calc(100% - var(--_cut)),
+    calc(100% - var(--_cut)) 100%,
+    var(--_cut) 100%,
+    0 calc(100% - var(--_cut)),
+    0 var(--_cut)
+  );
+}

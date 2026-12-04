@@ -39,10 +39,15 @@ export function Button({
   className,
   children,
   type = 'button',
+  pending = false,
   ...props
-}: ButtonLookProps & ButtonHTMLAttributes<HTMLButtonElement>) {
+}: ButtonLookProps &
+  ButtonHTMLAttributes<HTMLButtonElement> & {
+    /** The action is running: marks the button busy for screen readers. The label says what is happening. */
+    pending?: boolean
+  }) {
   return (
-    <Panel as="button" inline type={type} className={buttonClass(className)} shape={shape} tone={tone} data-variant={variant} data-size={size} {...props}>
+    <Panel as="button" inline type={type} className={buttonClass(className)} shape={shape} tone={tone} data-variant={variant} data-size={size} aria-busy={pending || undefined} {...props}>
       <Label icon={icon}>{children}</Label>
     </Panel>
   )

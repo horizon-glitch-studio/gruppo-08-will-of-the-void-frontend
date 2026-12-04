@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { cardsService, type Economy } from '@/shared/api/cards'
 import { ErrorBox } from '@/shared/components/ErrorBox'
+import { Skeleton, SkeletonBlock, SkeletonPanel, SkeletonText } from '@/shared/components/Loading'
 import { Field } from '@/shared/components/Field'
 import { Panel } from '@/shared/components/Panel'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
@@ -64,9 +65,10 @@ function SeasonPanel() {
           <h2 id="current-season" className="h3">
             Current season
           </h2>
-          {status === 'loading' && <output>Loading season…</output>}
-          {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
-          {data && <p className={styles.muted}>{seasonDates(data)}</p>}
+          <Skeleton loading={status === 'loading'} label="Loading season dates…" fallback={<SkeletonText className={styles.muted} width="13rem" />}>
+            {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
+            {data && <p className={styles.muted}>{seasonDates(data)}</p>}
+          </Skeleton>
           <p>Only Summoners who played a Ranked battle this season appear in the standings.</p>
           <details className={styles.rewards}>
             <summary>Season and rewards</summary>
@@ -109,47 +111,82 @@ function Standings({ orbit, user }: { orbit?: Orbit; user: ReturnType<typeof use
       <h2 id="standings-title" className="h3">
         {orbit ? orbitName(orbit) : 'Global standings'}
       </h2>
-      {status === 'loading' && <output>Loading standings…</output>}
-      {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
-      {data && (
-        <>
-          {data.items.length === 0 ? (
-            <p>No Summoners are ranked {orbit ? 'in this Orbit' : 'this season'} yet.</p>
-          ) : (
-            <Panel tone="arena" className={styles.standings}>
-              <table aria-labelledby="standings-title">
-                <thead>
-                  <tr>
-                    <th scope="col">Rank</th>
-                    <th scope="col">Summoner</th>
-                    <th scope="col">Trophies</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.items.map(({ id, position, username, trophies, orbit: entryOrbit }) => (
-                    <tr key={id} data-current={id === user.id || undefined}>
-                      <td className={styles.rank}>{numbers.format(position)}</td>
-                      <th scope="row">
-                        <Link to={id === user.id ? paths.profile : paths.summoner(username)} state={id === user.id ? undefined : backHere}>
-                          {username}
-                        </Link>
-                        <small>
-                          {orbitName(entryOrbit)}
-                          {id === user.id && ' · You'}
-                        </small>
-                      </th>
-                      <td>{numbers.format(trophies)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </Panel>
-          )}
-          {current && !data.items.some(({ id }) => id === current.id) && <p>Your rank is {numbers.format(current.position)}.</p>}
-          <Pagination page={page} totalPages={data.totalPages} tone="arena" onChange={setPage} />
-          {data.items.length > 0 && <p className={styles.muted}>Summoners with equal Trophies share the same rank.</p>}
-        </>
-      )}
+      <Skeleton loading={status === 'loading'} label="Loading standings…" className="column gap-xs" fallback={<StandingsSkeleton />}>
+        {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
+        {data && (
+          <>
+            {data.items.length === 0 ? (
+              <p>No Summoners are ranked {orbit ? 'in this Orbit' : 'this season'} yet.</p>
+            ) : (
+              <Panel tone="arena" className={styles.standings}>
+                <table aria-labelledby="standings-title">
+                  <StandingsHeader />
+                  <tbody>
+                    {data.items.map(({ id, position, username, trophies, orbit: entryOrbit }) => (
+                      <tr key={id} data-current={id === user.id || undefined}>
+                        <td className={styles.rank}>{numbers.format(position)}</td>
+                        <th scope="row">
+                          <Link to={id === user.id ? paths.profile : paths.summoner(username)} state={id === user.id ? undefined : backHere}>
+                            {username}
+                          </Link>
+                          <small>
+                            {orbitName(entryOrbit)}
+                            {id === user.id && ' · You'}
+                          </small>
+                        </th>
+                        <td>{numbers.format(trophies)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </Panel>
+            )}
+            {current && !data.items.some(({ id }) => id === current.id) && <p>Your rank is {numbers.format(current.position)}.</p>}
+            <Pagination page={page} totalPages={data.totalPages} tone="arena" onChange={setPage} />
+            {data.items.length > 0 && <p className={styles.muted}>Summoners with equal Trophies share the same rank.</p>}
+          </>
+        )}
+      </Skeleton>
     </section>
+  )
+}
+
+function StandingsHeader() {
+  return (
+    <thead>
+      <tr>
+        <th scope="col">Rank</th>
+        <th scope="col">Summoner</th>
+        <th scope="col">Trophies</th>
+      </tr>
+    </thead>
+  )
+}
+
+function StandingsSkeleton() {
+  return (
+    <SkeletonPanel className={styles.standings}>
+      <table>
+        <StandingsHeader />
+        <tbody>
+          {Array.from({ length: 5 }, (_, index) => (
+            <tr key={index}>
+              <td>
+                <SkeletonBlock width="2ch" />
+              </td>
+              <td>
+                <div className="column gap-3xs">
+                  <SkeletonBlock width="12ch" />
+                  <SkeletonBlock width="7ch" />
+                </div>
+              </td>
+              <td>
+                <SkeletonBlock width="4ch" />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </SkeletonPanel>
   )
 }

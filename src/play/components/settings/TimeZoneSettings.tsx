@@ -67,7 +67,7 @@ export function TimeZoneSettings() {
         {save.errorMessage && <ErrorBox message={save.errorMessage} />}
         <output className={styles.hint}>{save.success && zone === savedZone ? 'Time zone saved.' : ''}</output>
         <div>
-          <Button variant="primary" type="submit" disabled={save.pending || zone === savedZone}>
+          <Button variant="primary" type="submit" disabled={save.pending || zone === savedZone} pending={save.pending}>
             {save.pending ? 'Saving…' : 'Save time zone'}
           </Button>
         </div>

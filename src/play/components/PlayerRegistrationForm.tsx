@@ -81,7 +81,7 @@ export function PlayerRegistrationForm({ register, pending, errorMessage, fieldE
             </small>
           </p>
           {errorMessage && <ErrorBox message={errorMessage} />}
-          <Button className={screenStyles.submit} variant="primary" type="submit" disabled={pending}>
+          <Button className={screenStyles.submit} variant="primary" type="submit" disabled={pending} pending={pending}>
             {pending ? 'Creating account…' : 'Create account'}
           </Button>
         </form>

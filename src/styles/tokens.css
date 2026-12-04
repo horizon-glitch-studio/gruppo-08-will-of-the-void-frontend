@@ -47,6 +47,9 @@
   /* ---------- Level 2: roles ---------- */
 
   /* Surfaces */
+  --color-skeleton: color-mix(in srgb, var(--color-text-muted) 50%, transparent); /* loading placeholders: where content will be (Loading.tsx) */
+  --color-skeleton-border: var(--color-text-muted); /* loading placeholders: only where the finished element has a border */
+  --color-skeleton-surface: var(--indigo-700); /* loading placeholders of large areas (card, image): the fill above would be too bright there */
   --color-bg: var(--indigo-950);
   --color-surface: var(--indigo-900);
   --color-surface-raised: var(--indigo-800);
@@ -180,6 +183,13 @@
   --measure: 65ch; /* Max line length of running text (lore, rulebook): about 65 characters, within the 45–75 range for comfortable reading. ch = width of the "0" in the current font. */
   --card-min: 15.5rem; /* Smallest card in the card grids on wide screens (Cards, deck editor; pack opening keeps 12rem, five in a row): the longest description (Embervix, 248 px) fits in 4 lines. Phones keep two columns. If it changes, update the sizes of those grids. */
   --header-height: 3.5rem; /* Height of the top bar. Keep it equal to the real header height: :target uses it so anchored sections are not hidden under the sticky header. /play overrides it with the height of its own top bar (src/play/components/TopBar.module.css). */
+  --void-size-inline: 2rem; /* Void orbit as a spinner (Loading.tsx) inline */
+  --void-size-section: 3.5rem; /* … in a section */
+  --void-size-screen: clamp(
+    8rem,
+    50vmin,
+    20rem
+  ); /* … on a whole screen: app startup (app-loading.css) and session check, same size so they read as one. Grows with the short side of the screen, never past it */
 
   /* ---------- Motion ---------- */
 

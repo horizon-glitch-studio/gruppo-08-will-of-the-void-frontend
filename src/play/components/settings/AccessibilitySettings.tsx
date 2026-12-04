@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { apiErrorMessage } from '@/shared/api/error-message'
 import { usersService, type Settings } from '@/shared/api/users'
+import { Skeleton, SkeletonBlock } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { applyPreferences } from '@/shared/preferences'
@@ -94,20 +95,36 @@ export function AccessibilitySettings() {
       <h2 id="settings-accessibility" className="h3">
         Accessibility
       </h2>
-      {query.status === 'loading' && <output>Loading…</output>}
-      {query.status === 'error' && <ErrorBox message={query.errorMessage} onRetry={query.reload} />}
-      {settings && (
-        <>
+      <Skeleton
+        loading={query.status === 'loading'}
+        label="Loading accessibility settings…"
+        fallback={
           <ul className={`list-plain ${styles.switches}`}>
-            {switches.map((item) => (
-              <SettingSwitch {...item} key={item.setting} checked={settings[item.setting]} onChange={(value) => toggle(item.setting, value)} />
+            {/* Labels and hints are known: only the switch states wait for the server */}
+            {switches.map(({ setting, label, hint }) => (
+              <li className={styles.switch} key={setting}>
+                <span className={styles.switchLabel}>{label}</span>
+                <SkeletonBlock shape="switch" />
+                <p className={styles.hint}>{hint}</p>
+              </li>
             ))}
           </ul>
-          {/* Read by screen readers when it changes. The switch itself already says on or off */}
-          <output className={styles.hint}>{status && 'saved' in status ? 'Saved to your account.' : ''}</output>
-          {status && 'error' in status && <ErrorBox message={status.error} />}
-        </>
-      )}
+        }
+      >
+        {query.status === 'error' && <ErrorBox message={query.errorMessage} onRetry={query.reload} />}
+        {settings && (
+          <>
+            <ul className={`list-plain ${styles.switches}`}>
+              {switches.map((item) => (
+                <SettingSwitch {...item} key={item.setting} checked={settings[item.setting]} onChange={(value) => toggle(item.setting, value)} />
+              ))}
+            </ul>
+            {/* Read by screen readers when it changes. The switch itself already says on or off */}
+            <output className={styles.hint}>{status && 'saved' in status ? 'Saved to your account.' : ''}</output>
+            {status && 'error' in status && <ErrorBox message={status.error} />}
+          </>
+        )}
+      </Skeleton>
     </section>
   )
 }

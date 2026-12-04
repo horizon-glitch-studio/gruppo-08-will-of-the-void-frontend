@@ -72,7 +72,7 @@ function AccountSection() {
                 {resend.success ? (
                   <output>We sent you a new link. Check your inbox.</output>
                 ) : (
-                  <Button className={styles.inlineAction} disabled={resend.pending} onClick={() => void resend.run()}>
+                  <Button className={styles.inlineAction} disabled={resend.pending} pending={resend.pending} onClick={() => void resend.run()}>
                     {resend.pending ? 'Sending…' : 'Send the link again'}
                   </Button>
                 )}

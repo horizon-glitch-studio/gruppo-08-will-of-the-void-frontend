@@ -4,28 +4,9 @@
   padding-block-end: var(--space-l);
 }
 
-/* Load more: a button with the look of a link, under the list */
+/* Load more: under the list, as wide as its label */
 .more {
   align-self: start;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-link);
-  font: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
-}
-
-.more:disabled {
-  color: var(--color-text-muted);
-  cursor: default;
-}
-
-@media (hover: hover) {
-  .more:not(:disabled):hover {
-    color: var(--color-link-hover);
-  }
 }
 
 .rows {

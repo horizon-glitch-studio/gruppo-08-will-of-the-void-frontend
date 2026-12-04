@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router'
 import { arenaService, opponentClosed } from '@/play/api/arena'
 import { decksService } from '@/play/api/decks'
 import { Button, ButtonLink } from '@/shared/components/Button'
+import { Skeleton, SkeletonField } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Modal } from '@/shared/components/Modal'
 import { Panel } from '@/shared/components/Panel'
@@ -11,6 +12,7 @@ import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { orbitName } from '@/shared/orbits'
+import { ArenaOpponentsSkeleton } from '../components/ArenaOpponentsSkeleton'
 import { DeckSelect, NoValidDeck } from '../components/DeckSelect'
 import { BattleRecord } from '../components/SummonerProfile'
 import { useDeckParam, withDeck } from '../hooks/useDeckParam'
@@ -69,141 +71,189 @@ export function ArenaRankedPage() {
     reload()
   })
 
-  const attack = useApiAction(async (opponentId: number, deckId: number) => {
-    const battle = await arenaService.attack(opponentId, 'RANKED', deckId).catch((error: unknown) => {
-      if (opponentClosed(error)) setClosed((previous) => new Set(previous).add(opponentId))
-      throw error
-    })
-    // A Ranked battle changes the Trophies and ends the shield (MODE-21): refresh the top bar
-    await reloadUser()
-    await navigate(paths.battle(battle.id))
-  })
+  const attack = useApiAction(
+    async (opponentId: number, deckId: number) => {
+      const battle = await arenaService.attack(opponentId, 'RANKED', deckId).catch((error: unknown) => {
+        if (opponentClosed(error)) setClosed((previous) => new Set(previous).add(opponentId))
+        throw error
+      })
+      // A Ranked battle changes the Trophies and ends the shield (MODE-21): refresh the top bar
+      await reloadUser()
+      await navigate(paths.battle(battle.id))
+    },
+    { trackPendingArgs: true },
+  )
 
-  if (status === 'loading') return <output>Loading…</output>
+  if (status === 'loading') return renderLoading()
   if (status === 'error') return <ErrorBox message={errorMessage} onRetry={reload} />
+  return renderMatch()
 
-  const validDecks = data.decks.filter((item) => item.status === 'VALID')
-  const deck = validDecks.find((item) => item.id === chosenId) ?? validDecks[0]
-  const busy = attack.pending || refresh.pending || setDefense.pending || refreshing
-
-  if (!data.list) {
+  /** Battle record and shield: known from the current user, shown at once. */
+  function renderStanding() {
     return (
-      <section aria-labelledby="ranked-unavailable" className="column gap-m" aria-busy={refreshing || undefined} data-refreshing={refreshing || undefined}>
-        <h2 id="ranked-unavailable" className="h3">
-          Ranked unavailable
-        </h2>
-        <Panel as="div" tone="arena">
-          <div className="column gap-s">
-            <h3 className="h4">Your Ship needs a defense</h3>
-            <p>Set a valid defense deck before attacking or being attacked in Ranked. A departed Wanderer or traded copy can invalidate your defense.</p>
-          </div>
-        </Panel>
-        <div className="column gap-s">
-          <ButtonLink to={paths.decks} tone="arena">
-            Fix or replace defense
-          </ButtonLink>
-          <Button tone="arena" disabled={!validDecks[0] || busy} onClick={() => validDecks[0] && void setDefense.run(validDecks[0].id)}>
-            {validDecks[0] ? `Use ${validDecks[0].name} as defense` : 'No valid deck to defend with'}
-          </Button>
-        </div>
-        {setDefense.errorMessage && <ErrorBox message={setDefense.errorMessage} />}
-        {errorMessage && <ErrorBox message={errorMessage} onRetry={reload} />}
-      </section>
+      <>
+        <BattleRecord stats={user.stats} standing={{ trophies: user.trophies, league: user.league }} title="Your battle record" />
+
+        {/* The shield stays until the next Ranked attack: shown here with the time left, after the warning */}
+        {shielded && shieldUntil && (
+          <p className={`row gap-2xs ${styles.shield}`}>
+            <ShieldCheckIcon size={20} weight="bold" aria-hidden="true" />
+            <span>Your shield is active for {hoursAndMinutes(shieldUntil, now)}. Attacking in Ranked ends it.</span>
+          </p>
+        )}
+      </>
     )
   }
 
-  const secondsLeft = Math.max(0, Math.ceil((new Date(data.list.refreshAvailableAt).getTime() - now) / 1000))
-
-  return (
-    <div className="column gap-l">
-      <BattleRecord stats={user.stats} standing={{ trophies: user.trophies, league: user.league }} title="Your battle record" />
-
-      {/* The shield stays until the next Ranked attack: shown here with the time left, after the warning */}
-      {shielded && shieldUntil && (
-        <p className={`row gap-2xs ${styles.shield}`}>
-          <ShieldCheckIcon size={20} weight="bold" aria-hidden="true" />
-          <span>Your shield is active for {hoursAndMinutes(shieldUntil, now)}. Attacking in Ranked ends it.</span>
-        </p>
-      )}
-
-      {/* Attacking and defense deck side by side when they fit. Changing the defense saves it at once */}
-      {deck && data.defense ? (
-        <div className={styles.decks}>
-          <DeckSelect label="Attacking deck" decks={validDecks} value={deck.id} onChange={setChosenId} />
-          <DeckSelect
-            label="Defense deck"
-            decks={validDecks}
-            value={(setDefense.pending || refreshing) && defenseChoice !== undefined ? defenseChoice : data.defense.id}
-            onChange={(deckId) => {
-              if (busy) return
-              setDefenseChoice(deckId)
-              void setDefense.run(deckId)
-            }}
-          />
-        </div>
-      ) : (
-        <NoValidDeck />
-      )}
-      {setDefense.errorMessage && <ErrorBox message={setDefense.errorMessage} />}
-
-      {shieldUntil && (
-        <Modal open={shielded && !shieldSeen} onClose={() => setShieldSeen(true)} title="Your shield is active">
-          <div className="column gap-s">
-            <p>You received 5 Ranked attacks within 24 hours: for {hoursAndMinutes(shieldUntil, now)} you cannot be attacked in Ranked or appear in new Ranked lists.</p>
-            <p>Attacking in Ranked ends your shield at once. Quick and Friend battles keep it.</p>
-            <div className="row gap-s">
-              <ButtonLink to={withDeck(paths.arenaQuick, deck?.id)} tone="arena">
-                Play Quick instead
-              </ButtonLink>
-              <Button tone="arena" variant="primary" onClick={() => setShieldSeen(true)}>
-                Stay in Ranked
-              </Button>
+  /** While the decks and the opponents load: what is already known, placeholders for the rest. */
+  function renderLoading() {
+    return (
+      <div className="column gap-l">
+        {renderStanding()}
+        <Skeleton
+          loading
+          fallback={
+            <div className={styles.decks}>
+              <SkeletonField label="Attacking deck" />
+              <SkeletonField label="Defense deck" />
             </div>
+          }
+        />
+        <section aria-labelledby="ranked-opponents" className="column gap-m">
+          <h2 id="ranked-opponents" className="h3">
+            Choose an opponent
+          </h2>
+          <Skeleton loading label="Loading opponents…" className="column gap-m" fallback={<ArenaOpponentsSkeleton action="Attack in Ranked" refresh />} />
+        </section>
+      </div>
+    )
+  }
+
+  function renderMatch() {
+    if (!data) return null
+
+    const validDecks = data.decks.filter((item) => item.status === 'VALID')
+    const deck = validDecks.find((item) => item.id === chosenId) ?? validDecks[0]
+    const busy = attack.pending || refresh.pending || setDefense.pending || refreshing
+
+    if (!data.list) {
+      return (
+        <section aria-labelledby="ranked-unavailable" className="column gap-m" aria-busy={refreshing || undefined} data-refreshing={refreshing || undefined}>
+          <h2 id="ranked-unavailable" className="h3">
+            Ranked unavailable
+          </h2>
+          <Panel as="div" tone="arena">
+            <div className="column gap-s">
+              <h3 className="h4">Your Ship needs a defense</h3>
+              <p>Set a valid defense deck before attacking or being attacked in Ranked. A departed Wanderer or traded copy can invalidate your defense.</p>
+            </div>
+          </Panel>
+          <div className="column gap-s">
+            <ButtonLink to={paths.decks} tone="arena">
+              Fix or replace defense
+            </ButtonLink>
+            <Button tone="arena" pending={setDefense.pending || refreshing} disabled={!validDecks[0] || busy} onClick={() => validDecks[0] && void setDefense.run(validDecks[0].id)}>
+              {setDefense.pending || refreshing ? 'Setting defense…' : validDecks[0] ? `Use ${validDecks[0].name} as defense` : 'No valid deck to defend with'}
+            </Button>
           </div>
-        </Modal>
-      )}
+          {setDefense.errorMessage && <ErrorBox message={setDefense.errorMessage} />}
+          {errorMessage && <ErrorBox message={errorMessage} onRetry={reload} />}
+        </section>
+      )
+    }
 
-      <section aria-labelledby="ranked-opponents" className="column gap-m">
-        <h2 id="ranked-opponents" className="h3">
-          Choose an opponent
-        </h2>
+    const updatingDefense = setDefense.pending || (refreshing && defenseChoice !== undefined && defenseChoice !== data.defense?.id)
+    const updatingOpponents = refresh.pending || (refreshing && !updatingDefense)
+    const secondsLeft = Math.max(0, Math.ceil((new Date(data.list.refreshAvailableAt).getTime() - now) / 1000))
 
-        {errorMessage && <ErrorBox message={errorMessage} onRetry={reload} />}
+    return (
+      <div className="column gap-l">
+        {renderStanding()}
 
-        <ul className="list-plain column gap-s" aria-busy={refreshing || undefined} data-refreshing={refreshing || undefined}>
-          {data.list.opponents.map((entry) => (
-            <li key={entry.opponent.id}>
-              <Panel as="div" tone="arena">
-                <div className="column gap-s">
-                  <h3 className="h4">{entry.opponent.username}</h3>
-                  <p>
-                    {entry.trophies.toLocaleString('en-US')} Trophies · {orbitName(entry.orbit)}
-                  </p>
-                  <Button tone="arena" disabled={!deck || busy || entry.attacked || closed.has(entry.opponent.id)} onClick={() => deck && void attack.run(entry.opponent.id, deck.id)}>
-                    {entry.attacked ? 'Already attacked' : 'Attack in Ranked'}
-                  </Button>
-                  {entry.battleId !== null && (
-                    <ButtonLink to={paths.battle(entry.battleId)} tone="arena">
-                      View last match
-                    </ButtonLink>
-                  )}
-                </div>
-              </Panel>
-            </li>
-          ))}
-        </ul>
+        {/* Attacking and defense deck side by side when they fit. Changing the defense saves it at once */}
+        {deck && data.defense ? (
+          <div className={styles.decks}>
+            <DeckSelect label="Attacking deck" decks={validDecks} value={deck.id} onChange={setChosenId} />
+            <DeckSelect
+              label="Defense deck"
+              decks={validDecks}
+              value={(setDefense.pending || refreshing) && defenseChoice !== undefined ? defenseChoice : data.defense.id}
+              onChange={(deckId) => {
+                if (busy) return
+                setDefenseChoice(deckId)
+                void setDefense.run(deckId)
+              }}
+            />
+          </div>
+        ) : (
+          <NoValidDeck />
+        )}
+        {setDefense.errorMessage && <ErrorBox message={setDefense.errorMessage} />}
 
-        {attack.errorMessage && <ErrorBox message={attack.errorMessage} />}
+        {shieldUntil && (
+          <Modal open={shielded && !shieldSeen} onClose={() => setShieldSeen(true)} title="Your shield is active">
+            <div className="column gap-s">
+              <p>You received 5 Ranked attacks within 24 hours: for {hoursAndMinutes(shieldUntil, now)} you cannot be attacked in Ranked or appear in new Ranked lists.</p>
+              <p>Attacking in Ranked ends your shield at once. Quick and Friend battles keep it.</p>
+              <div className="row gap-s">
+                <ButtonLink to={withDeck(paths.arenaQuick, deck?.id)} tone="arena">
+                  Play Quick instead
+                </ButtonLink>
+                <Button tone="arena" variant="primary" onClick={() => setShieldSeen(true)}>
+                  Stay in Ranked
+                </Button>
+              </div>
+            </div>
+          </Modal>
+        )}
 
-        <div className="column gap-s">
-          <Button tone="arena" disabled={busy || secondsLeft > 0} onClick={() => void refresh.run()}>
-            {refresh.pending ? 'The Void is searching…' : 'Refresh opponents'}
-          </Button>
-          {/* A paragraph, not an output: a live region would be read aloud every second */}
-          {secondsLeft > 0 && <p>Refresh available in {secondsLeft} seconds</p>}
-          {refresh.errorMessage && <ErrorBox message={refresh.errorMessage} />}
-        </div>
-      </section>
-    </div>
-  )
+        <section aria-labelledby="ranked-opponents" className="column gap-m">
+          <h2 id="ranked-opponents" className="h3">
+            Choose an opponent
+          </h2>
+
+          {errorMessage && <ErrorBox message={errorMessage} onRetry={reload} />}
+
+          <ul className="list-plain column gap-s" aria-busy={refreshing || undefined} data-refreshing={refreshing || undefined}>
+            {data.list.opponents.map((entry) => (
+              <li key={entry.opponent.id}>
+                <Panel as="div" tone="arena">
+                  <div className="column gap-s">
+                    <h3 className="h4">{entry.opponent.username}</h3>
+                    <p>
+                      {entry.trophies.toLocaleString('en-US')} Trophies · {orbitName(entry.orbit)}
+                    </p>
+                    <Button
+                      tone="arena"
+                      pending={attack.pendingArgs?.[0] === entry.opponent.id}
+                      disabled={!deck || busy || entry.attacked || closed.has(entry.opponent.id)}
+                      onClick={() => deck && void attack.run(entry.opponent.id, deck.id)}
+                    >
+                      {attack.pendingArgs?.[0] === entry.opponent.id ? 'Attacking…' : entry.attacked ? 'Already attacked' : 'Attack in Ranked'}
+                    </Button>
+                    {entry.battleId !== null && (
+                      <ButtonLink to={paths.battle(entry.battleId)} tone="arena">
+                        View last match
+                      </ButtonLink>
+                    )}
+                  </div>
+                </Panel>
+              </li>
+            ))}
+          </ul>
+
+          {attack.errorMessage && <ErrorBox message={attack.errorMessage} />}
+
+          <div className="column gap-s">
+            <Button tone="arena" pending={updatingOpponents} disabled={busy || secondsLeft > 0} onClick={() => void refresh.run()}>
+              {updatingOpponents ? 'The Void is searching…' : 'Refresh opponents'}
+            </Button>
+            {/* A paragraph, not an output: a live region would be read aloud every second */}
+            {secondsLeft > 0 && <p>Refresh available in {secondsLeft} seconds</p>}
+            {refresh.errorMessage && <ErrorBox message={refresh.errorMessage} />}
+          </div>
+        </section>
+      </div>
+    )
+  }
 }

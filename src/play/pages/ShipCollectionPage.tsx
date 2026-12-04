@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import { cardsService } from '@/shared/api/cards'
+import { Skeleton, SkeletonCards, SkeletonText } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { CardFace } from '@/shared/components/card/CardFace'
 import { formatDate, formatDateTime } from '@/shared/dates'
@@ -64,7 +65,7 @@ export function ShipCollectionPage() {
     },
     [archive, archivePage, availableInDeck],
   )
-  const { status, data, errorMessage, reload } = useApiQuery(load)
+  const { status, data, errorMessage, refreshing, reload } = useApiQuery(load)
 
   // Cards tab: filter, search and sort the loaded collection, then cut the current page
   const owned = status === 'success' && data.kind === 'collection' ? data.items : []
@@ -114,84 +115,94 @@ export function ShipCollectionPage() {
           error={gameData.status === 'error' ? 'Filters could not be loaded.' : undefined}
         />
       )}
+      <Skeleton
+        loading={status === 'loading'}
+        label={archive ? 'Loading Archive…' : 'Loading cards…'}
+        className="column gap-m"
+        fallback={
+          <div className="column gap-m">
+            <SkeletonText className={styles.count} width="5rem" />
+            <SkeletonCards className={styles.grid} count={6} />
+          </div>
+        }
+      >
+        {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
 
-      {status === 'loading' && <output>Loading…</output>}
-      {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
+        {status === 'success' && data.kind === 'collection' && (
+          <>
+            {/* Distinct cards, not copies. A live region: the count changes as the filters change, with no page load */}
+            <p className={styles.count} aria-live="polite" aria-busy={refreshing || undefined}>
+              {visible.length} {plural(visible.length, 'card')}
+            </p>
 
-      {status === 'success' && data.kind === 'collection' && (
-        <>
-          {/* Distinct cards, not copies. A live region: the count changes as the filters change, with no page load */}
-          <p className={styles.count} aria-live="polite">
-            {visible.length} {plural(visible.length, 'card')}
-          </p>
+            {visible.length === 0 && <p className={styles.empty}>{owned.length === 0 && !hasFilters ? 'You have no cards yet. Open a pack in the Shop.' : 'No cards match these filters.'}</p>}
 
-          {visible.length === 0 && <p className={styles.empty}>{owned.length === 0 && !hasFilters ? 'You have no cards yet. Open a pack in the Shop.' : 'No cards match these filters.'}</p>}
+            {shown.length > 0 && (
+              <ul className={styles.grid} aria-busy={refreshing || undefined} data-refreshing={refreshing || undefined}>
+                {shown.map((item) => {
+                  const left = item.expiresAt !== null && new Date(item.expiresAt).getTime() < now
+                  return (
+                    <li key={item.card.id} className={styles.item} data-left={left || undefined}>
+                      <Link to={paths.card(item.card.id)} className={styles.cardLink}>
+                        <CardFace card={item.card} headingLevel={2} sizes={CARD_SIZES} />
+                      </Link>
+                      {(item.quantity > 1 || item.expiresAt) && (
+                        <p className={styles.caption}>
+                          {item.quantity > 1 && <span>×{item.quantity} copies</span>}
+                          {/* Wanderer time left: the rules say it must always be visible */}
+                          {item.expiresAt &&
+                            (left ? (
+                              <span>
+                                Left on <time dateTime={item.expiresAt}>{formatDate(item.expiresAt, timeZone)}</time>
+                              </span>
+                            ) : (
+                              <span className={styles.leaving}>
+                                Leaves{' '}
+                                <time dateTime={item.expiresAt} title={formatDateTime(item.expiresAt, timeZone)}>
+                                  {timeUntil(item.expiresAt, now)}
+                                </time>
+                              </span>
+                            ))}
+                        </p>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
 
-          {shown.length > 0 && (
-            <ul className={styles.grid}>
-              {shown.map((item) => {
-                const left = item.expiresAt !== null && new Date(item.expiresAt).getTime() < now
-                return (
-                  <li key={item.card.id} className={styles.item} data-left={left || undefined}>
-                    <Link to={paths.card(item.card.id)} className={styles.cardLink}>
-                      <CardFace card={item.card} headingLevel={2} sizes={CARD_SIZES} />
-                    </Link>
-                    {(item.quantity > 1 || item.expiresAt) && (
-                      <p className={styles.caption}>
-                        {item.quantity > 1 && <span>×{item.quantity} copies</span>}
-                        {/* Wanderer time left: the rules say it must always be visible */}
-                        {item.expiresAt &&
-                          (left ? (
-                            <span>
-                              Left on <time dateTime={item.expiresAt}>{formatDate(item.expiresAt, timeZone)}</time>
-                            </span>
-                          ) : (
-                            <span className={styles.leaving}>
-                              Leaves{' '}
-                              <time dateTime={item.expiresAt} title={formatDateTime(item.expiresAt, timeZone)}>
-                                {timeUntil(item.expiresAt, now)}
-                              </time>
-                            </span>
-                          ))}
-                      </p>
-                    )}
+            <Pagination page={cardPage} totalPages={cardPages} tone="ship" onChange={(next) => update({ page: String(next) })} />
+          </>
+        )}
+
+        {/* Archive: Wanderers that left, visible but not playable, so no link to a card screen */}
+        {status === 'success' && data.kind === 'archive' && (
+          <>
+            <p className={styles.count}>
+              {data.result.totalItems} {plural(data.result.totalItems, 'archived card')}
+            </p>
+
+            {data.result.items.length === 0 && <p className={styles.empty}>No Wanderer has left your Ship yet.</p>}
+
+            {data.result.items.length > 0 && (
+              <ul className={styles.grid} aria-busy={refreshing || undefined} data-refreshing={refreshing || undefined}>
+                {data.result.items.map((item) => (
+                  <li key={item.id} className={styles.item} data-left>
+                    <CardFace card={item.card} headingLevel={2} sizes={CARD_SIZES} />
+                    <p className={styles.caption}>
+                      <span>
+                        Left on <time dateTime={item.departedAt}>{formatDate(item.departedAt, timeZone)}</time>
+                      </span>
+                    </p>
                   </li>
-                )
-              })}
-            </ul>
-          )}
+                ))}
+              </ul>
+            )}
 
-          <Pagination page={cardPage} totalPages={cardPages} tone="ship" onChange={(next) => update({ page: String(next) })} />
-        </>
-      )}
-
-      {/* Archive: Wanderers that left, visible but not playable, so no link to a card screen */}
-      {status === 'success' && data.kind === 'archive' && (
-        <>
-          <p className={styles.count}>
-            {data.result.totalItems} {plural(data.result.totalItems, 'archived card')}
-          </p>
-
-          {data.result.items.length === 0 && <p className={styles.empty}>No Wanderer has left your Ship yet.</p>}
-
-          {data.result.items.length > 0 && (
-            <ul className={styles.grid}>
-              {data.result.items.map((item) => (
-                <li key={item.id} className={styles.item} data-left>
-                  <CardFace card={item.card} headingLevel={2} sizes={CARD_SIZES} />
-                  <p className={styles.caption}>
-                    <span>
-                      Left on <time dateTime={item.departedAt}>{formatDate(item.departedAt, timeZone)}</time>
-                    </span>
-                  </p>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          <Pagination page={data.result.page} totalPages={data.result.totalPages} tone="ship" onChange={(next) => update({ page: String(next) })} />
-        </>
-      )}
+            <Pagination page={data.result.page} totalPages={data.result.totalPages} tone="ship" onChange={(next) => update({ page: String(next) })} />
+          </>
+        )}
+      </Skeleton>
     </div>
   )
 }

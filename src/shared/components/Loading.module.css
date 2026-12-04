@@ -1,0 +1,152 @@
+.spinner {
+  --void-size: var(--void-size-inline);
+
+  display: inline-flex;
+  flex: none;
+  vertical-align: middle;
+}
+
+.spinner[data-size='section'] {
+  --void-size: var(--void-size-section);
+}
+
+.spinner[data-size='screen'] {
+  --void-size: var(--void-size-screen);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-text-muted);
+}
+
+.status[data-size='inline'] {
+  display: inline-flex;
+  font-size: var(--text-sm);
+}
+
+.status[data-size='screen'] {
+  min-block-size: 100svh;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.swap {
+  position: relative;
+  min-inline-size: 0;
+}
+
+/* Once data arrives the placeholder leaves the layout immediately and fades in place. The pulse is on the element inside: both change the opacity. */
+.fallback {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: none;
+  opacity: 0;
+  overflow: clip;
+  pointer-events: none;
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    display var(--duration-base) allow-discrete;
+}
+
+.fallback[data-loading] {
+  position: relative;
+  display: block;
+  opacity: 1;
+  overflow: visible;
+  transition: none;
+}
+
+/*
+ * Placeholders: the skeleton fill where content will be (text, images), the skeleton border only where the finished element has one.
+ * Text lines are pills; buttons and panels are drawn by Panel, cards by CardFrame (card.css), so their outlines match the real ones.
+ */
+.block {
+  display: block;
+  flex-shrink: 0;
+  inline-size: var(--skeleton-width, 100%);
+  max-inline-size: 100%;
+  background: var(--color-skeleton);
+}
+
+/* Text: a line box of the real height (the line height of the element it sits in), with a pill as tall as the capital letters in it */
+.block[data-shape='line'] {
+  display: flex;
+  align-items: center;
+  block-size: 1lh;
+  background: none;
+}
+
+.block[data-shape='line']::before {
+  content: '';
+  flex: 1;
+  block-size: 1cap;
+  border-radius: var(--radius-full);
+  background: var(--color-skeleton);
+}
+
+.block[data-shape='control'] {
+  block-size: calc(1lh + 2 * var(--space-xs) + 2 * var(--border-width-field));
+  border: var(--border-width-field) solid var(--color-skeleton-border);
+  border-radius: 0;
+  background: none;
+}
+
+.block[data-shape='image'],
+.block[data-shape='avatar'] {
+  block-size: auto;
+  aspect-ratio: 1;
+  border-radius: 0;
+}
+
+.block[data-shape='image'] {
+  background: var(--color-skeleton-surface);
+}
+
+.block[data-shape='avatar'] {
+  border-radius: var(--radius-full);
+}
+
+.block[data-shape='switch'] {
+  position: relative;
+  inline-size: 2.75rem;
+  block-size: 1.5rem;
+  border: var(--border-width-field) solid var(--color-skeleton-border);
+  border-radius: var(--radius-full);
+  background: none;
+}
+
+.block[data-shape='switch']::before {
+  content: '';
+  position: absolute;
+  inset: var(--space-3xs) auto var(--space-3xs) var(--space-3xs);
+  aspect-ratio: 1;
+  border-radius: var(--radius-full);
+  background: var(--color-skeleton);
+}
+
+/* Panel and button outlines in the skeleton border, with the fill of the finished element and no glow */
+.panel:global(.panel) {
+  --_color: var(--color-skeleton-border);
+  --_color-end: var(--color-skeleton-border);
+
+  inline-size: var(--skeleton-width, auto);
+  max-inline-size: 100%;
+  filter: none;
+}
+
+.panel :global(.button-text) {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fallback {
+    transition: none;
+  }
+}
+
+:global(:root[data-motion='reduced']) .fallback {
+  transition: none;
+}

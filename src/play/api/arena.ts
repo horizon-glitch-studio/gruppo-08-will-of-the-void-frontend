@@ -54,7 +54,7 @@ interface Replay {
   result: { endReason: string; winnerSide: string | null; finalEnergyBySide: Record<string, number> }
 }
 
-interface OpponentList {
+export interface OpponentList {
   mode: MatchmakingMode
   generatedAt: string
   refreshAvailableAt: string

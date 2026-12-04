@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router'
 import { cardsService, type Card } from '@/shared/api/cards'
 import { Button } from '@/shared/components/Button'
 import { Drawer } from '@/shared/components/Drawer'
+import { Skeleton, VoidSpinner } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Field } from '@/shared/components/Field'
 import { Panel } from '@/shared/components/Panel'
@@ -23,6 +24,7 @@ import { useUnsavedChanges } from '../hooks/useUnsavedChanges'
 import { deckStatusLabel } from '../labels'
 import { paths } from '../routes/paths'
 import styles from './ShipDeckEditorPage.module.css'
+import { ShipDeckEditorSkeleton } from './ShipDeckEditorSkeleton'
 
 /** Everything the editor needs: playable cards, the deck being edited (none for a new deck) and the game rules. */
 async function loadEditorData(deckId: string | undefined, signal: AbortSignal) {
@@ -42,15 +44,17 @@ export function ShipDeckEditorPage() {
   const load = useCallback((signal: AbortSignal) => loadEditorData(deckId, signal), [deckId])
   const { status, data, errorMessage, reload } = useApiQuery(load)
 
+  const showImages = readShowImages()
+
   return (
     <section>
-      {status === 'loading' && <output>Loading…</output>}
+      <Skeleton loading={status === 'loading'} label="Loading the deck editor…" fallback={<ShipDeckEditorSkeleton showImages={showImages} />}>
+        {/* A deck that does not exist gives a "could not be found" message */}
+        {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
 
-      {/* A deck that does not exist gives a "could not be found" message */}
-      {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
-
-      {/* `key` makes the editor start again when the route changes (new deck <-> saved deck). */}
-      {status === 'success' && <DeckEditor key={deckId ?? 'new'} {...data} />}
+        {/* `key` makes the editor start again when the route changes (new deck <-> saved deck). */}
+        {status === 'success' && <DeckEditor key={deckId ?? 'new'} {...data} />}
+      </Skeleton>
     </section>
   )
 }
@@ -83,7 +87,7 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
   const [quantities, setQuantities] = useState<Record<number, number>>(initial)
   // Sort and filters of the collection, kept in the editor only (the URL keeps the deck)
   const [filters, setFilters] = useState<CardFilterValues>({ sort: 'catalog', rarityId: '', factionId: '', search: '' })
-  const [validation, setValidation] = useState<Validation>()
+  const [checked, setChecked] = useState<{ cards: { cardId: number; quantity: number }[]; result?: Validation }>()
   const [showImages, setShowImages] = useState(readShowImages)
 
   function changeView(images: boolean) {
@@ -97,6 +101,8 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
 
   const { deckRules } = gameData
   const cards = useMemo(() => Object.entries(quantities).map(([id, quantity]) => ({ cardId: Number(id), quantity })), [quantities])
+  const validation = checked?.result
+  const validating = cards.length > 0 && checked?.cards !== cards
   const total = cards.reduce((sum, item) => sum + item.quantity, 0)
   const deckFull = total >= deckRules.deckSize
 
@@ -123,10 +129,10 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
     const timer = setTimeout(() => {
       decksService.validate(cards).then(
         (result) => {
-          if (!cancelled) setValidation(result)
+          if (!cancelled) setChecked({ cards, result })
         },
         () => {
-          if (!cancelled) setValidation(undefined)
+          if (!cancelled) setChecked({ cards })
         },
       )
     }, 300)
@@ -217,6 +223,7 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
     total,
     deckSize: deckRules.deckSize,
     validation,
+    validating,
     limits: [
       { title: 'Rarities', items: [...counts.rarities.values()] },
       // Factions in the order of their ids (Lava, Electro, Radio…), as the cards of the deck
@@ -227,7 +234,7 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
   }
   // Any deck can be saved, but only a valid one can be played. Shown above the deck panel (wide screens) and at the top of the drawer
   const saveButton = (
-    <Button type="submit" variant="primary" tone="ship" disabled={save.pending}>
+    <Button type="submit" variant="primary" tone="ship" disabled={save.pending} pending={save.pending}>
       {save.pending ? 'Saving…' : 'Save deck'}
     </Button>
   )
@@ -309,16 +316,16 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
       {/* Small screens: the deck is in a drawer, count, status and save stay at the bottom of the screen */}
       <BottomBar tone="ship" className={styles.bar}>
         <p className={styles.barStatus}>
-          <DeckStatusIcon status={status} />
+          {validating ? <VoidSpinner /> : <DeckStatusIcon status={status} />}
           <span>
             <strong>{total}</strong> / {deckRules.deckSize}
-            <span className="visually-hidden"> cards, {deckStatusLabel(status)}</span>
+            <span className="visually-hidden"> cards, {validating ? 'checking deck' : deckStatusLabel(status)}</span>
           </span>
         </p>
         <Button tone="ship" popoverTarget={drawerId}>
           View deck
         </Button>
-        <Button type="submit" variant="primary" tone="ship" disabled={save.pending}>
+        <Button type="submit" variant="primary" tone="ship" disabled={save.pending} pending={save.pending}>
           {save.pending ? 'Saving…' : 'Save'}
         </Button>
       </BottomBar>

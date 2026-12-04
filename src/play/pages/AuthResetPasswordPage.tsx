@@ -52,7 +52,7 @@ function ResetPasswordScreen({ token }: { token: string }) {
         <form ref={formRef} className="column gap-s" onSubmit={submit}>
           <Field name="newPassword" label="New password" type="password" autoComplete="new-password" minLength={8} maxLength={72} required error={fieldErrors.newPassword} />
           {errorMessage && <ErrorBox message={errorMessage} />}
-          <Button className={styles.submit} variant="primary" type="submit" disabled={pending}>
+          <Button className={styles.submit} variant="primary" type="submit" disabled={pending} pending={pending}>
             {pending ? 'Saving…' : 'Save new password'}
           </Button>
         </form>

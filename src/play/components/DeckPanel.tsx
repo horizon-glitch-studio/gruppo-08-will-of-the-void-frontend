@@ -1,3 +1,4 @@
+import { LoadingStatus } from '@/shared/components/Loading'
 import { useId } from 'react'
 import type { Card } from '@/shared/api/cards'
 import type { DeckStatus, Validation } from '../api/decks'
@@ -81,13 +82,14 @@ export interface DeckPanelProps {
   total: number
   deckSize: number
   validation?: Validation
+  validating?: boolean
   limits: { title: string; items: Counter[] }[]
   rows: Row[]
   onChange: (cardId: number, copies: number) => void
 }
 
 /** Count, status, limits and cards of the deck. Shown beside the collection on wide screens, in a drawer on small ones. Save is outside: by the name, in the drawer header and in the bottom bar. */
-export function DeckPanel({ total, deckSize, validation, limits, rows, onChange }: DeckPanelProps) {
+export function DeckPanel({ total, deckSize, validation, validating, limits, rows, onChange }: DeckPanelProps) {
   const listId = useId()
   // An empty deck is not checked by the server: it is incomplete.
   const status: DeckStatus = total === 0 ? 'INCOMPLETE' : (validation?.status ?? 'INCOMPLETE')
@@ -97,10 +99,14 @@ export function DeckPanel({ total, deckSize, validation, limits, rows, onChange 
         <p className={styles.total}>
           <strong>{total}</strong> / {deckSize} cards
         </p>
-        <p className={styles.status}>
-          <DeckStatusIcon status={status} />
-          {deckStatusLabel(status)}
-        </p>
+        {validating ? (
+          <LoadingStatus size="inline" label="Checking deck…" />
+        ) : (
+          <p className={styles.status}>
+            <DeckStatusIcon status={status} />
+            {deckStatusLabel(status)}
+          </p>
+        )}
       </div>
 
       {total > 0 && validation && validation.validationErrors.length > 0 && (

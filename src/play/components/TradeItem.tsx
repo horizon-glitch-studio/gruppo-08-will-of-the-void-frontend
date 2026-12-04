@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/shared/components/Button'
 import { Modal } from '@/shared/components/Modal'
+import { SkeletonBlock, SkeletonPanel, SkeletonText } from '@/shared/components/Loading'
 import { Panel } from '@/shared/components/Panel'
 import { CardFace } from '@/shared/components/card/CardFace'
 import { formatDateTime } from '@/shared/dates'
@@ -35,6 +36,7 @@ interface TradeItemProps {
   /** Runs an answer. Left out where the trade is shown without actions. */
   onRespond?: (action: TradeAction) => void
   pending?: boolean
+  pendingAction?: TradeAction
   /** List: compact rows of cards and a link to the trade screen. Detail: whole cards. */
   variant?: 'list' | 'detail'
 }
@@ -80,7 +82,7 @@ function TradeSide({ title, cards, variant }: { title: string; cards: Trade['off
  * and the answers while it is pending. Used by the trade list and by the trade screen.
  * In the API the offered cards always come from the proposer. Accepting and rejecting ask for confirmation: a trade cannot be undone.
  */
-export function TradeItem({ trade, onRespond, pending = false, variant = 'list' }: TradeItemProps) {
+export function TradeItem({ trade, onRespond, pending = false, pendingAction, variant = 'list' }: TradeItemProps) {
   const { user } = useCurrentUser()
   const backHere = useBackToHere()
   // Answer to confirm in the dialog. Kept after closing, so the text does not change while the dialog fades out
@@ -146,16 +148,19 @@ export function TradeItem({ trade, onRespond, pending = false, variant = 'list' 
       {onRespond && trade.status === 'PENDING' && (
         <div className={styles.actions}>
           {sent ? (
-            <Button tone="danger" disabled={pending} onClick={() => onRespond('cancel')}>
-              Cancel trade<span className="visually-hidden"> {label}</span>
+            <Button tone="danger" disabled={pending} pending={pendingAction === 'cancel'} onClick={() => onRespond('cancel')}>
+              {pendingAction === 'cancel' ? 'Cancelling…' : 'Cancel trade'}
+              <span className="visually-hidden"> {label}</span>
             </Button>
           ) : (
             <>
-              <Button tone="ship" variant="primary" disabled={pending} onClick={() => askConfirmation('accept')}>
-                Accept<span className="visually-hidden"> trade {label}</span>
+              <Button tone="ship" variant="primary" disabled={pending} pending={pendingAction === 'accept'} onClick={() => askConfirmation('accept')}>
+                {pendingAction === 'accept' ? 'Accepting…' : 'Accept'}
+                <span className="visually-hidden"> trade {label}</span>
               </Button>
-              <Button tone="ship" disabled={pending} onClick={() => askConfirmation('reject')}>
-                Reject<span className="visually-hidden"> trade {label}</span>
+              <Button tone="ship" disabled={pending} pending={pendingAction === 'reject'} onClick={() => askConfirmation('reject')}>
+                {pendingAction === 'reject' ? 'Rejecting…' : 'Reject'}
+                <span className="visually-hidden"> trade {label}</span>
               </Button>
             </>
           )}
@@ -190,5 +195,48 @@ export function TradeItem({ trade, onRespond, pending = false, variant = 'list' 
         </Modal>
       )}
     </Panel>
+  )
+}
+
+/** Placeholder of a trade, in the real elements: the arrows are drawn, the texts that depend on the trade are pills. detail: the trade screen, with cards. */
+export function TradeSkeleton({ detail = false }: { detail?: boolean }) {
+  return (
+    <SkeletonPanel className={styles.trade}>
+      <div className={styles.head}>
+        {!detail && <SkeletonText as="h2" className={styles.name} width="12rem" />}
+        <SkeletonText className={styles.status} width="6rem" />
+      </div>
+      <SkeletonText className={styles.meta} width="12rem" />
+      <div className={styles.sides}>
+        <TradeSideSkeleton detail={detail} />
+        <ArrowsLeftRightIcon className={styles.arrows} size={24} weight="bold" aria-hidden="true" />
+        <TradeSideSkeleton detail={detail} />
+      </div>
+    </SkeletonPanel>
+  )
+}
+
+function TradeSideSkeleton({ detail }: { detail: boolean }) {
+  return (
+    <div className={styles.side}>
+      <SkeletonText as="h3" className={styles.sideTitle} width="5rem" />
+      {detail ? (
+        <ul className={styles.cards}>
+          <li>
+            <SkeletonBlock shape="card" />
+          </li>
+        </ul>
+      ) : (
+        <ul className={styles.rows}>
+          <li className={styles.row}>
+            <SkeletonBlock shape="image" />
+            <span className={styles.rowText}>
+              <SkeletonBlock width="70%" />
+              <SkeletonBlock width="50%" />
+            </span>
+          </li>
+        </ul>
+      )}
+    </div>
   )
 }

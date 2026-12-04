@@ -23,7 +23,8 @@
   gap: var(--space-3xs) var(--space-m);
 }
 
-.setting > :not(label, input) {
+/* The label and the switch share the first row: in the loading placeholder they are spans */
+.setting > :not(label, input, span) {
   grid-column: 1 / -1;
 }
 
