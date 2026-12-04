@@ -13,9 +13,29 @@
   position: relative;
 }
 
-/* Defeated: the card fades, the word over it says so */
-.creature[data-defeated] :global(.game-card) {
+/* A creature just drawn rises a little as it fades in, face down; then it turns (DrawnCard) */
+.drawn {
+  animation: drawn var(--replay-duration) var(--ease-out) both;
+}
+
+@keyframes drawn {
+  from {
+    opacity: 0;
+    translate: 0 var(--space-s);
+  }
+}
+
+/* Defeated: the card fades and turns gray, the word over it says so */
+.creature :global(.game-card) {
+  transition:
+    opacity var(--replay-duration) var(--ease-out),
+    filter var(--replay-duration) var(--ease-out);
+}
+
+.creature[data-defeated] :global(.game-card),
+.leaving :global(.game-card) {
   opacity: 0.45;
+  filter: grayscale(1);
 }
 
 .defeated {
@@ -30,11 +50,55 @@
   color: var(--color-text-muted);
 }
 
+/* Damage of the round: over the card, it floats up and fades, then stays hidden until the next round */
+.damage {
+  position: absolute;
+  inset-block-start: 25%;
+  inset-inline: 0;
+  font-size: var(--text-h2);
+  font-weight: var(--weight-bold);
+  text-align: center;
+  text-shadow: 0 0 0.4em var(--color-bg);
+  opacity: 0;
+  pointer-events: none;
+  animation: float calc(var(--replay-duration) * 2) var(--ease-out);
+}
+
+@keyframes float {
+  from {
+    translate: 0 0.5em;
+  }
+
+  20%,
+  60% {
+    opacity: 1;
+  }
+
+  to {
+    translate: 0 -1em;
+  }
+}
+
 /* ---------- No creature: an outline in place of the card ---------- */
 
 /* A size container: the dashed line is as thick as the card frame (card.css: a stroke of twice --_bw, which is max(1px, 0.625cqi)) */
 .slot {
+  position: relative;
   container-type: inline-size;
+}
+
+/* The defeated creature at the end of the clash, over the empty slot: it moves down a little and fades out */
+.leaving {
+  position: absolute;
+  inset: 0;
+  animation: leave var(--replay-duration) ease-in forwards;
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    translate: 0 var(--space-s);
+  }
 }
 
 .outline {
@@ -52,8 +116,49 @@
   gap: var(--space-2xs);
 }
 
+/*
+ * The fill slides to the new value, from empty when a creature comes in.
+ * The trail (::after, under the fill) follows later: when the DEF drops, the part just lost stays lighter for a moment, then pulls back.
+ */
 .meter {
+  position: relative;
+  isolation: isolate;
   flex: 1;
+}
+
+.meter::before,
+.meter::after {
+  transition: inline-size var(--replay-duration) var(--ease-out);
+}
+
+.meter::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: var(--meter-value, 0%);
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--color-text) 40%, transparent);
+  transition-delay: var(--replay-duration);
+}
+
+@starting-style {
+  .meter::before,
+  .meter::after {
+    inline-size: 0;
+  }
+}
+
+/* Reduced motion (system or account setting): the transitions end at once (base.css), the trail without its delay too */
+@media (prefers-reduced-motion: reduce) {
+  .meter::after {
+    transition-delay: 0s;
+  }
+}
+
+:global(:root[data-motion='reduced']) .meter::after {
+  transition-delay: 0s;
 }
 
 .value {

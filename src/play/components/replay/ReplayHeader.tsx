@@ -1,5 +1,7 @@
 import { MeterBar } from '@/shared/components/MeterBar'
 import { battleModeLabel } from '../../labels'
+import { NumberPop } from './NumberPop'
+import { useChangeCount } from './useChangeCount'
 import styles from './ReplayHeader.module.css'
 
 /** Props of {@link ReplayHeader}. */
@@ -12,8 +14,12 @@ interface ReplayHeaderProps {
   opponent: { name: string; energy: number }
 }
 
-/** One Summoner: avatar on the outer side, name and Energy on one line, the Energy bar up to the win threshold under them. You are mirrored, on the right. */
+/**
+ * One Summoner: avatar on the outer side, name and Energy on one line, the Energy bar up to the win threshold under them. You are mirrored, on the right.
+ * The bar slides to the new value, and glows when the Energy goes up.
+ */
 function Player({ side, name, energy, threshold }: { side: 'you' | 'opponent'; name: string; energy: number; threshold: number }) {
+  const gains = useChangeCount(energy, (previous, next) => next > previous)
   return (
     <div className={styles.player} data-side={side}>
       {/* Space of the avatar: the initial until the preset avatars have images */}
@@ -33,10 +39,14 @@ function Player({ side, name, energy, threshold }: { side: 'you' | 'opponent'; n
             )}
           </h2>
           <p className={styles.energy}>
-            <span aria-hidden="true">· </span>Energy {energy} / {threshold}
+            <span aria-hidden="true">· </span>Energy <NumberPop value={energy}>{energy}</NumberPop> / {threshold}
           </p>
         </div>
-        <MeterBar className={styles.meter} value={energy} max={threshold} />
+        <span className={styles.bar}>
+          <MeterBar className={styles.meter} value={energy} max={threshold} />
+          {/* New at every gain, so the glow plays again */}
+          {gains > 0 && <span key={gains} className={styles.glow} />}
+        </span>
       </div>
     </div>
   )
@@ -52,7 +62,7 @@ export function ReplayHeader({ mode, threshold, clash, round, you, opponent }: R
           {battleModeLabel(mode)} · win at {threshold}
         </span>
         <span className={styles.position}>
-          Clash {clash} · Round {round}
+          Clash <NumberPop value={clash}>{clash}</NumberPop> · Round <NumberPop value={round}>{round}</NumberPop>
         </span>
       </p>
       <Player side="you" name={you.name} energy={you.energy} threshold={threshold} />

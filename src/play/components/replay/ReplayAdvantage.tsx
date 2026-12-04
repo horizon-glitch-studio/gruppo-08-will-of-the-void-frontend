@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { FactionIcon } from '@/shared/components/FactionIcon'
 import { factionKey } from '@/shared/factions'
 import type { ArenaCardState } from '../../replay'
@@ -13,11 +13,16 @@ interface ReplayAdvantageProps {
   catalog: CardCatalog
 }
 
+interface FactionProps {
+  name: string
+  result?: 'wins' | 'loses'
+}
+
 /**
  * One faction of the pair, as its icon: lifted with a glow when it prevails, faded when it is overpowered.
  * Decorative, the sentence under it names the factions; the name stands in for the icon of a faction the app does not know.
  */
-function Faction({ name, result }: { name: string; result?: 'wins' | 'loses' }) {
+function Faction({ name, result }: FactionProps) {
   const key = factionKey(name)
   return (
     <span className={styles.faction} data-result={result} style={key ? ({ '--_faction': `var(--color-${key})` } as CSSProperties) : undefined}>
@@ -26,14 +31,44 @@ function Faction({ name, result }: { name: string; result?: 'wins' | 'loses' }) 
   )
 }
 
+/** How a pair is shown: coming in, or going out (it fades and stays invisible). */
+type PairState = 'in' | 'out'
+
+/**
+ * What the middle shows for one pair: the two factions with their result, who prevails and the bonus.
+ * A pair going out is hidden from screen readers at once: its sentences are no longer true.
+ */
+function Pair({ theirs, yours, title, note, state }: { theirs: FactionProps; yours: FactionProps; title: string; note: string; state: PairState }) {
+  return (
+    <div className={styles.advantage} data-state={state} aria-hidden={state === 'out' || undefined}>
+      <div className={styles.factions} aria-hidden="true">
+        <Faction {...theirs} />
+        <span className={styles.vs}>vs</span>
+        <Faction {...yours} />
+      </div>
+      <p>{title}</p>
+      <p className={styles.note}>{note}</p>
+    </div>
+  )
+}
+
 /**
  * Faction advantage of the two creatures in the Arena, in the middle between them (as in the "who prevails" block of the static site):
  * the two faction icons, the one that prevails lifted, and the sentences with the bonus. The words carry the meaning, not the glow.
- * Empty while the advantage is not known yet (before the first pair, or a new creature not met yet); ReplayViewer keeps its height.
+ * A new pair comes in from above, then the faction that prevails lifts and lights up and the other dims (both pulse once when even);
+ * when a creature of the pair leaves, the pair goes out downward.
+ * Empty before the first pair; ReplayViewer keeps its height.
  */
 export function ReplayAdvantage({ opponent, you, opponentName, catalog }: ReplayAdvantageProps) {
-  const known = opponent?.relation && you?.relation ? { opponent, you } : undefined
+  const current = opponent?.relation && you?.relation ? { opponent, you } : undefined
+  const pairKey = (pair: typeof current) => pair && `${pair.opponent.card.deckPosition}-${pair.you.card.deckPosition}`
+  // The last pair shown, kept to go out when a creature of it leaves
+  const [last, setLast] = useState(current)
+  if (current && pairKey(current) !== pairKey(last)) setLast(current)
+
+  const known = current ?? last
   if (!known) return null
+  const state = current ? 'in' : 'out'
 
   const theirFaction = replayCard(known.opponent.card, catalog).faction.name
   const yourFaction = replayCard(known.you.card, catalog).faction.name
@@ -50,15 +85,15 @@ export function ReplayAdvantage({ opponent, you, opponentName, catalog }: Replay
     note = `+${bonus(known.opponent)} ATK for ${opponentName}'s ${known.opponent.card.name}.`
   }
 
+  // Keyed by pair and state: a new pair, or the same one shown again, comes in with its animation
   return (
-    <div className={styles.advantage}>
-      <div className={styles.factions} aria-hidden="true">
-        <Faction name={theirFaction} result={result(known.opponent)} />
-        <span className={styles.vs}>vs</span>
-        <Faction name={yourFaction} result={result(known.you)} />
-      </div>
-      <p>{title}</p>
-      <p className={styles.note}>{note}</p>
-    </div>
+    <Pair
+      key={`${pairKey(known)}-${state}`}
+      theirs={{ name: theirFaction, result: result(known.opponent) }}
+      yours={{ name: yourFaction, result: result(known.you) }}
+      title={title}
+      note={note}
+      state={state}
+    />
   )
 }

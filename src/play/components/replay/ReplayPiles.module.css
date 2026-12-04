@@ -40,6 +40,18 @@
   translate: calc(var(--_depth) * var(--_step)) calc(var(--_depth) * var(--_step));
 }
 
+/* Defeated pile: a new card settles from a little larger and fades in, after the creature has faded out of the Arena */
+.pile[data-arrive] .card {
+  animation: arrive var(--replay-duration) var(--ease-out) var(--replay-duration) backwards;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    scale: 1.15;
+  }
+}
+
 /* No card in the pile: its outline keeps the place, as thick as the frame of a card this small */
 .slot {
   aspect-ratio: 2 / 3;

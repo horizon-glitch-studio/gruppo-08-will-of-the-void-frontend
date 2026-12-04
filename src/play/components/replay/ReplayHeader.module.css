@@ -50,6 +50,32 @@
   scale: -1 1;
 }
 
+/* ---------- Energy bar: it slides to the new value and glows when the Energy goes up ---------- */
+
+.bar {
+  position: relative;
+}
+
+.meter::before {
+  transition: inline-size var(--replay-duration) var(--ease-out);
+}
+
+/* Over the bar, its shape; it lights up and fades once */
+.glow {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-full);
+  opacity: 0;
+  box-shadow: var(--glow-accent);
+  animation: glow calc(var(--replay-duration) * 2) var(--ease-out);
+}
+
+@keyframes glow {
+  30% {
+    opacity: 1;
+  }
+}
+
 .avatar {
   display: grid;
   place-items: center;

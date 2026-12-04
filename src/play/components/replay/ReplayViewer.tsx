@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react'
+import { useId, useMemo, useState, type CSSProperties } from 'react'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { describeEvent, playbackEvents, playerName, stateAt, type BattleViewer, type PlaybackEvent, type Side } from '../../replay'
 import { EventText } from './EventText'
@@ -17,6 +17,7 @@ import styles from './ReplayViewer.module.css'
  * The replay of one battle, as tall as the screen: Energy and position at the top, the Arena in the middle
  * (the opponent at the top left, you at the bottom right, nearer to the player; each creature with its draw and defeated piles toward the middle),
  * controls and progress in the bar at the bottom. The event log opens in a drawer, or from 64rem in a panel beside the Arena.
+ * The effects of the replay last --replay-duration (--duration-slow at 1×, shorter at higher speeds), so they end within a step.
  */
 export function ReplayViewer({ doc, catalog, battleId }: { doc: BattleViewer; catalog: CardCatalog; battleId: string }) {
   const { user } = useCurrentUser()
@@ -33,13 +34,22 @@ export function ReplayViewer({ doc, catalog, battleId }: { doc: BattleViewer; ca
   const outcome = finished ? (finished.winnerSide === 'DRAW' ? 'DRAW' : finished.winnerSide === mine ? 'WIN' : 'LOSS') : undefined
   // A card just drawn shows its back for a third of a step, then turns: the turn ends before the next step at every speed
   const revealDelay = playback.stepMs / 3
+  // The Arena one step earlier: a creature there and not now left at this step (defeated at the end of the clash), and fades out
+  const before = stateAt(doc, events.slice(0, shown - stepEvents.length))
+  const leaving = (side: Side) => (state.sides[side].arena ? undefined : before.sides[side].arena)
+  // Damage of the round shown at this step, for each side: it floats over the card
+  const round = stepEvents.find((event) => event.type === 'ROUND_RESOLVED')
+  const hit = (side: Side) => {
+    const card = round?.cards.find((entry) => entry.side === side)
+    return round && card ? { sequence: round.sequence, damage: card.damageTaken } : undefined
+  }
   const sentences = (list: PlaybackEvent[]) => list.map((event) => describeEvent(doc, event, mine))
   const logPanelId = useId()
   const [logOpen, setLogOpen] = useState(false)
   const log = <ReplayLog doc={doc} events={events.slice(0, shown)} mine={mine} current={stepEvents} />
 
   return (
-    <section aria-label="Battle replay" className={styles.viewer}>
+    <section aria-label="Battle replay" className={styles.viewer} style={{ '--replay-duration': `calc(var(--duration-slow) / ${playback.speed})` } as CSSProperties}>
       <ReplayHeader mode={doc.mode} threshold={doc.rules.energyWinThreshold} clash={state.clash} round={state.round} you={you} opponent={opponent} />
 
       <div className={styles.stage}>
@@ -47,7 +57,7 @@ export function ReplayViewer({ doc, catalog, battleId }: { doc: BattleViewer; ca
           <div className={styles.arena}>
             <div className={styles.side} data-side="opponent">
               <div className={styles.card}>
-                <ReplayCreature label={`Creature of ${opponent.name}`} arena={state.sides[theirs].arena} catalog={catalog} revealDelay={revealDelay} />
+                <ReplayCreature label={`Creature of ${opponent.name}`} arena={state.sides[theirs].arena} catalog={catalog} revealDelay={revealDelay} hit={hit(theirs)} leaving={leaving(theirs)} />
               </div>
               <ReplayPiles deck={`the deck of ${opponent.name}`} state={state.sides[theirs]} deckSize={deckSize(theirs)} catalog={catalog} />
             </div>
@@ -62,7 +72,7 @@ export function ReplayViewer({ doc, catalog, battleId }: { doc: BattleViewer; ca
             <div className={styles.side} data-side="you">
               <ReplayPiles deck="your deck" state={state.sides[mine]} deckSize={deckSize(mine)} catalog={catalog} />
               <div className={styles.card}>
-                <ReplayCreature label="Your creature" arena={state.sides[mine].arena} catalog={catalog} revealDelay={revealDelay} />
+                <ReplayCreature label="Your creature" arena={state.sides[mine].arena} catalog={catalog} revealDelay={revealDelay} hit={hit(mine)} leaving={leaving(mine)} />
               </div>
             </div>
           </div>

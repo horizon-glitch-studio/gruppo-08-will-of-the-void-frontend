@@ -1,10 +1,18 @@
-/* In the middle of the Arena, in place of the faction advantage */
+/* In the middle of the Arena, in place of the faction advantage: it fades in, growing a little */
 .result {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-2xs);
   text-align: center;
+  animation: result calc(var(--replay-duration) * 2) var(--ease-out) both;
+}
+
+@keyframes result {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
 }
 
 .result p,
@@ -17,8 +25,17 @@
 }
 
 /* Outcome colors from the tokens; the word carries the meaning */
+/* A victory lights up once the result is in, and keeps a soft glow */
 .outcome[data-outcome='WIN'] {
   color: var(--color-victory);
+  text-shadow: 0 0 16px color-mix(in srgb, var(--color-victory) 60%, transparent);
+  animation: victory calc(var(--replay-duration) * 2) var(--ease-out) var(--replay-duration) backwards;
+}
+
+@keyframes victory {
+  from {
+    text-shadow: none;
+  }
 }
 
 .outcome[data-outcome='LOSS'] {

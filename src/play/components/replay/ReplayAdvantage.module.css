@@ -7,6 +7,29 @@
   text-align: center;
 }
 
+/* A new pair comes in from above; a pair whose creature left goes out downward and stays invisible */
+.advantage[data-state='in'] {
+  animation: come-in var(--replay-duration) var(--ease-out) both;
+}
+
+.advantage[data-state='out'] {
+  animation: go-out var(--replay-duration) ease-in forwards;
+}
+
+@keyframes come-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(-1 * var(--space-s));
+  }
+}
+
+@keyframes go-out {
+  to {
+    opacity: 0;
+    translate: 0 var(--space-s);
+  }
+}
+
 .advantage p {
   margin: 0;
 }
@@ -33,10 +56,6 @@
   border-radius: var(--radius-m);
   background: var(--color-surface);
   font-size: var(--text-sm);
-  transition:
-    translate var(--duration-base) var(--ease-out),
-    opacity var(--duration-base) var(--ease-out),
-    box-shadow var(--duration-base) var(--ease-out);
 }
 
 .faction[data-result='wins'] {
@@ -48,13 +67,39 @@
   opacity: 0.45;
 }
 
+/* Once the pair is in: the one that prevails lifts and lights up, the overpowered one dims, even ones pulse once */
+.advantage[data-state='in'] .faction[data-result='wins'] {
+  animation: lift var(--replay-duration) var(--ease-out) var(--replay-duration) backwards;
+}
+
+.advantage[data-state='in'] .faction[data-result='loses'] {
+  animation: dim var(--replay-duration) var(--ease-out) var(--replay-duration) backwards;
+}
+
+.advantage[data-state='in'] .faction:not([data-result]) {
+  animation: pulse var(--replay-duration) var(--ease-out) var(--replay-duration);
+}
+
+@keyframes lift {
+  from {
+    translate: 0 0;
+    box-shadow: none;
+  }
+}
+
+@keyframes dim {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    scale: 1.08;
+  }
+}
+
 .note {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .faction {
-    transition: none;
-  }
 }
