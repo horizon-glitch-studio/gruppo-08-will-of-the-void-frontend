@@ -33,14 +33,11 @@
 }
 
 .swap {
-  --_skeleton-surface: color-mix(in oklch, var(--color-skeleton) 34%, var(--color-bg));
-  --_skeleton-fade: 220ms;
-
   position: relative;
   min-inline-size: 0;
 }
 
-/* Once data arrives the placeholder leaves the layout immediately and fades in place. */
+/* Once data arrives the placeholder leaves the layout immediately and fades in place. The pulse is on the element inside: both change the opacity. */
 .fallback {
   position: absolute;
   z-index: 1;
@@ -50,8 +47,8 @@
   overflow: clip;
   pointer-events: none;
   transition:
-    opacity var(--_skeleton-fade) ease-out,
-    display var(--_skeleton-fade) allow-discrete;
+    opacity var(--duration-base) var(--ease-out),
+    display var(--duration-base) allow-discrete;
 }
 
 .fallback[data-loading] {
@@ -62,99 +59,94 @@
   transition: none;
 }
 
+/*
+ * Placeholders: the skeleton fill where content will be (text, images), the skeleton border only where the finished element has one.
+ * Text lines are pills; buttons and panels are drawn by Panel, cards by CardFrame (card.css), so their outlines match the real ones.
+ */
 .block {
   display: block;
   flex-shrink: 0;
   inline-size: var(--skeleton-width, 100%);
   max-inline-size: 100%;
-  block-size: 0.75em;
-  border-radius: var(--space-2xs);
-  background: linear-gradient(145deg, var(--color-skeleton-highlight), var(--color-skeleton));
-  animation: skeleton-pulse 1.8s ease-in-out infinite;
+  background: var(--color-skeleton);
 }
 
-.block[data-shape='heading'] {
-  block-size: 1.25em;
+/* Text: a line box of the real height (the line height of the element it sits in), with a pill as tall as the capital letters in it */
+.block[data-shape='line'] {
+  display: flex;
+  align-items: center;
+  block-size: 1lh;
+  background: none;
 }
 
-.block[data-shape='control'],
-.block[data-shape='button'] {
-  block-size: 2.75rem;
+.block[data-shape='line']::before {
+  content: '';
+  flex: 1;
+  block-size: 1cap;
+  border-radius: var(--radius-full);
+  background: var(--color-skeleton);
 }
 
-.block[data-shape='button'] {
-  --_cut: 0.7rem;
-
-  clip-path: polygon(var(--_cut) 0, calc(100% - var(--_cut)) 0, 100% 50%, calc(100% - var(--_cut)) 100%, var(--_cut) 100%, 0 50%);
+.block[data-shape='control'] {
+  block-size: calc(1lh + 2 * var(--space-xs) + 2 * var(--border-width-field));
+  border: var(--border-width-field) solid var(--color-skeleton-border);
+  border-radius: 0;
+  background: none;
 }
 
-.block[data-shape='card'],
 .block[data-shape='image'],
 .block[data-shape='avatar'] {
   block-size: auto;
   aspect-ratio: 1;
+  border-radius: 0;
 }
 
-.block[data-shape='card'] {
-  aspect-ratio: 2 / 3;
-  clip-path: polygon(6.25% 0, 93.75% 0, 100% 4.1667%, 100% 95.8333%, 93.75% 100%, 6.25% 100%, 0 95.8333%, 0 4.1667%);
-  border-radius: 0;
-  background:
-    linear-gradient(to bottom, transparent 9%, var(--color-skeleton-highlight) 9% 10%, transparent 10% 70%, var(--color-skeleton-highlight) 70% 71%, transparent 71%),
-    linear-gradient(145deg, var(--color-skeleton-highlight), var(--color-skeleton));
+.block[data-shape='image'] {
+  background: var(--color-skeleton-surface);
 }
 
 .block[data-shape='avatar'] {
-  border-radius: 50%;
+  border-radius: var(--radius-full);
 }
 
 .block[data-shape='switch'] {
   position: relative;
   inline-size: 2.75rem;
   block-size: 1.5rem;
-  border-radius: 1rem;
+  border: var(--border-width-field) solid var(--color-skeleton-border);
+  border-radius: var(--radius-full);
+  background: none;
 }
 
 .block[data-shape='switch']::before {
   content: '';
   position: absolute;
-  inset: 0.2rem auto 0.2rem 0.2rem;
+  inset: var(--space-3xs) auto var(--space-3xs) var(--space-3xs);
   aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--_skeleton-surface);
+  border-radius: var(--radius-full);
+  background: var(--color-skeleton);
 }
 
+/* Panel and button outlines in the skeleton border, with the fill of the finished element and no glow */
 .panel:global(.panel) {
-  --_color: var(--color-skeleton);
-  --_color-end: var(--color-skeleton-highlight);
-  --_fill: var(--_skeleton-surface);
+  --_color: var(--color-skeleton-border);
+  --_color-end: var(--color-skeleton-border);
 
+  inline-size: var(--skeleton-width, auto);
+  max-inline-size: 100%;
   filter: none;
 }
 
-@keyframes skeleton-pulse {
-  0%,
-  100% {
-    opacity: 0.8;
-  }
-
-  50% {
-    opacity: 1;
-  }
+.panel :global(.button-text) {
+  visibility: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .fallback {
     transition: none;
   }
-
-  .block {
-    animation: none;
-  }
 }
 
-:global(:root[data-motion='reduced']) .fallback,
-:global(:root[data-motion='reduced']) .block {
-  animation: none;
+:global(:root[data-motion='reduced']) .fallback {
   transition: none;
 }

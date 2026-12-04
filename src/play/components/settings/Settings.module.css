@@ -24,10 +24,6 @@
 }
 
 .switch > p,
-.skeletonHint {
-  grid-column: 1 / -1;
-}
-
 .switchLabel {
   font-weight: var(--weight-semibold);
   cursor: pointer;

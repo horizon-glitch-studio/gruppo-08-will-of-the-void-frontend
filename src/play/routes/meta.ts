@@ -43,7 +43,7 @@ export const meta = {
   hub,
   shop,
   shopPacks,
-  shopShards: { title: 'Shards', parent: shop },
+  shopShards: { title: 'Shards', parent: shop, narrow: true },
   packOpening: { title: 'Pack opening', parent: shopPacks },
   shopHistory: { title: 'History', parent: shop, narrow: true },
   ship,

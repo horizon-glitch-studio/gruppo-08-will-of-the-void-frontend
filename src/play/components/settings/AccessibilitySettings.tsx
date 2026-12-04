@@ -100,11 +100,12 @@ export function AccessibilitySettings() {
         label="Loading accessibility settings…"
         fallback={
           <ul className={`list-plain ${styles.switches}`}>
-            {switches.map(({ setting }) => (
+            {/* Labels and hints are known: only the switch states wait for the server */}
+            {switches.map(({ setting, label, hint }) => (
               <li className={styles.switch} key={setting}>
-                <SkeletonBlock shape="heading" width="45%" />
+                <span className={styles.switchLabel}>{label}</span>
                 <SkeletonBlock shape="switch" />
-                <SkeletonBlock className={styles.skeletonHint} width="75%" />
+                <p className={styles.hint}>{hint}</p>
               </li>
             ))}
           </ul>

@@ -5,7 +5,7 @@ import { arenaService, type BattleResult } from '@/play/api/arena'
 import { mockArenaEnabled, mockBattleResult } from '@/play/api/mock/arena'
 import { ButtonLink } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
-import { Skeleton, SkeletonBlock, SkeletonPanel } from '@/shared/components/Loading'
+import { Skeleton, SkeletonBlock, SkeletonPanel, SkeletonText } from '@/shared/components/Loading'
 import { Panel } from '@/shared/components/Panel'
 import { MeterBar } from '@/shared/components/MeterBar'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
@@ -148,14 +148,45 @@ export function ArenaBattlePage() {
   }
 }
 
+/** Placeholder of the result in its real layout: the VS, the fact labels and the replay action are known, the rest are pills. */
 function BattleResultSkeleton() {
+  const player = (side: 'you' | 'opponent') => (
+    <div className={styles.player} data-side={side}>
+      <SkeletonText className={styles.name} width="4rem" />
+      <SkeletonText className={styles.energy} width="2rem" />
+      <SkeletonBlock shape="meter" className={styles.meter} />
+    </div>
+  )
   return (
     <div className={`column gap-m ${styles.result}`}>
       <SkeletonPanel>
-        <div className="column gap-s">
-          <SkeletonBlock width="10rem" />
-          <SkeletonBlock shape="heading" width="min(100%, 22rem)" />
-          <SkeletonBlock width="65%" />
+        <div className={styles.outcome}>
+          <SkeletonText className={styles.mode} width="10rem" />
+          {/* Two lines: the verdict wraps on phones */}
+          <h2 className={styles.verdictSkeleton}>
+            <SkeletonBlock width="12rem" />
+            <SkeletonBlock width="8rem" />
+          </h2>
+          <div className={styles.players}>
+            {player('you')}
+            <span className={styles.versus} aria-hidden="true">
+              VS
+            </span>
+            {player('opponent')}
+          </div>
+          <dl className={styles.facts}>
+            <div>
+              <dt>End reason</dt>
+              <SkeletonText as="dd" width="8rem" />
+            </div>
+            <div>
+              <dt>Reward</dt>
+              <SkeletonText as="dd" width="6rem" />
+            </div>
+          </dl>
+          <div className={`row gap-s ${styles.actions}`}>
+            <SkeletonBlock shape="button" label="Watch replay" />
+          </div>
         </div>
       </SkeletonPanel>
     </div>

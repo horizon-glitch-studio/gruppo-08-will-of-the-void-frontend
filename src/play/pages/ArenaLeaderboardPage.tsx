@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { cardsService, type Economy } from '@/shared/api/cards'
 import { ErrorBox } from '@/shared/components/ErrorBox'
-import { Skeleton, SkeletonBlock, SkeletonPanel } from '@/shared/components/Loading'
+import { Skeleton, SkeletonBlock, SkeletonPanel, SkeletonText } from '@/shared/components/Loading'
 import { Field } from '@/shared/components/Field'
 import { Panel } from '@/shared/components/Panel'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
@@ -65,7 +65,7 @@ function SeasonPanel() {
           <h2 id="current-season" className="h3">
             Current season
           </h2>
-          <Skeleton loading={status === 'loading'} label="Loading season dates…" fallback={<SkeletonBlock width="min(100%, 13rem)" />}>
+          <Skeleton loading={status === 'loading'} label="Loading season dates…" fallback={<SkeletonText className={styles.muted} width="13rem" />}>
             {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
             {data && <p className={styles.muted}>{seasonDates(data)}</p>}
           </Skeleton>
@@ -176,8 +176,8 @@ function StandingsSkeleton() {
               </td>
               <td>
                 <div className="column gap-3xs">
-                  <SkeletonBlock width="min(100%, 12ch)" />
-                  <SkeletonBlock width="min(100%, 7ch)" />
+                  <SkeletonBlock width="12ch" />
+                  <SkeletonBlock width="7ch" />
                 </div>
               </td>
               <td>

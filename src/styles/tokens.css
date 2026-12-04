@@ -47,8 +47,9 @@
   /* ---------- Level 2: roles ---------- */
 
   /* Surfaces */
-  --color-skeleton: oklch(0.61 0.125 298);
-  --color-skeleton-highlight: oklch(0.71 0.115 301);
+  --color-skeleton: color-mix(in srgb, var(--color-text-muted) 50%, transparent); /* loading placeholders: where content will be (Loading.tsx) */
+  --color-skeleton-border: var(--color-text-muted); /* loading placeholders: only where the finished element has a border */
+  --color-skeleton-surface: var(--indigo-700); /* loading placeholders of large areas (card, image): the fill above would be too bright there */
   --color-bg: var(--indigo-950);
   --color-surface: var(--indigo-900);
   --color-surface-raised: var(--indigo-800);

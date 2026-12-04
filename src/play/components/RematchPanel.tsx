@@ -5,6 +5,7 @@ import { arenaService } from '@/play/api/arena'
 import { decksService } from '@/play/api/decks'
 import { Button } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
+import { Skeleton, SkeletonBlock, SkeletonField } from '@/shared/components/Loading'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { paths } from '../routes/paths'
@@ -42,7 +43,23 @@ export function RematchPanel({ battleId, opponentName, headingId }: RematchPanel
     return (
       <div className="column gap-s">
         {heading}
-        {decks.status === 'loading' ? <output>Loading…</output> : <ErrorBox message={decks.errorMessage} onRetry={decks.reload} />}
+        {decks.status === 'loading' ? (
+          <Skeleton
+            loading
+            label="Loading your decks…"
+            className="column gap-s"
+            fallback={
+              <>
+                <SkeletonField label="Your deck" />
+                <div className="row">
+                  <SkeletonBlock shape="button" label="Rematch" />
+                </div>
+              </>
+            }
+          />
+        ) : (
+          <ErrorBox message={decks.errorMessage} onRetry={decks.reload} />
+        )}
       </div>
     )
 

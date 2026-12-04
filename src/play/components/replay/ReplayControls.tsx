@@ -21,7 +21,8 @@ function keyTaken(target: EventTarget | null, key: string) {
 
 /** Props of {@link ReplayControls}. */
 interface ReplayControlsProps {
-  playback: ReplayPlayback
+  /** Undefined while the replay loads: the bar is shown with every control disabled. */
+  playback?: ReplayPlayback
   /** The event log, for the drawer. */
   log: ReactNode
   /** Id of the side panel of the log, and whether it is open. */
@@ -35,14 +36,17 @@ interface ReplayControlsProps {
  * Keyboard anywhere on the page, except where the key already does something: Space plays and pauses, the left and right arrows go to the previous and next step.
  */
 export function ReplayControls({ playback, log, logPanel }: ReplayControlsProps) {
-  const { step, total, running, speed, goTo, togglePlay, restart, cycleSpeed } = playback
+  const { step = 0, total = 0, running = false, speed = 1 } = playback ?? {}
+  const disabled = playback === undefined
+  const goTo = (target: number) => playback?.goTo(target)
+  const togglePlay = () => playback?.togglePlay()
   const rangeId = useId()
   const logId = useId()
   const atEnd = step >= total
   const playLabel = running ? 'Pause' : atEnd ? 'Replay' : 'Play'
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || keyTaken(event.target, event.key)) return
+    if (disabled || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || keyTaken(event.target, event.key)) return
     if (event.key === ' ') togglePlay()
     else if (event.key === 'ArrowLeft' && step > 0) goTo(step - 1)
     else if (event.key === 'ArrowRight' && !atEnd) goTo(step + 1)
@@ -58,9 +62,9 @@ export function ReplayControls({ playback, log, logPanel }: ReplayControlsProps)
   return (
     <>
       <BottomBar tone="arena">
-        <fieldset className={styles.controls}>
+        <fieldset className={styles.controls} disabled={disabled}>
           <legend className="visually-hidden">Replay controls</legend>
-          <IconButton className={styles.control} label="Restart" title="Restart" onClick={restart}>
+          <IconButton className={styles.control} label="Restart" title="Restart" onClick={() => playback?.restart()}>
             <ArrowCounterClockwiseIcon {...icon} />
           </IconButton>
           <IconButton className={styles.control} label="Previous step" title="Previous step (←)" aria-keyshortcuts="ArrowLeft" disabled={step === 0} onClick={() => goTo(step - 1)}>
@@ -75,7 +79,7 @@ export function ReplayControls({ playback, log, logPanel }: ReplayControlsProps)
           <IconButton className={styles.control} label="Skip to result" title="Skip to result" disabled={atEnd} onClick={() => goTo(total)}>
             <SkipForwardIcon {...icon} />
           </IconButton>
-          <RoundButton className={styles.speed} label={`Speed ${speed}×`} title="Change speed" onClick={cycleSpeed}>
+          <RoundButton className={styles.speed} label={`Speed ${speed}×`} title="Change speed" onClick={() => playback?.cycleSpeed()}>
             {speed}×
           </RoundButton>
         </fieldset>
@@ -94,9 +98,10 @@ export function ReplayControls({ playback, log, logPanel }: ReplayControlsProps)
             value={step}
             style={{ '--range-value': `${total > 0 ? (step / total) * 100 : 0}%` } as CSSProperties}
             aria-valuetext={`Step ${step} of ${total}`}
+            disabled={disabled}
             onChange={(event) => goTo(Number(event.target.value))}
           />
-          <IconButton className={`${styles.control} ${styles.logDrawer}`} popoverTarget={logId} label="Event log" title="Event log">
+          <IconButton className={`${styles.control} ${styles.logDrawer}`} popoverTarget={logId} label="Event log" title="Event log" disabled={disabled}>
             <ListBulletsIcon {...icon} />
           </IconButton>
           <IconButton
@@ -105,6 +110,7 @@ export function ReplayControls({ playback, log, logPanel }: ReplayControlsProps)
             title={logPanel.open ? 'Hide the event log' : 'Show the event log'}
             aria-expanded={logPanel.open}
             aria-controls={logPanel.id}
+            disabled={disabled}
             onClick={logPanel.onToggle}
           >
             <ListBulletsIcon {...icon} />

@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 import { useParams } from 'react-router'
 import { cardsService } from '@/shared/api/cards'
 import { formatDate, formatDateTime } from '@/shared/dates'
-import { Skeleton, SkeletonBlock } from '@/shared/components/Loading'
+import { Skeleton, SkeletonBlock, SkeletonText } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { CardFace } from '@/shared/components/card/CardFace'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
@@ -46,16 +46,15 @@ export function ShipCollectionCardPage() {
           <div className={styles.card}>
             <SkeletonBlock shape="card" />
           </div>
-          <div className={`column gap-s ${styles.info}`}>
-            <div className={styles.facts}>
-              {['copies', 'date'].map((fact) => (
-                <div className="column gap-xs" key={fact}>
-                  <SkeletonBlock width="4rem" />
-                  <SkeletonBlock shape="heading" width="6rem" />
+          <div className={styles.info}>
+            <dl className={styles.facts}>
+              {['Copies', 'Arrived'].map((label) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <SkeletonText as="dd" width="6rem" />
                 </div>
               ))}
-            </div>
-            <SkeletonBlock width="45%" />
+            </dl>
           </div>
         </div>
       }

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Button } from '@/shared/components/Button'
-import { Skeleton, SkeletonBlock, SkeletonPanel } from '@/shared/components/Loading'
+import { Skeleton, SkeletonBlock, SkeletonPanel, SkeletonList } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Modal } from '@/shared/components/Modal'
 import { Panel } from '@/shared/components/Panel'
@@ -205,23 +205,19 @@ export function ShopPacksPage() {
 
 function PackListSkeleton() {
   return (
-    <ul className={styles.list}>
-      {Array.from({ length: 3 }, (_, index) => (
-        <li key={index}>
-          <SkeletonPanel className={styles.pack}>
-            <span className={styles.media}>
-              <SkeletonBlock className={styles.image} />
-            </span>
-            <div className={styles.body}>
-              <SkeletonBlock shape="heading" width="65%" />
-              <SkeletonBlock width="45%" />
-              <div className={styles.buy}>
-                <SkeletonBlock shape="button" width="9rem" />
-              </div>
-            </div>
-          </SkeletonPanel>
-        </li>
-      ))}
-    </ul>
+    <SkeletonList count={1} className={styles.list}>
+      <SkeletonPanel className={styles.pack}>
+        <span className={styles.media}>
+          <SkeletonBlock shape="image" className={styles.image} />
+        </span>
+        <div className={styles.body}>
+          <SkeletonBlock width="65%" />
+          <SkeletonBlock width="45%" />
+          <div className={styles.buy}>
+            <SkeletonBlock shape="button" label="Buy" />
+          </div>
+        </div>
+      </SkeletonPanel>
+    </SkeletonList>
   )
 }

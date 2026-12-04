@@ -7,6 +7,7 @@ import { apiErrorMessage } from '@/shared/api/error-message'
 import { usersService } from '@/shared/api/users'
 import { Button } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
+import { Skeleton, SkeletonBlock, SkeletonEntry, SkeletonList, SkeletonPanel } from '@/shared/components/Loading'
 import { Panel } from '@/shared/components/Panel'
 import { formatDateTime } from '@/shared/dates'
 import { useApiAction } from '@/shared/hooks/useApiAction'
@@ -19,6 +20,8 @@ import { battleModeLabel } from '../labels'
 import { paths } from '../routes/paths'
 import { timeUntil } from '../timeLeft'
 import styles from './ArenaChallengesPage.module.css'
+
+const AUTOMATIC_DEFENSE_HINT = 'When off, Friend and Quick attacks always arrive here as challenges, even if you have a valid defense deck. Ranked is not affected.'
 
 /**
  * Loads the pending challenges and the decks of the Summoner. Declared outside the component so the function stays stable.
@@ -71,7 +74,17 @@ function AutomaticDefenseSwitch() {
     })
   }
 
-  if (query.status === 'loading') return <output>Loading…</output>
+  // The label and the hint are known: only the switch state waits for the server
+  if (query.status === 'loading')
+    return (
+      <SkeletonPanel>
+        <div className={styles.setting}>
+          <span className={styles.label}>Automatic defense</span>
+          <SkeletonBlock shape="switch" />
+          <p className={styles.hint}>{AUTOMATIC_DEFENSE_HINT}</p>
+        </div>
+      </SkeletonPanel>
+    )
   if (query.status === 'error') return <ErrorBox message={query.errorMessage} onRetry={query.reload} />
 
   const saved = status !== undefined && 'saved' in status
@@ -92,7 +105,7 @@ function AutomaticDefenseSwitch() {
           onChange={(event) => toggle(event.currentTarget.checked)}
         />
         <p id={`${id}-hint`} className={styles.hint}>
-          When off, Friend and Quick attacks always arrive here as challenges, even if you have a valid defense deck. Ranked is not affected.
+          {AUTOMATIC_DEFENSE_HINT}
         </p>
         {/* Always in the page, so screen readers read it when it changes. Hidden while empty, so it takes no room */}
         <output className={saved ? styles.hint : 'visually-hidden'}>{saved ? 'Saved to your account.' : ''}</output>
@@ -128,7 +141,7 @@ export function ArenaChallengesPage() {
     await reloadUser()
   })
 
-  if (status === 'loading') return <output>Loading…</output>
+  if (status === 'loading') return <ChallengesSkeleton />
   if (status === 'error') return <ErrorBox message={errorMessage} onRetry={reload} />
 
   const busy = answer.pending || refreshing
@@ -230,6 +243,38 @@ export function ArenaChallengesPage() {
             ))}
           </ul>
         )}
+      </section>
+    </div>
+  )
+}
+
+/** While the challenges load: the switch and the two headings are known, each list gets panels with the real deck label and actions. */
+function ChallengesSkeleton() {
+  return (
+    <div className="column gap-m">
+      <AutomaticDefenseSwitch />
+      <section className="column gap-s">
+        <h2 className="h3">Received</h2>
+        <Skeleton
+          loading
+          label="Loading challenges…"
+          fallback={
+            <SkeletonList count={1} className="list-plain column gap-s">
+              <SkeletonEntry field="Your deck" actions={['Accept', 'Reject']} />
+            </SkeletonList>
+          }
+        />
+      </section>
+      <section className="column gap-s">
+        <h2 className="h3">Sent</h2>
+        <Skeleton
+          loading
+          fallback={
+            <SkeletonList count={1} className="list-plain column gap-s">
+              <SkeletonEntry actions={['Cancel']} />
+            </SkeletonList>
+          }
+        />
       </section>
     </div>
   )

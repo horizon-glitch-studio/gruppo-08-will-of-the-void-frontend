@@ -2,7 +2,7 @@ import { ArrowRightIcon, ClockCounterClockwiseIcon } from '@phosphor-icons/react
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import { Button, ButtonLink } from '@/shared/components/Button'
-import { Skeleton, SkeletonBlock, SkeletonPanel } from '@/shared/components/Loading'
+import { Skeleton, SkeletonBlock, SkeletonPanel, SkeletonText, SkeletonList } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Field } from '@/shared/components/Field'
 import { Panel } from '@/shared/components/Panel'
@@ -200,29 +200,32 @@ function BattleCard({ battle, playerId, timeZone, backHere }: { battle: Battle; 
   )
 }
 
+/** Placeholder of the battle list, in the real elements: the score labels and the action are known, the rest are pills. */
 function BattleListSkeleton() {
   return (
-    <ul className={`list-plain ${styles.battles}`}>
-      {Array.from({ length: 4 }, (_, index) => (
-        <li key={index}>
-          <SkeletonPanel>
-            <div className={styles.battle}>
-              <div className={`column gap-xs ${styles.identity}`}>
-                <SkeletonBlock shape="heading" width="min(100%, 10rem)" />
-                <SkeletonBlock width="min(100%, 7rem)" />
-                <SkeletonBlock width="min(100%, 6rem)" />
-              </div>
-              <div className={styles.score}>
-                <SkeletonBlock shape="control" />
-                <SkeletonBlock shape="control" />
-              </div>
-              <div className={styles.action}>
-                <SkeletonBlock shape="button" width="6rem" />
-              </div>
+    <SkeletonList count={4} className={`list-plain ${styles.battles}`}>
+      <SkeletonPanel>
+        <div className={styles.battle}>
+          <div className={`column gap-3xs ${styles.identity}`}>
+            <h2 className={`h4 ${styles.rival}`}>
+              <SkeletonBlock width="10rem" />
+            </h2>
+            <SkeletonText className={styles.summary} width="9rem" />
+            <SkeletonBlock width="8rem" />
+          </div>
+          <dl className={styles.score}>
+            <div>
+              <dt>Final Energy</dt>
+              <SkeletonText as="dd" width="3rem" />
             </div>
-          </SkeletonPanel>
-        </li>
-      ))}
-    </ul>
+            <div>
+              <dt>Trophies</dt>
+              <SkeletonText as="dd" width="2rem" />
+            </div>
+          </dl>
+          <SkeletonBlock shape="button" label="View result" className={styles.action} />
+        </div>
+      </SkeletonPanel>
+    </SkeletonList>
   )
 }

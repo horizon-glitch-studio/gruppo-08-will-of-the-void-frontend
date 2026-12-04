@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router'
 import { arenaService, opponentClosed } from '@/play/api/arena'
 import { decksService } from '@/play/api/decks'
 import { Button, ButtonLink } from '@/shared/components/Button'
-import { Skeleton } from '@/shared/components/Loading'
+import { Skeleton, SkeletonField } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Modal } from '@/shared/components/Modal'
 import { Panel } from '@/shared/components/Panel'
@@ -84,11 +84,50 @@ export function ArenaRankedPage() {
     { trackPendingArgs: true },
   )
 
-  return (
-    <Skeleton loading={status === 'loading'} label="Loading opponents…" fallback={<ArenaOpponentsSkeleton ranked />}>
-      {status === 'error' ? <ErrorBox message={errorMessage} onRetry={reload} /> : renderMatch()}
-    </Skeleton>
-  )
+  if (status === 'loading') return renderLoading()
+  if (status === 'error') return <ErrorBox message={errorMessage} onRetry={reload} />
+  return renderMatch()
+
+  /** Battle record and shield: known from the current user, shown at once. */
+  function renderStanding() {
+    return (
+      <>
+        <BattleRecord stats={user.stats} standing={{ trophies: user.trophies, league: user.league }} title="Your battle record" />
+
+        {/* The shield stays until the next Ranked attack: shown here with the time left, after the warning */}
+        {shielded && shieldUntil && (
+          <p className={`row gap-2xs ${styles.shield}`}>
+            <ShieldCheckIcon size={20} weight="bold" aria-hidden="true" />
+            <span>Your shield is active for {hoursAndMinutes(shieldUntil, now)}. Attacking in Ranked ends it.</span>
+          </p>
+        )}
+      </>
+    )
+  }
+
+  /** While the decks and the opponents load: what is already known, placeholders for the rest. */
+  function renderLoading() {
+    return (
+      <div className="column gap-l">
+        {renderStanding()}
+        <Skeleton
+          loading
+          fallback={
+            <div className={styles.decks}>
+              <SkeletonField label="Attacking deck" />
+              <SkeletonField label="Defense deck" />
+            </div>
+          }
+        />
+        <section aria-labelledby="ranked-opponents" className="column gap-m">
+          <h2 id="ranked-opponents" className="h3">
+            Choose an opponent
+          </h2>
+          <Skeleton loading label="Loading opponents…" className="column gap-m" fallback={<ArenaOpponentsSkeleton action="Attack in Ranked" refresh />} />
+        </section>
+      </div>
+    )
+  }
 
   function renderMatch() {
     if (!data) return null
@@ -129,15 +168,7 @@ export function ArenaRankedPage() {
 
     return (
       <div className="column gap-l">
-        <BattleRecord stats={user.stats} standing={{ trophies: user.trophies, league: user.league }} title="Your battle record" />
-
-        {/* The shield stays until the next Ranked attack: shown here with the time left, after the warning */}
-        {shielded && shieldUntil && (
-          <p className={`row gap-2xs ${styles.shield}`}>
-            <ShieldCheckIcon size={20} weight="bold" aria-hidden="true" />
-            <span>Your shield is active for {hoursAndMinutes(shieldUntil, now)}. Attacking in Ranked ends it.</span>
-          </p>
-        )}
+        {renderStanding()}
 
         {/* Attacking and defense deck side by side when they fit. Changing the defense saves it at once */}
         {deck && data.defense ? (

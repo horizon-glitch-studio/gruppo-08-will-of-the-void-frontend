@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import { PlusIcon } from '@phosphor-icons/react'
 import { ButtonLink } from '@/shared/components/Button'
-import { Skeleton } from '@/shared/components/Loading'
+import { Skeleton, SkeletonList } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Field } from '@/shared/components/Field'
 import { useApiAction } from '@/shared/hooks/useApiAction'
@@ -77,13 +77,9 @@ export function ShipTradesPage() {
         label="Loading trades…"
         className="column gap-m"
         fallback={
-          <ul className={styles.list}>
-            {Array.from({ length: 3 }, (_, index) => (
-              <li key={index}>
-                <TradeSkeleton />
-              </li>
-            ))}
-          </ul>
+          <SkeletonList count={3} className={styles.list}>
+            <TradeSkeleton />
+          </SkeletonList>
         }
       >
         {query.errorMessage && <ErrorBox message={query.errorMessage} onRetry={query.reload} />}

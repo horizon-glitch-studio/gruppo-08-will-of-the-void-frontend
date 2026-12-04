@@ -1,7 +1,7 @@
 import { SwordIcon, TrophyIcon } from '@phosphor-icons/react'
 import { useId, type ReactNode } from 'react'
 import type { BattleStats, PublicProfile } from '@/shared/api/users'
-import { SkeletonBlock, SkeletonPanel } from '@/shared/components/Loading'
+import { SkeletonBlock, SkeletonPanel, SkeletonText } from '@/shared/components/Loading'
 import { MeterBar } from '@/shared/components/MeterBar'
 import { Panel } from '@/shared/components/Panel'
 import { orbitName, type Orbit } from '@/shared/orbits'
@@ -109,35 +109,36 @@ function Record({ label, mark, outcome, value }: { label: string; mark?: ReactNo
   )
 }
 
+/** Placeholder of a Summoner profile: the identity panel and the battle record with its real labels. */
 export function SummonerProfileSkeleton() {
   return (
     <div className="column gap-l">
       <SkeletonPanel className={styles.identity}>
         <div className={styles.identityRow}>
           <SkeletonBlock shape="avatar" width="clamp(3rem, 12vw, 5rem)" />
-          <div className="column gap-xs">
-            <SkeletonBlock shape="heading" width="min(100%, 12rem)" />
-            <SkeletonBlock width="min(100%, 10rem)" />
-            <SkeletonBlock width="min(100%, 14rem)" />
+          <div className="column gap-3xs">
+            <SkeletonText as="h2" className={styles.name} width="12rem" />
+            <SkeletonText className={styles.meta} width="10rem" />
+            <SkeletonText className={styles.since} width="14rem" />
           </div>
         </div>
       </SkeletonPanel>
-      <div className="column gap-s">
-        <SkeletonBlock shape="heading" width="8rem" />
-        <div className={styles.stats}>
-          <div className={styles.rate}>
-            <SkeletonBlock width="4rem" />
-            <SkeletonBlock shape="heading" width="3rem" />
-            <SkeletonBlock className={styles.measure} />
-          </div>
-          {['battles', 'wins', 'losses', 'draws'].map((key) => (
-            <div key={key}>
-              <SkeletonBlock width="65%" />
-              <SkeletonBlock shape="heading" width="45%" />
+      <section className="column gap-s">
+        <h2 className="h3">Battle record</h2>
+        <dl className={styles.stats}>
+          {['Win rate', 'Battles', 'Wins', 'Losses', 'Draws'].map((label) => (
+            <div key={label} className={label === 'Win rate' ? styles.rate : undefined}>
+              <dt>{label}</dt>
+              <SkeletonText as="dd" width="3rem" />
+              {label === 'Win rate' && (
+                <dd className={styles.measure} aria-hidden="true">
+                  <SkeletonBlock shape="meter" />
+                </dd>
+              )}
             </div>
           ))}
-        </div>
-      </div>
+        </dl>
+      </section>
     </div>
   )
 }

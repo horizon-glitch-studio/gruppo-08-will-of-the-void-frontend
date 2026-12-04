@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import type { PageResponse } from '@/shared/api/queries'
 import { Button } from '@/shared/components/Button'
-import { Skeleton, SkeletonBlock } from '@/shared/components/Loading'
+import { LoadingStatus } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { formatDateTime } from '@/shared/dates'
 import { useApiAction } from '@/shared/hooks/useApiAction'
@@ -105,7 +105,8 @@ function OpeningList() {
   const openings = useMorePages(data, (page) => shopService.listOpenings({ page, size: PAGE_SIZE }))
 
   return (
-    <Skeleton className="column gap-s" loading={status === 'loading'} label="Loading pack openings…" fallback={<HistoryRowsSkeleton opening={true} />}>
+    <div className="column gap-s">
+      {status === 'loading' && <LoadingStatus label="Loading pack openings…" />}
       {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
       {data && (
         <>
@@ -134,7 +135,7 @@ function OpeningList() {
           <MoreButton list={openings} />
         </>
       )}
-    </Skeleton>
+    </div>
   )
 }
 
@@ -145,7 +146,8 @@ function TransactionList() {
   const transactions = useMorePages(data, (page) => shopService.listShardTransactions({ page, size: PAGE_SIZE }))
 
   return (
-    <Skeleton className="column gap-s" loading={status === 'loading'} label="Loading Shard transactions…" fallback={<HistoryRowsSkeleton opening={false} />}>
+    <div className="column gap-s">
+      {status === 'loading' && <LoadingStatus label="Loading Shard transactions…" />}
       {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
       {data && (
         <>
@@ -174,23 +176,6 @@ function TransactionList() {
           <MoreButton list={transactions} />
         </>
       )}
-    </Skeleton>
-  )
-}
-
-function HistoryRowsSkeleton({ opening }: { opening: boolean }) {
-  return (
-    <ul className={styles.rows}>
-      {Array.from({ length: 3 }, (_, index) => (
-        <li className={styles.row} key={index}>
-          <div className={styles.text}>
-            <SkeletonBlock shape="heading" width="55%" />
-            {opening && <SkeletonBlock width="35%" />}
-            <SkeletonBlock width="45%" />
-          </div>
-          <SkeletonBlock width="3.5rem" />
-        </li>
-      ))}
-    </ul>
+    </div>
   )
 }

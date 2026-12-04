@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import { cardsService } from '@/shared/api/cards'
-import { Skeleton, SkeletonBlock, SkeletonCards } from '@/shared/components/Loading'
+import { Skeleton, SkeletonCards, SkeletonText } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { CardFace } from '@/shared/components/card/CardFace'
 import { formatDate, formatDateTime } from '@/shared/dates'
@@ -121,7 +121,7 @@ export function ShipCollectionPage() {
         className="column gap-m"
         fallback={
           <div className="column gap-m">
-            <SkeletonBlock width="5rem" />
+            <SkeletonText className={styles.count} width="5rem" />
             <SkeletonCards className={styles.grid} count={6} />
           </div>
         }

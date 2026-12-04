@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { cardsService } from '@/shared/api/cards'
 import { Button, ButtonLink } from '@/shared/components/Button'
-import { Skeleton, SkeletonBlock, SkeletonPanel } from '@/shared/components/Loading'
+import { Skeleton, SkeletonBlock, SkeletonPanel, SkeletonText, SkeletonList } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Field } from '@/shared/components/Field'
 import { Modal } from '@/shared/components/Modal'
@@ -75,28 +75,29 @@ export function ShipDecksPage() {
 
   return (
     <div className={`column gap-m ${styles.page}`}>
+      {/* At the limit the action is replaced by a text, because the API refuses a new deck (DECK_LIMIT_REACHED) */}
+      <div className={styles.toolbar}>
+        <Field as="select" label="Sort by" value={sort} onChange={(event) => setSearchParams(event.target.value === 'edited' ? {} : { sort: event.target.value }, { replace: true })}>
+          {Object.entries(SORTS).map(([value, { label }]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </Field>
+        {limitReached ? (
+          <p className={styles.count}>You reached the deck limit. Delete a deck to create a new one.</p>
+        ) : (
+          <ButtonLink to={paths.deckNew} variant="primary" tone="ship" icon={<PlusIcon size={20} weight="bold" />}>
+            New deck
+          </ButtonLink>
+        )}
+      </div>
+
       <Skeleton loading={status === 'loading'} label="Loading decks…" className="column gap-m" fallback={<DeckListSkeleton />}>
         {errorMessage && <ErrorBox message={errorMessage} onRetry={reload} />}
 
         {status === 'success' && (
           <>
-            {/* At the limit the action is replaced by a text, because the API refuses a new deck (DECK_LIMIT_REACHED) */}
-            <div className={styles.toolbar}>
-              <Field as="select" label="Sort by" value={sort} onChange={(event) => setSearchParams(event.target.value === 'edited' ? {} : { sort: event.target.value }, { replace: true })}>
-                {Object.entries(SORTS).map(([value, { label }]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </Field>
-              {limitReached ? (
-                <p className={styles.count}>You reached the deck limit. Delete a deck to create a new one.</p>
-              ) : (
-                <ButtonLink to={paths.deckNew} variant="primary" tone="ship" icon={<PlusIcon size={20} weight="bold" />}>
-                  New deck
-                </ButtonLink>
-              )}
-            </div>
             <p ref={countRef} tabIndex={-1} className={styles.count}>
               {maxDecks !== undefined ? `${data.length} / ${maxDecks} decks` : `${data.length} decks`}
             </p>
@@ -194,34 +195,23 @@ export function ShipDecksPage() {
   )
 }
 
+/** Placeholder of the deck list: count, then deck panels with the real elements and the real action labels. */
 function DeckListSkeleton() {
   return (
     <div className="column gap-m">
-      <div className={styles.toolbar}>
-        <SkeletonBlock shape="control" width="16rem" />
-        <SkeletonBlock shape="button" width="8rem" />
-      </div>
-      <SkeletonBlock width="6rem" />
-      <ul className={styles.list}>
-        {Array.from({ length: 3 }, (_, index) => (
-          <li key={index}>
-            <SkeletonPanel className={styles.deck}>
-              <div className={styles.head}>
-                <SkeletonBlock shape="heading" width="50%" />
-                {index === 0 && <SkeletonBlock width="6rem" />}
-              </div>
-              <div className={styles.status}>
-                <SkeletonBlock shape="avatar" width="1.25rem" />
-                <SkeletonBlock width="7rem" />
-              </div>
-              <div className={styles.actions}>
-                <SkeletonBlock shape="button" width="5rem" />
-                <SkeletonBlock shape="button" width="6rem" />
-              </div>
-            </SkeletonPanel>
-          </li>
-        ))}
-      </ul>
+      <SkeletonText className={styles.count} width="6rem" />
+      <SkeletonList count={3} className={styles.list}>
+        <SkeletonPanel className={styles.deck}>
+          <div className={styles.head}>
+            <SkeletonText as="h2" className={styles.name} width="12rem" />
+          </div>
+          <SkeletonText className={styles.status} width="10rem" />
+          <div className={styles.actions}>
+            <SkeletonBlock shape="button" label="Edit" />
+            <SkeletonBlock shape="button" label="Delete" />
+          </div>
+        </SkeletonPanel>
+      </SkeletonList>
     </div>
   )
 }

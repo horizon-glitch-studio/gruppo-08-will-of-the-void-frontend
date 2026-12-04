@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/shared/components/Button'
 import { Modal } from '@/shared/components/Modal'
-import { SkeletonBlock, SkeletonPanel } from '@/shared/components/Loading'
+import { SkeletonBlock, SkeletonPanel, SkeletonText } from '@/shared/components/Loading'
 import { Panel } from '@/shared/components/Panel'
 import { CardFace } from '@/shared/components/card/CardFace'
 import { formatDateTime } from '@/shared/dates'
@@ -198,24 +198,19 @@ export function TradeItem({ trade, onRespond, pending = false, pendingAction, va
   )
 }
 
+/** Placeholder of a trade, in the real elements: the arrows are drawn, the texts that depend on the trade are pills. detail: the trade screen, with cards. */
 export function TradeSkeleton({ detail = false }: { detail?: boolean }) {
   return (
     <SkeletonPanel className={styles.trade}>
       <div className={styles.head}>
-        {!detail && <SkeletonBlock shape="heading" width="48%" />}
-        <SkeletonBlock width="7rem" />
+        {!detail && <SkeletonText as="h2" className={styles.name} width="12rem" />}
+        <SkeletonText className={styles.status} width="6rem" />
       </div>
-      <SkeletonBlock width="9rem" />
+      <SkeletonText className={styles.meta} width="12rem" />
       <div className={styles.sides}>
         <TradeSideSkeleton detail={detail} />
-        <div className={styles.arrows}>
-          <SkeletonBlock width="1.5rem" />
-        </div>
+        <ArrowsLeftRightIcon className={styles.arrows} size={24} weight="bold" aria-hidden="true" />
         <TradeSideSkeleton detail={detail} />
-      </div>
-      <div className={styles.actions}>
-        <SkeletonBlock shape="button" width="5.5rem" />
-        <SkeletonBlock shape="button" width="5rem" />
       </div>
     </SkeletonPanel>
   )
@@ -224,7 +219,7 @@ export function TradeSkeleton({ detail = false }: { detail?: boolean }) {
 function TradeSideSkeleton({ detail }: { detail: boolean }) {
   return (
     <div className={styles.side}>
-      <SkeletonBlock width="5rem" />
+      <SkeletonText as="h3" className={styles.sideTitle} width="5rem" />
       {detail ? (
         <ul className={styles.cards}>
           <li>
@@ -232,14 +227,15 @@ function TradeSideSkeleton({ detail }: { detail: boolean }) {
           </li>
         </ul>
       ) : (
-        <div className={styles.row}>
-          <SkeletonBlock shape="image" />
-          <div className={styles.rowText}>
-            <SkeletonBlock width="70%" />
-            <SkeletonBlock width="50%" />
-          </div>
-          <SkeletonBlock width="1.5rem" />
-        </div>
+        <ul className={styles.rows}>
+          <li className={styles.row}>
+            <SkeletonBlock shape="image" />
+            <span className={styles.rowText}>
+              <SkeletonBlock width="70%" />
+              <SkeletonBlock width="50%" />
+            </span>
+          </li>
+        </ul>
       )}
     </div>
   )

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useLocation, useParams } from 'react-router'
 import { ApiError } from '@/shared/api/client'
 import { Button, ButtonLink } from '@/shared/components/Button'
-import { Skeleton, SkeletonBlock, SkeletonCards } from '@/shared/components/Loading'
+import { Skeleton, SkeletonBlock, SkeletonCards, SkeletonText } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { CardFace } from '@/shared/components/card/CardFace'
 import { CardFlip } from '@/shared/components/card/CardFlip'
@@ -62,9 +62,14 @@ export function ShopPackOpeningPage() {
       fallback={
         <div className="column gap-m">
           <div className={styles.intro}>
-            <SkeletonBlock shape="heading" width="min(100%, 16rem)" />
+            <SkeletonText className={styles.lead} width="16rem" />
+            <SkeletonBlock shape="button" label="Reveal all" />
           </div>
           <SkeletonCards className={styles.cards} count={purchase?.cards.length || 5} />
+          <div className={styles.actions}>
+            <SkeletonBlock shape="button" label="Buy another" />
+            <SkeletonBlock shape="button" label="See your cards" />
+          </div>
         </div>
       }
     >

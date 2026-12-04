@@ -3,10 +3,9 @@ import { useParams } from 'react-router'
 import { arenaService } from '@/play/api/arena'
 import { cardsService } from '@/shared/api/cards'
 import { ErrorBox } from '@/shared/components/ErrorBox'
-import { LoadingStatus } from '@/shared/components/Loading'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import type { CardCatalog } from '../components/replay/replayCards'
-import { ReplayViewer } from '../components/replay/ReplayViewer'
+import { ReplayViewer, ReplayViewerSkeleton } from '../components/replay/ReplayViewer'
 import { readReplay } from '../replay'
 
 /** The whole catalog in one request (it holds fewer than 100 cards). A failure gives an empty catalog: the replay then draws the cards from its own data. */
@@ -32,7 +31,8 @@ export function ArenaReplayPage() {
   )
   const { status, data, errorMessage, reload } = useApiQuery(load)
 
-  if (status === 'loading') return <LoadingStatus label="Loading the replay…" />
+  // Not inside Skeleton: the viewer takes the height of the page, and announces the loading itself
+  if (status === 'loading') return <ReplayViewerSkeleton />
   if (status === 'error') return <ErrorBox message={errorMessage} onRetry={reload} />
 
   const doc = readReplay(data.replay)

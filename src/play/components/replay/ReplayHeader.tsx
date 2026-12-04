@@ -1,3 +1,4 @@
+import { SkeletonBlock, SkeletonText } from '@/shared/components/Loading'
 import { MeterBar } from '@/shared/components/MeterBar'
 import { battleModeLabel } from '../../labels'
 import { NumberPop } from './NumberPop'
@@ -69,6 +70,28 @@ export function ReplayHeader({ mode, threshold, clash, round, you, opponent }: R
         </span>
       </p>
       <Player side="you" name={you.name} energy={you.energy} threshold={threshold} />
+    </header>
+  )
+}
+
+/** Header while the replay loads: the real layout with placeholders, pulsing on their own (the header glass stays still). */
+export function ReplayHeaderSkeleton() {
+  const player = (side: 'you' | 'opponent') => (
+    <div className={styles.player} data-side={side}>
+      <SkeletonBlock shape="avatar" className={`pulse ${styles.avatar}`} />
+      <div className={styles.info}>
+        <div className={styles.line}>
+          <SkeletonText as="h2" className={`pulse ${styles.name}`} width="6rem" />
+        </div>
+        <SkeletonBlock shape="meter" className={`pulse ${styles.meter}`} />
+      </div>
+    </div>
+  )
+  return (
+    <header className={`glass ${styles.header}`} aria-hidden="true">
+      {player('opponent')}
+      <SkeletonText className={`pulse ${styles.status}`} width="10rem" />
+      {player('you')}
     </header>
   )
 }
