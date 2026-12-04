@@ -15,11 +15,10 @@ export type Row = { card: Card; copies: number; max?: number; canAdd: boolean; p
 
 /**
  * One card as a compact row: art, name, rarity and faction, − copies +. Used for the deck and for the collection without images.
- * In the deck, a card that allows a single copy (1 / 1) has one remove button instead.
  * In the collection the whole row is the add button and a card already in the deck is tinted with the Ship color;
  * wide screens show the count instead of − + (the deck beside has them).
  */
-function CardRow({ row, deck, collection, onChange }: { row: Row; deck: boolean; collection: boolean; onChange: (copies: number) => void }) {
+function CardRow({ row, collection, onChange }: { row: Row; collection: boolean; onChange: (copies: number) => void }) {
   const { card } = row
   return (
     <li className={styles.row} data-maxed={(!row.canAdd && row.copies === 0) || undefined} data-in-deck={(collection && row.copies > 0) || undefined}>
@@ -48,30 +47,18 @@ function CardRow({ row, deck, collection, onChange }: { row: Row; deck: boolean;
           </p>
         </>
       ) : (
-        <CopyStepper name={card.name} copies={row.copies} max={row.max} canAdd={row.canAdd} removeOnly={deck && row.max === 1} onChange={onChange} />
+        <CopyStepper name={card.name} copies={row.copies} max={row.max} canAdd={row.canAdd} onChange={onChange} />
       )}
     </li>
   )
 }
 
-/** List of card rows. deck: the rows of the deck. collection: the rows of the collection, each one an add button. */
-export function CardRows({
-  rows,
-  deck = false,
-  collection = false,
-  onChange,
-  labelledBy,
-}: {
-  rows: Row[]
-  deck?: boolean
-  collection?: boolean
-  onChange: (cardId: number, copies: number) => void
-  labelledBy?: string
-}) {
+/** List of card rows: the rows of the deck, or with collection the rows of the collection, each one an add button. */
+export function CardRows({ rows, collection = false, onChange, labelledBy }: { rows: Row[]; collection?: boolean; onChange: (cardId: number, copies: number) => void; labelledBy?: string }) {
   return (
     <ul className={styles.rows} aria-labelledby={labelledBy}>
       {rows.map((row) => (
-        <CardRow key={row.card.id} row={row} deck={deck} collection={collection} onChange={(copies) => onChange(row.card.id, copies)} />
+        <CardRow key={row.card.id} row={row} collection={collection} onChange={(copies) => onChange(row.card.id, copies)} />
       ))}
     </ul>
   )
@@ -144,7 +131,7 @@ export function DeckPanel({ total, deckSize, validation, validating, limits, row
       <h3 id={listId} className={styles.limitsTitle}>
         In the deck
       </h3>
-      {rows.length === 0 ? <p className={styles.muted}>Add cards from your collection.</p> : <CardRows rows={rows} deck onChange={onChange} labelledBy={listId} />}
+      {rows.length === 0 ? <p className={styles.muted}>Add cards from your collection.</p> : <CardRows rows={rows} onChange={onChange} labelledBy={listId} />}
     </div>
   )
 }

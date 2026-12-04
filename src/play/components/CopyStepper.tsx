@@ -1,4 +1,4 @@
-import { MinusIcon, PlusIcon, XIcon } from '@phosphor-icons/react'
+import { MinusIcon, PlusIcon } from '@phosphor-icons/react'
 import { RoundButton } from '@/shared/components/RoundButton'
 import styles from './CopyStepper.module.css'
 
@@ -10,24 +10,11 @@ interface CopyStepperProps {
   /** Copies allowed in the deck for this card, shown as "1 / 3". Leave out to show the copies only. */
   max?: number
   canAdd: boolean
-  /** One X button that removes the card, instead of − copies +: for a deck row of a card that allows a single copy. */
-  removeOnly?: boolean
   onChange: (copies: number) => void
 }
 
-/**
- * − copies + for one card of a deck. Both buttons stay in place, disabled when they cannot act, so the row never shifts.
- * With removeOnly, a single X button removes the card from the deck.
- */
-export function CopyStepper({ name, copies, max, canAdd, removeOnly = false, onChange }: CopyStepperProps) {
-  if (removeOnly) {
-    return (
-      <RoundButton className={styles.step} label={`Remove ${name} from the deck`} onClick={() => onChange(0)}>
-        <XIcon size={18} weight="bold" />
-      </RoundButton>
-    )
-  }
-
+/** − copies + for one card of a deck. Both buttons stay in place, disabled when they cannot act, so the row never shifts. */
+export function CopyStepper({ name, copies, max, canAdd, onChange }: CopyStepperProps) {
   return (
     <div className={styles.stepper}>
       <RoundButton className={styles.step} label={`Remove one ${name}`} disabled={copies === 0} onClick={() => onChange(copies - 1)}>
