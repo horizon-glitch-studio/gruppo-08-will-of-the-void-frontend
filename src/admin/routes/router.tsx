@@ -6,6 +6,8 @@ import { CardsEditorPage } from '../pages/CardsEditorPage'
 import { CardsPage } from '../pages/CardsPage'
 import { DashboardPage } from '../pages/DashboardPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
+import { PacksPage } from '../pages/PacksPage'
+import { ShardsPage } from '../pages/ShardsPage'
 
 /** Routes of the /admin backoffice. Management screens require an administrator session. */
 export const router = createBrowserRouter(
@@ -21,6 +23,8 @@ export const router = createBrowserRouter(
             { path: 'cards', element: <CardsPage /> },
             { path: 'cards/new', element: <CardsEditorPage /> },
             { path: 'cards/:cardId', element: <CardsEditorPage /> },
+            { path: 'packs', element: <PacksPage /> },
+            { path: 'shards', element: <ShardsPage /> },
             { path: '*', element: <NotFoundPage /> },
           ],
         },
