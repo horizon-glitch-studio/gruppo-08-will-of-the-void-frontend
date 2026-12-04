@@ -43,12 +43,12 @@
   }
 }
 
-/* Event log: a drawer on small screens, the side panel from 64rem */
+/* Event log: a drawer, the side panel from 76rem (with less room it would squeeze the Arena) */
 .logPanel {
   display: none;
 }
 
-@media (min-width: 64rem) {
+@media (min-width: 76rem) {
   .logDrawer {
     display: none;
   }

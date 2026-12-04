@@ -32,7 +32,7 @@ function DefenseBar({ defense, max }: { defense?: number; max?: number }) {
     <div className={styles.defense}>
       <MeterBar className={styles.meter} value={defense ?? 0} max={max ?? 1} />
       <span className={styles.value} data-empty={max === undefined || undefined} aria-hidden="true">
-        <NumberPop value={defense}>{defense ?? '–'}</NumberPop> / {max ?? '–'}
+        <NumberPop value={defense}>{defense ?? '–'}</NumberPop>/{max ?? '–'}
       </span>
     </div>
   )

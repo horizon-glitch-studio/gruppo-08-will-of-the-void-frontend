@@ -1,7 +1,6 @@
-/* Draw pile and defeated pile one under the other beside the card, side by side under it in portrait; each with its count under it */
+/* Draw pile and defeated pile side by side under the card, one under the other beside it; each with its count under it */
 .piles {
   display: flex;
-  flex-direction: column;
   gap: var(--space-s);
 }
 
@@ -59,8 +58,15 @@
   border-radius: var(--radius-s);
 }
 
-@media (orientation: portrait) {
+/* Beside the card (the diagonal of wide screens from 48rem, or the narrowest phones: ReplayViewer) one under the other; under the card side by side */
+@media (min-width: 48rem) and (orientation: landscape) {
   .piles {
-    flex-direction: row;
+    flex-direction: column;
+  }
+}
+
+@container (width < 21rem) {
+  .piles {
+    flex-direction: column;
   }
 }

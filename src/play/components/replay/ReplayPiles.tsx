@@ -39,7 +39,7 @@ function Pile({ cards, arrive }: { cards: { id: number; node: ReactNode }[]; arr
 
 /**
  * The two small piles of one side, next to its creature toward the middle of the Arena:
- * the cards left to draw (face down, "17 / 30") and the defeated creatures (face up, art only, "13 defeated").
+ * the cards left to draw (face down, "17/30") and the defeated creatures (face up, art only, "13 defeated").
  * The piles are pictures: the counts and the defeated names are written for screen readers.
  */
 export function ReplayPiles({ deck, state, deckSize, catalog }: ReplayPilesProps) {
@@ -52,7 +52,7 @@ export function ReplayPiles({ deck, state, deckSize, catalog }: ReplayPilesProps
       <div className={styles.stack}>
         <Pile cards={backs} />
         <p className={styles.count}>
-          <NumberPop value={remaining}>{remaining}</NumberPop> / {deckSize}
+          <NumberPop value={remaining}>{remaining}</NumberPop>/{deckSize}
           <span className="visually-hidden"> cards left in {deck}</span>
         </p>
       </div>

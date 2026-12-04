@@ -39,7 +39,10 @@ function Player({ side, name, energy, threshold }: { side: 'you' | 'opponent'; n
             )}
           </h2>
           <p className={styles.energy}>
-            <span aria-hidden="true">· </span>Energy <NumberPop value={energy}>{energy}</NumberPop> / {threshold}
+            <span aria-hidden="true">· </span>Energy{' '}
+            <span className={styles.ratio}>
+              <NumberPop value={energy}>{energy}</NumberPop>/{threshold}
+            </span>
           </p>
         </div>
         <span className={styles.bar}>

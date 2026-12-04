@@ -31,7 +31,7 @@ interface ReplayControlsProps {
 /**
  * Bar at the bottom of the replay: playback controls (play and speed as round buttons, the others as icons),
  * the progress as a range input, and the event log button: on small screens it opens the log in a drawer,
- * from 64rem it opens and closes the side panel of ReplayViewer (two buttons, each shown at its own width).
+ * from 76rem it opens and closes the side panel of ReplayViewer (two buttons, each shown at its own width).
  * Keyboard anywhere on the page, except where the key already does something: Space plays and pauses, the left and right arrows go to the previous and next step.
  */
 export function ReplayControls({ playback, log, logPanel }: ReplayControlsProps) {

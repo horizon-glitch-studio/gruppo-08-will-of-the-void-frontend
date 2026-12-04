@@ -16,7 +16,7 @@ import styles from './ReplayViewer.module.css'
 /**
  * The replay of one battle, as tall as the screen: Energy and position at the top, the Arena in the middle
  * (the opponent at the top left, you at the bottom right, nearer to the player; each creature with its draw and defeated piles toward the middle),
- * controls and progress in the bar at the bottom. The event log opens in a drawer, or from 64rem in a panel beside the Arena.
+ * controls and progress in the bar at the bottom. The event log opens in a drawer, or from 76rem in a panel beside the Arena.
  * The effects of the replay last --replay-duration (--duration-slow at 1×, shorter at higher speeds), so they end within a step.
  */
 export function ReplayViewer({ doc, catalog, battleId }: { doc: BattleViewer; catalog: CardCatalog; battleId: string }) {

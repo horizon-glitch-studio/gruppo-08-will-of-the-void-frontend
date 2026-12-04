@@ -20,7 +20,7 @@
   pointer-events: none;
 }
 
-/* The Arena with the sentence of the step; from 64rem the event log panel beside them, when open */
+/* The Arena with the sentence of the step; from 76rem the event log panel beside them, when open */
 .stage {
   display: flex;
   flex: 1;
@@ -52,7 +52,7 @@
 }
 
 /* Hidden while closed: the button of the bottom bar points to it either way (aria-controls) */
-@media (min-width: 64rem) {
+@media (min-width: 76rem) {
   .log:not([hidden]) {
     display: block;
   }
@@ -66,34 +66,48 @@
 /* ---------- Arena: the two creatures with their piles, and the middle ---------- */
 
 /*
- * Landscape: on a diagonal, the opponent at the top left and you at the bottom right, each creature with its piles beside it
- * toward the middle, the faction advantage between them.
- * Portrait (phones): the two creatures side by side at the top, opponent on the left and you on the right, each with its piles
- * under it toward the outer edge, and the faction advantage under both. If two cards do not fit side by side, yours goes under.
+ * By width, from the smallest screens up:
+ * - Phones: the two creatures side by side at the top, opponent on the left and you on the right, the opponent's piles under its card and yours above yours,
+ *   and the faction advantage under both. When two cards no longer fit side by side, yours goes under, and each card has its piles beside it.
+ * - From 36rem: opponent, faction advantage and you on one row, on a diagonal across the height (opponent at the top, you at the bottom),
+ *   the opponent's piles under its card and yours above yours.
+ * - From 48rem on a wide screen (the replay header fits on one line there): the same diagonal, each creature with its piles beside it toward the middle.
  */
 .arena {
   /*
-   * Card width: as large as the Arena allows in width (container units) and the screen in height, from --_min to --_max.
+   * Card width: as large as the Arena allows in width (container units) and the screen in height, from --_min to --_max (--card-min, the card of the grids).
    * Below --_min a card is hard to read: the card keeps it and the page scrolls instead.
-   * --_fit-width: the Arena width less two piles with their gaps (5rem each) and the middle (at least 12rem), shared by two cards.
-   * --_around: height of what stays on screen above and below a card (top bar, title, replay header, sentence, bottom bar, DEF bar, gaps).
+   * --_fit-width: the width a card can take in the layout.
+   * --_around: height of what stays on screen above and below a card (top bar, title, replay header, piles, middle, sentence, bottom bar, DEF bar, gaps).
    */
   --_min: 10rem;
-  --_max: 20rem;
-  --_fit-width: calc((100cqw - 24rem) / 2);
-  --_around: 30rem;
+  --_max: var(--card-min);
+  --_fit-width: calc((100cqw - var(--space-s)) / 2);
+  --_around: 52rem;
 
   container-type: inline-size;
   display: flex;
   flex: 1;
+  flex-wrap: wrap;
+  align-content: flex-start;
   gap: var(--space-s);
 }
 
-/* A creature and its piles, the piles level with the top of the card */
+/*
+ * A creature and its piles, on the diagonal of the Arena: in the markup the opponent's card comes before its piles, yours after them.
+ * In a column the opponent's piles go under its card and yours above your card; in a row both piles are toward the middle, level with the top of the card
+ */
 .side {
   display: flex;
+  flex-direction: column;
   align-items: flex-start;
   gap: var(--space-s);
+}
+
+/* On the right, also when it goes under the opponent */
+.side[data-side='you'] {
+  align-items: flex-end;
+  margin-inline-start: auto;
 }
 
 /* The card is 2:3: its height is 1.5 times this width */
@@ -102,17 +116,37 @@
   inline-size: clamp(var(--_min), min(var(--_fit-width), (100dvh - var(--_around)) / 1.5), var(--_max));
 }
 
-/* Faction advantage or result. Its height stays the same when it is empty or changes, so the Arena does not move */
+/* Faction advantage or result, under both creatures. Its height stays the same when it is empty or changes, so the Arena does not move */
 .center {
   display: flex;
+  flex-basis: 100%;
   align-items: center;
   justify-content: center;
+  order: 1;
   min-block-size: 8rem;
 }
 
-@media (orientation: landscape) {
+/* Two cards no longer fit side by side (two of --_min and the gap): yours goes under, each card with its piles beside it (5rem and the gap) */
+@container (width < 21rem) {
+  .side {
+    flex-direction: row;
+  }
+
+  .card {
+    --_fit-width: calc(100cqw - 5rem - var(--space-s));
+  }
+}
+
+/*
+ * Two cards and the middle (at least 12rem) share one row, on a diagonal across the free height:
+ * the opponent at the top, you at the bottom, the middle between them. Where the screen is short the row is just as tall as the cards
+ */
+@media (min-width: 36rem) {
   .arena {
-    justify-content: space-between;
+    --_fit-width: calc((100cqw - 12rem - 2 * var(--space-s)) / 2);
+    --_around: 44rem;
+
+    flex-wrap: nowrap;
   }
 
   .side[data-side='opponent'] {
@@ -121,41 +155,30 @@
 
   .side[data-side='you'] {
     align-self: flex-end;
+    margin-inline-start: 0;
   }
 
   .center {
     flex: 1;
+    order: 0;
+    min-inline-size: 12rem;
   }
 }
 
-@media (orientation: portrait) {
-  /* Two cards share the width; under them stay the piles and the middle (about 19rem more in height), and the header and bar take two lines */
+/*
+ * Wide screens: the piles beside the cards. The Arena width less two piles with their gaps (5rem each) and the middle (at least 12rem), shared by two cards.
+ * Tall tablets keep the piles under the cards: beside them, their cards would be narrow
+ */
+@media (min-width: 48rem) and (orientation: landscape) {
   .arena {
-    --_fit-width: calc((100cqw - var(--space-s)) / 2);
-    --_around: 52rem;
+    --_fit-width: calc((100cqw - 24rem) / 2);
+    --_around: 30rem;
 
-    flex-wrap: wrap;
-    align-content: flex-start;
+    justify-content: space-between;
   }
 
   .side {
-    flex-direction: column;
-  }
-
-  /* On the right, also when it goes under the opponent */
-  .side[data-side='you'] {
-    align-items: flex-end;
-    margin-inline-start: auto;
-  }
-
-  /* Your card above your piles: in the markup the piles come first, for the landscape order */
-  .side[data-side='you'] .card {
-    order: -1;
-  }
-
-  .center {
-    flex-basis: 100%;
-    order: 1;
+    flex-direction: row;
   }
 }
 
