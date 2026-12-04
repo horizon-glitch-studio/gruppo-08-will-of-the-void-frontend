@@ -1,8 +1,10 @@
+@import './tokens.css';
+@import './utilities.css';
 @import './components/void-orbit.css';
 
 /* Rendered before the app bundles and their styles are ready. */
 body:has(#root > .app-loading) {
-  background: var(--color-bg, #090618);
+  background: var(--color-bg);
   margin: 0;
 }
 
@@ -10,16 +12,11 @@ body:has(#root > .app-loading) {
   display: grid;
   justify-items: center;
   align-content: center;
-  gap: 0.75rem;
   min-block-size: 100svh;
-  color: var(--color-text, #eeeafa);
-  font:
-    1rem system-ui,
-    sans-serif;
 }
 
 .app-loading .void-orbit {
-  --void-size: clamp(5rem, 18vw, 8rem);
+  --void-size: var(--void-size-screen);
 }
 
 /* Browsers start SVG animations only at the page load event, after the app bundles: until then the planets stay still on their orbits. The disk keeps turning. */

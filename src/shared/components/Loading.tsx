@@ -6,6 +6,7 @@ import styles from './Loading.module.css'
 
 type LoadingSize = 'inline' | 'section' | 'screen'
 
+/** The Void orbit as a spinner, hidden from screen readers. Still when motion is reduced. */
 export function VoidSpinner({ size = 'inline' }: { size?: LoadingSize }) {
   const still = usePrefersReducedMotion()
 
@@ -16,11 +17,15 @@ export function VoidSpinner({ size = 'inline' }: { size?: LoadingSize }) {
   )
 }
 
+/**
+ * Spinner with a status message read by screen readers.
+ * On a whole screen the label is hidden on screen: the orbit alone matches the app startup (app-loading.html), so startup and session check read as one.
+ */
 export function LoadingStatus({ label, size = 'section' }: { label: string; size?: LoadingSize }) {
   return (
     <output className={styles.status} data-size={size}>
       <VoidSpinner size={size} />
-      {label}
+      {size === 'screen' ? <span className="visually-hidden">{label}</span> : label}
     </output>
   )
 }

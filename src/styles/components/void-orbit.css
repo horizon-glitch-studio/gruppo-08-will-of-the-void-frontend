@@ -26,27 +26,27 @@
 
 .void-orbit-path {
   fill: none;
-  stroke: color-mix(in srgb, var(--color-text-muted, #aa99ff) 30%, transparent);
+  stroke: color-mix(in srgb, var(--color-text-muted) 30%, transparent);
   stroke-width: var(--void-orbit-stroke, clamp(0.55px, 0.35cqi, 1px));
   vector-effect: non-scaling-stroke;
 }
 
 .void-orbit-planet {
-  --_color: var(--color-planet, #f6f5ff);
+  --_color: var(--color-planet);
 
   fill: var(--_color);
 }
 
 .void-orbit-planet[data-color='indigo'] {
-  --_color: var(--color-space-indigo, #5533ff);
+  --_color: var(--color-space-indigo);
 }
 
 .void-orbit-planet[data-color='violet'] {
-  --_color: var(--color-space-violet, #8133ff);
+  --_color: var(--color-space-violet);
 }
 
 .void-orbit-planet[data-color='purple'] {
-  --_color: var(--color-space-purple, #aa33ff);
+  --_color: var(--color-space-purple);
 }
 
 /* Saturn-like ring */
@@ -59,8 +59,8 @@
 
 /* The disk sits between the two orbit layers. Its rim and halo scale with the scene. */
 .void-orbit-disk {
-  --_warm: var(--color-void-warm, #ff33ff);
-  --_cold: var(--color-void-cold, #33ffff);
+  --_warm: var(--color-void-warm);
+  --_cold: var(--color-void-cold);
   --_near: var(--void-glow-near, clamp(0.5px, 1.15cqi, 4px));
   --_spread: var(--void-glow-spread, clamp(0.2px, 0.57cqi, 2px));
   --_reach: calc(var(--_near) * 2);
@@ -71,15 +71,15 @@
   z-index: 2;
   pointer-events: none;
   border-radius: 50%;
-  background: var(--color-bg, #090618);
-  outline: var(--void-rim-width, clamp(0.7px, 0.57cqi, 2px)) solid color-mix(in srgb, var(--color-void-rim, #f6f5ff) 90%, transparent);
+  background: var(--color-bg);
+  outline: var(--void-rim-width, clamp(0.7px, 0.57cqi, 2px)) solid color-mix(in srgb, var(--color-void-rim) 90%, transparent);
   box-shadow:
     calc(-1 * var(--_near)) 0 var(--_near) var(--_spread) color-mix(in srgb, var(--_warm) 90%, transparent),
     var(--_near) 0 var(--_near) var(--_spread) color-mix(in srgb, var(--_cold) 90%, transparent),
     calc(-1 * var(--_reach)) 0 var(--_halo) var(--_near) color-mix(in srgb, var(--_warm) 35%, transparent),
     var(--_reach) 0 var(--_halo) var(--_near) color-mix(in srgb, var(--_cold) 35%, transparent);
   animation: void-glow-turn 60s linear infinite;
-  transition: box-shadow var(--duration-base, 200ms) var(--ease-out, ease-out);
+  transition: box-shadow var(--duration-base) var(--ease-out);
 }
 
 @keyframes void-glow-turn {

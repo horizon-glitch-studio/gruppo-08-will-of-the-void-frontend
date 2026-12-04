@@ -1,5 +1,5 @@
 .spinner {
-  --void-size: 2rem;
+  --void-size: var(--void-size-inline);
 
   display: inline-flex;
   flex: none;
@@ -7,11 +7,11 @@
 }
 
 .spinner[data-size='section'] {
-  --void-size: 3.5rem;
+  --void-size: var(--void-size-section);
 }
 
 .spinner[data-size='screen'] {
-  --void-size: clamp(5rem, 18vw, 8rem);
+  --void-size: var(--void-size-screen);
 }
 
 .status {
@@ -30,7 +30,6 @@
   min-block-size: 100svh;
   justify-content: center;
   flex-direction: column;
-  font-size: var(--text-h3);
 }
 
 .swap {
