@@ -2,6 +2,7 @@ import { CurrencyEthIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import type { PageResponse } from '@/shared/api/queries'
+import { Skeleton, SkeletonBlock, VoidSpinner } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { formatDateTime } from '@/shared/dates'
 import { useApiAction } from '@/shared/hooks/useApiAction'
@@ -59,7 +60,13 @@ function MoreButton({ list }: { list: { hasMore: boolean; loading: boolean; erro
       {list.errorMessage && <ErrorBox message={list.errorMessage} />}
       {list.hasMore && (
         <button type="button" className={styles.more} disabled={list.loading} onClick={list.loadMore}>
-          {list.loading ? 'Loading…' : 'Load more'}
+          {list.loading ? (
+            <>
+              <VoidSpinner /> Loading…
+            </>
+          ) : (
+            'Load more'
+          )}
         </button>
       )}
     </div>
@@ -102,35 +109,37 @@ function OpeningList() {
   const { user } = useCurrentUser()
   const openings = useMorePages(data, (page) => shopService.listOpenings({ page, size: PAGE_SIZE }))
 
-  if (status === 'loading') return <output>Loading…</output>
-  if (status === 'error') return <ErrorBox message={errorMessage} onRetry={reload} />
-
   return (
-    <div className="column gap-s">
-      {openings.items.length === 0 ? (
-        <p className={styles.empty}>No packs opened yet.</p>
-      ) : (
-        <ul className={styles.rows}>
-          {openings.items.map((opening) => (
-            <li key={opening.id} className={styles.row}>
-              <div className={styles.text}>
-                <Link to={paths.shopOpening(opening.id)} className={styles.name}>
-                  {opening.pack.name}
-                </Link>
-                <span className={styles.muted}>
-                  {opening.totalCards} cards{opening.guarantee && ` · Guaranteed ${guaranteeLabel(opening.guarantee)}`}
-                </span>
-                <time className={styles.date} dateTime={opening.createdAt}>
-                  {formatDateTime(opening.createdAt, user?.timezone)}
-                </time>
-              </div>
-              <Amount value={-opening.shardsSpent} />
-            </li>
-          ))}
-        </ul>
+    <Skeleton className="column gap-s" loading={status === 'loading'} label="Loading pack openings…" fallback={<HistoryRowsSkeleton opening={true} />}>
+      {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
+      {data && (
+        <>
+          {openings.items.length === 0 ? (
+            <p className={styles.empty}>No packs opened yet.</p>
+          ) : (
+            <ul className={styles.rows}>
+              {openings.items.map((opening) => (
+                <li key={opening.id} className={styles.row}>
+                  <div className={styles.text}>
+                    <Link to={paths.shopOpening(opening.id)} className={styles.name}>
+                      {opening.pack.name}
+                    </Link>
+                    <span className={styles.muted}>
+                      {opening.totalCards} cards{opening.guarantee && ` · Guaranteed ${guaranteeLabel(opening.guarantee)}`}
+                    </span>
+                    <time className={styles.date} dateTime={opening.createdAt}>
+                      {formatDateTime(opening.createdAt, user?.timezone)}
+                    </time>
+                  </div>
+                  <Amount value={-opening.shardsSpent} />
+                </li>
+              ))}
+            </ul>
+          )}
+          <MoreButton list={openings} />
+        </>
       )}
-      <MoreButton list={openings} />
-    </div>
+    </Skeleton>
   )
 }
 
@@ -140,34 +149,53 @@ function TransactionList() {
   const { user } = useCurrentUser()
   const transactions = useMorePages(data, (page) => shopService.listShardTransactions({ page, size: PAGE_SIZE }))
 
-  if (status === 'loading') return <output>Loading…</output>
-  if (status === 'error') return <ErrorBox message={errorMessage} onRetry={reload} />
-
   return (
-    <div className="column gap-s">
-      {transactions.items.length === 0 ? (
-        <p className={styles.empty}>No transactions yet.</p>
-      ) : (
-        <ul className={styles.rows}>
-          {transactions.items.map((transaction) => (
-            <li key={transaction.id} className={styles.row}>
-              <div className={styles.text}>
-                <span className={styles.name}>{shardReasonLabel(transaction.reason)}</span>
-                <time className={styles.date} dateTime={transaction.createdAt}>
-                  {formatDateTime(transaction.createdAt, user?.timezone)}
-                </time>
-                {transaction.packOpeningId !== null && (
-                  <Link to={paths.shopOpening(transaction.packOpeningId)} className={styles.link}>
-                    View the pack
-                  </Link>
-                )}
-              </div>
-              <Amount value={transaction.amount} />
-            </li>
-          ))}
-        </ul>
+    <Skeleton className="column gap-s" loading={status === 'loading'} label="Loading Shard transactions…" fallback={<HistoryRowsSkeleton opening={false} />}>
+      {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
+      {data && (
+        <>
+          {transactions.items.length === 0 ? (
+            <p className={styles.empty}>No transactions yet.</p>
+          ) : (
+            <ul className={styles.rows}>
+              {transactions.items.map((transaction) => (
+                <li key={transaction.id} className={styles.row}>
+                  <div className={styles.text}>
+                    <span className={styles.name}>{shardReasonLabel(transaction.reason)}</span>
+                    <time className={styles.date} dateTime={transaction.createdAt}>
+                      {formatDateTime(transaction.createdAt, user?.timezone)}
+                    </time>
+                    {transaction.packOpeningId !== null && (
+                      <Link to={paths.shopOpening(transaction.packOpeningId)} className={styles.link}>
+                        View the pack
+                      </Link>
+                    )}
+                  </div>
+                  <Amount value={transaction.amount} />
+                </li>
+              ))}
+            </ul>
+          )}
+          <MoreButton list={transactions} />
+        </>
       )}
-      <MoreButton list={transactions} />
-    </div>
+    </Skeleton>
+  )
+}
+
+function HistoryRowsSkeleton({ opening }: { opening: boolean }) {
+  return (
+    <ul className={styles.rows}>
+      {Array.from({ length: 3 }, (_, index) => (
+        <li className={styles.row} key={index}>
+          <div className={styles.text}>
+            <SkeletonBlock shape="heading" width="55%" />
+            {opening && <SkeletonBlock width="35%" />}
+            <SkeletonBlock width="45%" />
+          </div>
+          <SkeletonBlock width="3.5rem" />
+        </li>
+      ))}
+    </ul>
   )
 }
