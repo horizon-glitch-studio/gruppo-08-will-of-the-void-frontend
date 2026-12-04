@@ -32,7 +32,9 @@ const trades: PageMeta = { title: 'Trades', path: paths.trades, parent: ship }
 const arena: PageMeta = { title: 'Arena', path: paths.arena, parent: hub }
 const fight: PageMeta = { title: 'Fight', path: paths.arenaFight, parent: arena }
 const leaderboard: PageMeta = { title: 'Leaderboard', path: paths.leaderboard, parent: arena }
-const battle: PageMeta = { title: 'Battle', path: (params) => paths.battle(params.battleId ?? ''), parent: arena }
+const battleHistory: PageMeta = { title: 'Battle history', path: paths.battleHistory, parent: arena }
+// A battle result goes back to the battle history, wherever it was opened from
+const battle: PageMeta = { title: 'Battle', path: (params) => paths.battle(params.battleId ?? ''), parent: battleHistory, narrow: true }
 const profile: PageMeta = { title: 'Profile', path: paths.profile, parent: hub, narrow: true }
 const community: PageMeta = { title: 'Community', path: paths.community, parent: hub }
 
@@ -61,7 +63,7 @@ export const meta = {
   challenges: { title: 'Challenges', parent: fight },
   battle,
   replay: { title: 'Replay', parent: battle, hideNav: true },
-  battleHistory: { title: 'Battle history', parent: arena },
+  battleHistory,
   leaderboard,
   profile,
   friends: { title: 'Friends', parent: profile },
