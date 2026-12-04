@@ -17,7 +17,7 @@ export interface PageMeta {
   immersive?: boolean
   /** Heading only for screen readers, when the page shows the same name right below (the card screen). */
   hideTitle?: boolean
-  /** Task screen with its own bar at the bottom (the deck editor): no bottom navigation. */
+  /** Task screen with its own bar at the bottom (BottomBar: deck editor, replay): no bottom navigation. */
   hideNav?: boolean
 }
 
@@ -60,7 +60,7 @@ export const meta = {
   arenaFriend: { title: 'Friend match', parent: fight },
   challenges: { title: 'Challenges', parent: fight },
   battle,
-  replay: { title: 'Replay', parent: battle },
+  replay: { title: 'Replay', parent: battle, hideNav: true },
   battleHistory: { title: 'Battle history', parent: arena },
   leaderboard,
   profile,

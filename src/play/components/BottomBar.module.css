@@ -1,0 +1,30 @@
+/*
+ * The box stays as wide as the page content, so its content lines up with the page; the border image paints the top border and the background
+ * out to the screen edges (outset 100vw at the sides), without making the page wider or taller.
+ * Below: down over the bottom padding of <main>, as a sticky bar stops where its parent ends; the outset at the bottom covers the hairline
+ * Safari on iOS can leave visible under the bar while its toolbar resizes.
+ */
+.bar {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: var(--z-header);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-block-end: calc(var(--space-m) * -1);
+  padding-block: calc(var(--border-width) + var(--space-xs)) calc(var(--space-xs) + env(safe-area-inset-bottom, 0px));
+  border-image: linear-gradient(var(--_tone) 0 var(--border-width), var(--color-surface-raised) 0) fill 0 / 0 / 0 100vw var(--space-xs);
+}
+
+.bar[data-tone='shop'] {
+  --_tone: var(--color-shop);
+}
+
+.bar[data-tone='ship'] {
+  --_tone: var(--color-ship);
+}
+
+.bar[data-tone='arena'] {
+  --_tone: var(--color-arena);
+}

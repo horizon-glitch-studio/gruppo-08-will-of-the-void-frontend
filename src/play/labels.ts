@@ -28,6 +28,8 @@ const BATTLE_MODE: Record<string, string> = { RANKED: 'Ranked', QUICK: 'Quick', 
 
 const BATTLE_OUTCOME: Record<string, string> = { WIN: 'Victory', LOSS: 'Defeat', DRAW: 'Draw' }
 
+const BATTLE_END_REASON: Record<string, string> = { ENERGY_THRESHOLD: 'Energy threshold reached', DECK_EXHAUSTED: 'A deck ran out of cards' }
+
 /** Looks a value up in a table of texts. A value that is not in the table is shown as it is. */
 function lookup(table: Record<string, string>, key: string) {
   return Object.hasOwn(table, key) ? table[key] : key
@@ -61,6 +63,11 @@ export function battleModeLabel(mode: string) {
 /** Readable battle outcome from the current Summoner's perspective (WIN, LOSS, DRAW: see battleOutcome in content/battles.ts). */
 export function battleOutcomeLabel(outcome: string) {
   return lookup(BATTLE_OUTCOME, outcome)
+}
+
+/** Readable reason why a battle ended. */
+export function battleEndReasonLabel(reason: string) {
+  return lookup(BATTLE_END_REASON, reason)
 }
 
 /** Readable text of one deck validation error. */

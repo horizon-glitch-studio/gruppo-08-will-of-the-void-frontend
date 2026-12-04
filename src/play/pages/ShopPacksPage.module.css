@@ -72,7 +72,8 @@
 
 .info {
   --round-color: var(--color-shop);
-  --round-hover: var(--color-text);
+  --round-fill: var(--color-surface);
+  --round-hover-fill: color-mix(in oklch, var(--color-shop) 30%, var(--color-surface));
 
   flex: none;
   inline-size: 2.25rem;

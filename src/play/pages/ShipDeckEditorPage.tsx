@@ -13,6 +13,7 @@ import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { collectionService } from '../api/collection'
 import { decksService, type DeckStatus, type Validation } from '../api/decks'
 import { sortCards } from '../cardSort'
+import { BottomBar } from '../components/BottomBar'
 import { CardFilters, type CardFilterValues } from '../components/CardFilters'
 import { CopyStepper } from '../components/CopyStepper'
 import { CardRows, DeckPanel, type Counter, type DeckPanelProps, type Row } from '../components/DeckPanel'
@@ -306,7 +307,7 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
       </div>
 
       {/* Small screens: the deck is in a drawer, count, status and save stay at the bottom of the screen */}
-      <div className={styles.bar}>
+      <BottomBar tone="ship" className={styles.bar}>
         <p className={styles.barStatus}>
           <DeckStatusIcon status={status} />
           <span>
@@ -320,7 +321,7 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
         <Button type="submit" variant="primary" tone="ship" disabled={save.pending}>
           {save.pending ? 'Saving…' : 'Save'}
         </Button>
-      </div>
+      </BottomBar>
       {/* Save at the top of the drawer, in place of its title */}
       <Drawer id={drawerId} title="Your deck" side="right" header={saveButton} className={styles.drawer}>
         <div className="column gap-s">

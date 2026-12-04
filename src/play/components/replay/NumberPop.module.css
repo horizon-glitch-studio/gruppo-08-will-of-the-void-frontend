@@ -1,0 +1,11 @@
+/* A small grow and back: inline-block, so the scale applies to the text */
+.pop {
+  display: inline-block;
+  animation: pop var(--replay-duration) var(--ease-out);
+}
+
+@keyframes pop {
+  40% {
+    scale: 1.2;
+  }
+}
