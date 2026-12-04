@@ -6,7 +6,7 @@ export const SPEEDS = [1, 2, 4] as const
 export type Speed = (typeof SPEEDS)[number]
 
 /** Time of one step at speed 1×. */
-const STEP_MS = 1200
+const STEP_MS = 1600
 /** Events announced to screen readers during autoplay. The others (a creature sent, a round) are announced only when stepping by hand. */
 const ANNOUNCED_WHILE_PLAYING = new Set<PlaybackEvent['type']>(['CLASH_RESOLVED', 'DECK_EXHAUSTED', 'BATTLE_FINISHED'])
 
