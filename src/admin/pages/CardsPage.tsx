@@ -30,7 +30,8 @@ const sorts = [
 
 /** Finds active and inactive cards in the live backoffice catalog. */
 export function CardsPage() {
-  const [params, update] = useUrlParams()
+  // Commit each filter before the next change reads the URL.
+  const [params, update] = useUrlParams({ flushSync: true })
   const search = params.get('search')?.trim() || ''
   const factionId = toInt(params.get('factionId')) || undefined
   const rarityId = toInt(params.get('rarityId')) || undefined
