@@ -5,6 +5,7 @@ import { ApiError, getSessionVersion, setSession, subscribeToSession } from '@/s
 import { apiErrorMessage } from '@/shared/api/error-message'
 import { usersService, type CurrentUser } from '@/shared/api/users'
 import { CurrentUserContext } from '@/shared/hooks/useCurrentUser'
+import { backofficeHref } from '@/shared/site-links'
 import { ErrorBox } from './ErrorBox'
 import { LoadingStatus } from './Loading'
 
@@ -16,15 +17,29 @@ function endsSession(error: unknown) {
   return error instanceof ApiError && (error.status === 401 || error.code === 'PLAYER_NOT_FOUND')
 }
 
+function backofficeDestination(value: unknown) {
+  if (typeof value !== 'string' || !value.startsWith(backofficeHref)) return backofficeHref
+  const { pathname, search, hash } = new URL(value, window.location.origin)
+  if (!pathname.startsWith(backofficeHref) || /^\/admin\/login(?:\/|$)/i.test(pathname)) return backofficeHref
+  return `${pathname}${search}${hash}`
+}
+
+interface RequireAuthProps {
+  requiredRole?: PlayerRole
+  adminRedirectAfterLogin?: boolean
+  loginHref?: (returnTo: string, roleDenied: boolean) => string
+}
+
 /**
  * Blocks protected routes until the API validates the active session and role.
  * Then provides the current player to the routes inside it (useCurrentUser).
+ * Play can open the backoffice after login, once the current profile confirms the administrator role.
  * A tab left open checks again when it comes back into view, at most once a minute, without the session screen:
  * an expired session or a deleted account leads to the login, otherwise the player data (Shards, Trophies) is updated.
  */
-export function RequireAuth({ requiredRole }: { requiredRole?: PlayerRole }) {
+export function RequireAuth({ requiredRole, adminRedirectAfterLogin, loginHref }: RequireAuthProps) {
   const session = useSyncExternalStore(subscribeToSession, getSessionVersion)
-  const { pathname, search, hash } = useLocation()
+  const { pathname, search, hash, state } = useLocation()
   const [attempt, setAttempt] = useState(0)
   const [result, setResult] = useState<{ session: number; attempt: number } & ({ user: CurrentUser } | { error: unknown })>()
 
@@ -74,8 +89,9 @@ export function RequireAuth({ requiredRole }: { requiredRole?: PlayerRole }) {
   const currentUser = useMemo(() => (result && 'user' in result ? { user: result.user, reload } : null), [result, reload])
 
   const returnTo = `${pathname}${search}${hash}`
+  const goToLogin = (roleDenied = false) => (loginHref ? <OpenSitePage to={loginHref(returnTo, roleDenied)} label="Opening log in…" /> : <Navigate to="/login" state={{ returnTo }} replace />)
 
-  if (session === null) return <Navigate to="/login" state={{ returnTo }} replace />
+  if (session === null) return goToLogin()
   if (result?.session !== session || result.attempt !== attempt) return <LoadingStatus size="screen" label="Checking your session…" />
   if ('error' in result) {
     return (
@@ -84,11 +100,26 @@ export function RequireAuth({ requiredRole }: { requiredRole?: PlayerRole }) {
       </main>
     )
   }
-  if (requiredRole && result.user.role !== requiredRole) return <Navigate to="/login" state={{ returnTo, roleDenied: true }} replace />
+  if (requiredRole && result.user.role !== requiredRole) return goToLogin(true)
+  if (adminRedirectAfterLogin && state?.afterLogin === true) {
+    return result.user.role === 'ADMIN' ? <OpenSitePage to={backofficeDestination(state.backofficeReturnTo)} label="Opening the backoffice…" /> : <Navigate to={returnTo} replace />
+  }
 
   return (
     <CurrentUserContext value={currentUser}>
       <Outlet key={session} />
     </CurrentUserContext>
   )
+}
+
+/** Navigates to another app on the site and replaces the current entry. */
+function OpenSitePage({ to, label }: { to: string; label: string }) {
+  const started = useRef(false)
+  useEffect(() => {
+    if (started.current) return
+    started.current = true
+    window.location.replace(to)
+  }, [to])
+
+  return <LoadingStatus size="screen" label={label} />
 }

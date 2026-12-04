@@ -98,22 +98,6 @@
   min-inline-size: 0;
 }
 
-.login {
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: var(--space-l);
-  inline-size: min(100%, 30rem);
-  min-block-size: 100dvh;
-  margin-inline: auto;
-  padding: var(--space-m) var(--space-s);
-}
-
-.login > .loginPanel {
-  inline-size: 100%;
-  --_padding: clamp(1.25rem, 4vw, 2rem);
-}
-
 @media (min-width: 40rem) {
   .account {
     display: block;

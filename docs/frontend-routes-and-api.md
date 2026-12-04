@@ -46,7 +46,7 @@ Every `/play` route needs login, except Account access.
 
 | Route | Data shown | Actions | Endpoints | Notes |
 | --- | --- | --- | --- | --- |
-| `/play/login` | – | log in with username or email | `POST /auth/login` | Errors: `INVALID_CREDENTIALS`. |
+| `/play/login` | – | log in with username or email | `POST /auth/login`, `GET /users/me` | The current profile determines access. Accounts with role `ADMIN` continue to the requested backoffice page or `/admin/`. Errors: `INVALID_CREDENTIALS`. |
 | `/play/register` | – | create account; time zone read from the browser (`UTC` becomes `Etc/UTC`: the backend accepts only names with a region); optional invite code | `POST /auth/register` | Errors: `USERNAME_ALREADY_USED`, `EMAIL_ALREADY_USED`, `INVITE_CODE_INVALID`, `fieldErrors`. Starter deck and registration bonus are given by the server. |
 | `/play/forgot-password` | – | ask for a reset link | `POST /auth/forgot-password` | Always 202: same message whether the email exists or not. |
 | `/play/reset-password?token=` | – | choose a new password | `POST /auth/reset-password` | Email link: `{APP_FRONTEND_URL}/reset-password?token=`, where `APP_FRONTEND_URL` ends with `/play`. |
@@ -113,7 +113,7 @@ The backoffice uses the Play account API and verifies the session through `GET /
 
 | Route | Data shown | Actions | Endpoints | Notes |
 | --- | --- | --- | --- | --- |
-| `/admin/login` | – | log in | `POST /auth/login` | Check `player.role === "ADMIN"`. |
+| `/admin/login` | – | open the backoffice | `GET /users/me` when a session exists | Legacy URL. The backoffice sends guests to `/play/login`. |
 | `/admin` | active and inactive card counts, links to administration tools | open a section | `GET /backoffice/cards` | Counts come from the API pagination metadata. |
 | `/admin/cards` | all cards, active and inactive; ATK share and faction balance | search, filter, sort, open an editor | `GET /backoffice/cards`, `GET /backoffice/factions/{id}/balance`, `GET /game-data` | |
 | `/admin/cards/new`, `/admin/cards/{cardId}` | live card preview and server validation | create, edit, activate, deactivate | `GET /backoffice/cards/{id}`, `POST /backoffice/cards`, `PUT /backoffice/cards/{id}`, `POST /backoffice/cards/validate`, `PUT`/`DELETE /backoffice/cards/{id}/active` | Artwork comes from existing backend assets. Faction and rarity are fixed after creation. |

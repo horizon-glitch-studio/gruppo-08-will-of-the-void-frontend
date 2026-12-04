@@ -55,21 +55,6 @@ function OpenPlayLink() {
   )
 }
 
-/** Branded access screen for the backoffice. */
-export function AdminLoginLayout() {
-  return (
-    <div className={styles.layout}>
-      <Starfield />
-      <main className={styles.login}>
-        <a href="/" className="logo-glow" aria-label="Will of the Void home">
-          <span className={`logo ${styles.wordmark}`} />
-        </a>
-        <Outlet />
-      </main>
-    </div>
-  )
-}
-
 /** Navigation and account controls for the protected backoffice pages. */
 export function AdminLayout() {
   const { user } = useCurrentUser()

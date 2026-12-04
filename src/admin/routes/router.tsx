@@ -1,7 +1,7 @@
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, Navigate } from 'react-router'
 import { RequireAuth } from '@/shared/components/RequireAuth'
-import { AdminLayout, AdminLoginLayout } from '../components/AdminLayout'
-import { AuthLoginPage } from '../pages/AuthLoginPage'
+import { backofficeHref, playLoginHref } from '@/shared/site-links'
+import { AdminLayout } from '../components/AdminLayout'
 import { CardsEditorPage } from '../pages/CardsEditorPage'
 import { CardsPage } from '../pages/CardsPage'
 import { DashboardPage } from '../pages/DashboardPage'
@@ -9,12 +9,18 @@ import { NotFoundPage } from '../pages/NotFoundPage'
 import { PacksPage } from '../pages/PacksPage'
 import { ShardsPage } from '../pages/ShardsPage'
 
+function signInFromBackoffice(returnTo: string, roleDenied: boolean) {
+  const params = new URLSearchParams({ backoffice: backofficeHref + returnTo.slice(1) })
+  if (roleDenied) params.set('adminRequired', '1')
+  return `${playLoginHref}?${params}`
+}
+
 /** Routes of the /admin backoffice. Management screens require an administrator session. */
 export const router = createBrowserRouter(
   [
-    { element: <AdminLoginLayout />, children: [{ path: 'login', element: <AuthLoginPage /> }] },
+    { path: 'login', element: <Navigate to="/" replace /> },
     {
-      element: <RequireAuth requiredRole="ADMIN" />,
+      element: <RequireAuth requiredRole="ADMIN" loginHref={signInFromBackoffice} />,
       children: [
         {
           element: <AdminLayout />,
