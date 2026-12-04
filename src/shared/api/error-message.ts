@@ -1,6 +1,11 @@
 import { ApiError } from './client'
 
 const messages: Record<string, string> = {
+  BATTLE_NOT_FOUND: 'This challenge could not be found.',
+  BATTLE_FORBIDDEN: 'You cannot answer this challenge.',
+  BATTLE_WITH_SELF: 'You cannot challenge yourself.',
+  BATTLE_EXPIRED: 'This challenge has expired.',
+  BATTLE_NOT_PENDING: 'This challenge was already answered.',
   TRADE_FAILED: 'Some cards are no longer owned, so the trade failed.',
   TRADE_MIN_COLLECTION: 'After this trade one of you would own too few cards.',
   TRADE_NOT_PENDING: 'This trade has already been closed.',
@@ -39,6 +44,8 @@ const messages: Record<string, string> = {
 const detailMessages: Record<string, (details: Record<string, unknown>) => string | undefined> = {
   ATTACK_LIMIT_REACHED: ({ limit }) =>
     typeof limit === 'number' ? `You already attacked this Summoner ${limit === 1 ? 'once' : `${limit} times`} in the last 24 hours, the most allowed. Choose another opponent.` : undefined,
+  CHALLENGE_INBOX_FULL: ({ limit }) =>
+    typeof limit === 'number' ? `This Summoner already has ${limit === 1 ? '1 challenge' : `${limit} challenges`} waiting for an answer, the most allowed. Try again later.` : undefined,
 }
 
 const fieldMessages: Record<string, string> = {

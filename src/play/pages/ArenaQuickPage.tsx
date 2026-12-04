@@ -43,7 +43,7 @@ export function ArenaQuickPage() {
     reload()
   })
 
-  // PLAYED: the match ran at once, show the result. PENDING: a challenge waits for the opponent (no valid defense)
+  // PLAYED: the match ran at once, show the result. PENDING: a challenge waits for the opponent (no valid defense deck, or automatic defense off)
   const attack = useApiAction(async (opponentId: number, username: string, deckId: number) => {
     setSentTo(undefined)
     const battle = await arenaService.attack(opponentId, 'QUICK', deckId).catch((error: unknown) => {
@@ -86,7 +86,7 @@ export function ArenaQuickPage() {
                 <div className="column gap-s">
                   <h3 className="h4">{entry.opponent.username}</h3>
                   <p>
-                    {entry.trophiesAtGeneration.toLocaleString('en-US')} Trophies · {orbitName(entry.orbit)}
+                    {entry.trophies.toLocaleString('en-US')} Trophies · {orbitName(entry.orbit)}
                   </p>
                   <Button
                     tone="arena"

@@ -36,12 +36,14 @@ export interface CurrentUser extends PublicProfile {
   pendingChallengesReceived: number
 }
 
-/** Accessibility settings of the account, applied to the whole platform (src/shared/preferences.ts). */
+/** Settings of the account: the accessibility ones, applied to the whole platform (src/shared/preferences.ts), and automatic defense. */
 export interface Settings {
   reduceMotion: boolean
   reduceTransparency: boolean
   /** Writes faction, rarity and advantages as text next to their color or icon. */
   showTextLabels: boolean
+  /** On by default. Off: Friend, Quick and Rematch attacks against this player always create a challenge, even with a valid defense deck. Ranked is not affected. */
+  automaticDefense: boolean
 }
 
 const authenticated = true
