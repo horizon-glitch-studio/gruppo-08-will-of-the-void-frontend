@@ -1,26 +1,15 @@
-/* The two faction icons with "vs" between them, then who prevails and the bonus */
+/* The shared versus block (src/styles/components/versus.css), at the pace of the replay */
 .advantage {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-3xs);
-  text-align: center;
+  --versus-duration: var(--replay-duration);
 }
 
-/* A new pair comes in from above; a pair whose creature left goes out downward and stays invisible */
-.advantage[data-state='in'] {
-  animation: come-in var(--replay-duration) var(--ease-out) both;
-}
-
+/* A pair whose creature left goes out downward and stays invisible; its factions do not lift or dim again */
 .advantage[data-state='out'] {
   animation: go-out var(--replay-duration) ease-in forwards;
 }
 
-@keyframes come-in {
-  from {
-    opacity: 0;
-    translate: 0 calc(-1 * var(--space-s));
-  }
+.advantage[data-state='out'] :global(.versus-card) {
+  animation: none;
 }
 
 @keyframes go-out {
@@ -30,76 +19,8 @@
   }
 }
 
-.advantage p {
-  margin: 0;
-}
-
-.factions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  margin-block-end: var(--space-2xs);
-}
-
-.vs {
-  color: var(--color-text-muted);
-  font-weight: var(--weight-semibold);
-}
-
-/* As the versus cards of the static site: the one that prevails lifted with a glow, the overpowered one faded, even ones level */
+/* Icon only: the sentence under it names the factions (a faction the app does not know shows its name instead) */
 .faction {
-  display: grid;
-  place-items: center;
   min-inline-size: 3.5rem;
-  padding: var(--space-xs);
-  border: var(--border-width) solid var(--_faction, var(--color-border-strong));
-  border-radius: var(--radius-m);
-  background: var(--color-surface);
-  font-size: var(--text-sm);
-}
-
-.faction[data-result='wins'] {
-  translate: 0 calc(-1 * var(--space-xs));
-  box-shadow: 0 0 16px color-mix(in srgb, var(--_faction) 70%, transparent);
-}
-
-.faction[data-result='loses'] {
-  opacity: 0.45;
-}
-
-/* Once the pair is in: the one that prevails lifts and lights up, the overpowered one dims, even ones pulse once */
-.advantage[data-state='in'] .faction[data-result='wins'] {
-  animation: lift var(--replay-duration) var(--ease-out) var(--replay-duration) backwards;
-}
-
-.advantage[data-state='in'] .faction[data-result='loses'] {
-  animation: dim var(--replay-duration) var(--ease-out) var(--replay-duration) backwards;
-}
-
-.advantage[data-state='in'] .faction:not([data-result]) {
-  animation: pulse var(--replay-duration) var(--ease-out) var(--replay-duration);
-}
-
-@keyframes lift {
-  from {
-    translate: 0 0;
-    box-shadow: none;
-  }
-}
-
-@keyframes dim {
-  from {
-    opacity: 1;
-  }
-}
-
-@keyframes pulse {
-  50% {
-    scale: 1.08;
-  }
-}
-
-.note {
-  color: var(--color-text-muted);
   font-size: var(--text-sm);
 }

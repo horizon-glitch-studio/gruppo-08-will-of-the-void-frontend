@@ -4,6 +4,8 @@
  * Decorative: the value is always written next to it, so the bar is aria-hidden.
  * Global, so the static pages can use the same markup: <span class="meter-bar" style="--meter-value: 10%" aria-hidden="true"></span>
  * React: MeterBar (src/shared/components/MeterBar.tsx). The width comes from the outside; the default is the whole line.
+ * The fill slides when the value changes, in --meter-duration (--duration-slow by default). A bar just shown (new, or out of display: none)
+ * starts from --meter-from when it is set, so it can fill from the value it had before (the rulebook example) or from empty (a new creature in the replay).
  */
 .meter-bar {
   display: block;
@@ -19,4 +21,11 @@
   block-size: 100%;
   border-radius: inherit;
   background: linear-gradient(to right, var(--color-accent), var(--color-accent-end));
+  transition: inline-size var(--meter-duration, var(--duration-slow)) var(--ease-out);
+}
+
+@starting-style {
+  .meter-bar::before {
+    inline-size: var(--meter-from, var(--meter-value, 0%));
+  }
 }

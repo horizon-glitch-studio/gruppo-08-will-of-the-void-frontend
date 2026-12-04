@@ -56,8 +56,8 @@
   position: relative;
 }
 
-.meter::before {
-  transition: inline-size var(--replay-duration) var(--ease-out);
+.meter {
+  --meter-duration: var(--replay-duration);
 }
 
 /* Over the bar, its shape; it lights up and fades once */

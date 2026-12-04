@@ -15,17 +15,17 @@ interface ReplayAdvantageProps {
 
 interface FactionProps {
   name: string
-  result?: 'wins' | 'loses'
+  result: 'wins' | 'loses' | 'even'
 }
 
 /**
- * One faction of the pair, as its icon: lifted with a glow when it prevails, faded when it is overpowered.
+ * One faction of the pair, as its icon in a versus box (src/styles/components/versus.css): lifted with a glow when it prevails, faded when it is overpowered.
  * Decorative, the sentence under it names the factions; the name stands in for the icon of a faction the app does not know.
  */
 function Faction({ name, result }: FactionProps) {
   const key = factionKey(name)
   return (
-    <span className={styles.faction} data-result={result} style={key ? ({ '--_faction': `var(--color-${key})` } as CSSProperties) : undefined}>
+    <span className={`versus-card ${styles.faction}`} data-result={result} style={key ? ({ '--_faction': `var(--color-${key})` } as CSSProperties) : undefined}>
       {key ? <FactionIcon faction={key} size={32} /> : name}
     </span>
   )
@@ -35,19 +35,19 @@ function Faction({ name, result }: FactionProps) {
 type PairState = 'in' | 'out'
 
 /**
- * What the middle shows for one pair: the two factions with their result, who prevails and the bonus.
- * A pair going out is hidden from screen readers at once: its sentences are no longer true.
+ * What the middle shows for one pair, in the versus style shared with the static site: the two factions with their result, who prevails and the bonus.
+ * It comes in and its factions lift or dim as on the static site (versus.css); a pair going out is hidden from screen readers at once: its sentences are no longer true.
  */
 function Pair({ theirs, yours, title, note, state }: { theirs: FactionProps; yours: FactionProps; title: string; note: string; state: PairState }) {
   return (
-    <div className={styles.advantage} data-state={state} aria-hidden={state === 'out' || undefined}>
-      <div className={styles.factions} aria-hidden="true">
+    <div className={`versus-result ${styles.advantage}`} data-state={state} aria-hidden={state === 'out' || undefined}>
+      <div className="versus-cards" aria-hidden="true">
         <Faction {...theirs} />
-        <span className={styles.vs}>vs</span>
+        <span className="versus-vs">vs</span>
         <Faction {...yours} />
       </div>
       <p>{title}</p>
-      <p className={styles.note}>{note}</p>
+      <p className="versus-note">{note}</p>
     </div>
   )
 }
@@ -72,7 +72,7 @@ export function ReplayAdvantage({ opponent, you, opponentName, catalog }: Replay
 
   const theirFaction = replayCard(known.opponent.card, catalog).faction.name
   const yourFaction = replayCard(known.you.card, catalog).faction.name
-  const result = (arena: ArenaCardState) => (arena.relation === 'prevails' ? 'wins' : arena.relation === 'overpowered' ? 'loses' : undefined)
+  const result = (arena: ArenaCardState) => (arena.relation === 'prevails' ? 'wins' : arena.relation === 'overpowered' ? 'loses' : 'even')
   const bonus = (arena: ArenaCardState) => arena.attack - arena.card.baseAttack
 
   let title = 'No faction advantage'

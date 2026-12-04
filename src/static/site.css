@@ -430,10 +430,6 @@
   border: 2px solid var(--_faction, var(--color-border-strong));
   border-radius: var(--radius-m);
   background: var(--color-surface-raised);
-  transition:
-    translate var(--duration-base) var(--ease-out),
-    opacity var(--duration-base) var(--ease-out),
-    box-shadow var(--duration-base) var(--ease-out);
 }
 
 .example-card .faction-icon,
@@ -469,10 +465,13 @@
   opacity: 0.45;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .example-card {
-    transition: none;
-  }
+/* One step at a time (rulebook.ts): a card whose result changed from the step before lifts or dims, as in the versus (versus.css) */
+[data-example][data-enhanced] .example-card:not([data-same])[data-result='wins'] {
+  animation: versus-lift var(--duration-slow) var(--ease-out) backwards;
+}
+
+[data-example][data-enhanced] .example-card:not([data-same]):is([data-result='loses'], [data-result='out']) {
+  animation: versus-dim var(--duration-slow) var(--ease-out) backwards;
 }
 
 .example-energy {
@@ -917,57 +916,27 @@
   display: none;
 }
 
-/* Result: two cards, the one that prevails lifted with a glow, the other faded; even ones the same */
+/* Result: the shared versus block (src/styles/components/versus.css), larger, with the faction names under the icons */
 .versus-result {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   gap: var(--space-2xs);
   padding-block: var(--space-s);
-  text-align: center;
 }
 
 .versus-cards {
   display: grid;
   grid-template-columns: minmax(0, 10rem) auto minmax(0, 10rem);
-  align-items: center;
   gap: var(--space-s);
   margin-block-end: var(--space-xs);
 }
 
-.versus-vs {
-  color: var(--color-text-muted);
-  font-weight: var(--weight-semibold);
-}
-
 .versus-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2xs);
   padding: var(--space-m) var(--space-s);
-  border: 2px solid var(--_faction);
-  border-radius: var(--radius-m);
-  background: var(--color-surface);
   font-weight: var(--weight-bold);
-  transition:
-    translate var(--duration-base) var(--ease-out),
-    opacity var(--duration-base) var(--ease-out),
-    box-shadow var(--duration-base) var(--ease-out);
 }
 
 .versus-card .faction-icon {
   inline-size: 3rem;
   block-size: 3rem;
-}
-
-.versus-card[data-result='wins'] {
-  translate: 0 calc(-1 * var(--space-xs));
-  box-shadow: 0 0 16px color-mix(in srgb, var(--_faction) 70%, transparent);
-}
-
-.versus-card[data-result='loses'] {
-  opacity: 0.45;
 }
 
 .versus-title {
@@ -977,14 +946,6 @@
 
 .versus-note {
   max-inline-size: 32rem;
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .versus-card {
-    transition: none;
-  }
 }
 
 /* Rulebook: two selects side by side */

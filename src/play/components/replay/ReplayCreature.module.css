@@ -117,18 +117,16 @@
 }
 
 /*
- * The fill slides to the new value, from empty when a creature comes in.
+ * The fill slides to the new value (meter-bar.css), from empty when a creature comes in.
  * The trail (::after, under the fill) follows later: when the DEF drops, the part just lost stays lighter for a moment, then pulls back.
  */
 .meter {
+  --meter-duration: var(--replay-duration);
+  --meter-from: 0%;
+
   position: relative;
   isolation: isolate;
   flex: 1;
-}
-
-.meter::before,
-.meter::after {
-  transition: inline-size var(--replay-duration) var(--ease-out);
 }
 
 .meter::after {
@@ -140,11 +138,10 @@
   inline-size: var(--meter-value, 0%);
   border-radius: inherit;
   background: color-mix(in srgb, var(--color-text) 40%, transparent);
-  transition-delay: var(--replay-duration);
+  transition: inline-size var(--replay-duration) var(--ease-out) var(--replay-duration);
 }
 
 @starting-style {
-  .meter::before,
   .meter::after {
     inline-size: 0;
   }

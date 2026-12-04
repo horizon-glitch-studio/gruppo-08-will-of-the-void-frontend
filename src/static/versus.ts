@@ -40,7 +40,10 @@ export function relation(you: string, opponent: string): Relation {
 /** Short labels for the opponent tiles, written next to the symbol so color is never the only cue. */
 export const marks: Record<Relation, string> = { prevails: '▲ advantage', overpowered: '▼ disadvantage', even: '= even', same: '' }
 
-/** Fills a .versus-result block. icon(faction) returns the SVG markup of the faction icon. */
+/**
+ * Fills a .versus-result block (src/styles/components/versus.css). icon(faction) returns the SVG markup of the faction icon.
+ * Each new result plays the versus animation again: it comes in, then the faction that prevails lifts and the other dims.
+ */
 export function showResult(result: HTMLElement, you: string, opponent: string, icon: (faction: string) => string) {
   const kind = relation(you, opponent)
   const [a, b] = [names[you], names[opponent]]
@@ -69,4 +72,8 @@ export function showResult(result: HTMLElement, you: string, opponent: string, i
     note.textContent = inertOne ? `${inertOne} is inert: it never gives or receives an advantage.` : 'Neither gets an advantage.'
   }
   result.hidden = false
+  for (const animation of result.getAnimations({ subtree: true })) {
+    animation.cancel()
+    animation.play()
+  }
 }
