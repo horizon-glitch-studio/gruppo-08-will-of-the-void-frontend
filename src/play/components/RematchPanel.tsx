@@ -26,7 +26,6 @@ export function RematchPanel({ battleId, opponentName }: RematchPanelProps) {
 
   // PLAYED: the match ran at once, show its result. PENDING: the opponent has to accept first.
   const rematch = useApiAction(async (deckId: number) => {
-    setSent(false)
     const battle = await arenaService.rematch(battleId, deckId)
     if (battle.status === 'PLAYED') await navigate(paths.battle(battle.id))
     else setSent(true)
@@ -41,9 +40,8 @@ export function RematchPanel({ battleId, opponentName }: RematchPanelProps) {
   return (
     <Panel as="div" tone="arena">
       <div className="column gap-s">
-        {/* STYLE: rematch block under the result. The Summoner chooses the deck again, like for a new match. */}
         <h2 className="h4">Rematch</h2>
-        <p>Challenge {opponentName} again.</p>
+        <p>Play {opponentName} again.</p>
 
         {/* Not having a valid deck is not an alarm: a normal text with a link, like in Ranked and Quick. */}
         {deck ? (
@@ -54,15 +52,18 @@ export function RematchPanel({ battleId, opponentName }: RematchPanelProps) {
           </p>
         )}
 
-        <Button tone="arena" disabled={!deck || rematch.pending} onClick={() => deck && void rematch.run(deck.id)}>
+        <Button tone="arena" disabled={!deck || rematch.pending || sent} onClick={() => deck && void rematch.run(deck.id)}>
           {rematch.pending ? 'Please wait…' : 'Rematch'}
         </Button>
 
-        {sent && (
-          <output>
-            Challenge sent. Waiting for {opponentName} to accept. <Link to={paths.challenges}>Pending challenges</Link>
-          </output>
-        )}
+        {/* Always in the page, so screen readers announce the text when it appears. Hidden while empty, so it takes no room */}
+        <output className={sent ? undefined : 'visually-hidden'}>
+          {sent && (
+            <>
+              Challenge sent. Waiting for {opponentName} to accept. <Link to={paths.challenges}>Pending challenges</Link>
+            </>
+          )}
+        </output>
         {rematch.errorMessage && <ErrorBox message={rematch.errorMessage} />}
       </div>
     </Panel>

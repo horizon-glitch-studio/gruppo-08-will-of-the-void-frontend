@@ -8,9 +8,9 @@ import { Panel } from '@/shared/components/Panel'
 import { Stat } from '@/shared/components/Stat'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
+import { RematchPanel } from '../components/RematchPanel'
 import { battleOutcome, formatTrophyDelta } from '../content/battles'
 import { battleEndReasonLabel, battleModeLabel } from '../labels'
-import { RematchPanel } from '../components/RematchPanel'
 import { paths } from '../routes/paths'
 
 import styles from './ArenaBattlePage.module.css'
@@ -82,8 +82,6 @@ export function ArenaBattlePage() {
           <p className={styles.note}>{sample ? 'Sample battle result.' : 'Both Summoners started at 0 Energy. The server shuffled and simulated the match without player decisions.'}</p>
         </div>
       </Panel>
-      {/* STYLE: rematch, only in Quick and Friend. It plays at once when the opponent has a defense deck,
-        otherwise it becomes a challenge that the opponent has to accept (shown in Pending challenges). */}
       {canRematch && <RematchPanel battleId={battleId} opponentName={theirs.player.username} />}
       <div className={`row gap-s ${styles.actions}`}>
         {!sample && (
