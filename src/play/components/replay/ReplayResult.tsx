@@ -17,7 +17,7 @@ const TITLES = { WIN: 'Victory', LOSS: 'Defeat', DRAW: 'Draw' } as const
 /** Result in the middle of the Arena when the replay reaches the end: outcome, why the battle ended, final Energy, link back to the battle result. */
 export function ReplayResult({ outcome, endReason, you, opponent, battleId }: ReplayResultProps) {
   return (
-    <section aria-label="Result" className={styles.result}>
+    <section aria-label="Result" className={`glass ${styles.result}`}>
       <h2 className={styles.outcome} data-outcome={outcome}>
         {TITLES[outcome]}
       </h2>

@@ -40,7 +40,7 @@ type PairState = 'in' | 'out'
  */
 function Pair({ theirs, yours, title, note, state }: { theirs: FactionProps; yours: FactionProps; title: string; note: string; state: PairState }) {
   return (
-    <div className={`versus-result ${styles.advantage}`} data-state={state} aria-hidden={state === 'out' || undefined}>
+    <div className={`versus-result glass ${styles.advantage}`} data-state={state} aria-hidden={state === 'out' || undefined}>
       <div className="versus-cards" aria-hidden="true">
         <Faction {...theirs} />
         <span className="versus-vs">vs</span>

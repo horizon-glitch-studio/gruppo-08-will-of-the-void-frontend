@@ -1,5 +1,6 @@
 /* In the middle of the Arena, in place of the faction advantage: it fades in, growing a little */
 .result {
+  padding: var(--space-s) var(--space-m);
   display: flex;
   flex-direction: column;
   align-items: center;

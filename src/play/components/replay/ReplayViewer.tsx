@@ -78,7 +78,7 @@ export function ReplayViewer({ doc, catalog, battleId }: { doc: BattleViewer; ca
           </div>
 
           {/* What just happened, as a sentence. The live region next to it announces only the important events during autoplay, so a fast replay does not flood a screen reader */}
-          <p className={styles.description} aria-hidden="true">
+          <p className={`glass ${styles.description}`} aria-hidden="true">
             {stepEvents.length > 0 ? <EventText events={sentences(stepEvents)} /> : 'Press play to start the replay.'}
           </p>
           <output className="visually-hidden" aria-live="polite">

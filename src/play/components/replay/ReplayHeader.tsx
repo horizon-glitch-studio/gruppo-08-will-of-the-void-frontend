@@ -55,7 +55,7 @@ function Player({ side, name, energy, threshold }: { side: 'you' | 'opponent'; n
 /** Top of the replay: the opponent on the left, mode and position in the match, you on the right (as in the Arena below). */
 export function ReplayHeader({ mode, threshold, clash, round, you, opponent }: ReplayHeaderProps) {
   return (
-    <header className={styles.header}>
+    <header className={`glass ${styles.header}`}>
       <Player side="opponent" name={opponent.name} energy={opponent.energy} threshold={threshold} />
       <p className={styles.status}>
         <span className={styles.rules}>
