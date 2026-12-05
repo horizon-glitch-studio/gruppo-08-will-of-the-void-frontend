@@ -32,13 +32,24 @@
   }
 }
 
+/* Status icon, then the address: the icon keeps its size, a long address wraps */
+.emailLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.emailLine > svg {
+  flex: none;
+}
+
 .email {
+  min-inline-size: 0;
   overflow-wrap: anywhere;
 }
 
-/* Status in words, not only in color */
-.verified {
-  color: var(--color-success);
+.verifiedIcon {
+  color: var(--color-accent);
 }
 
 .unverified {
