@@ -1,4 +1,4 @@
-import { GearIcon, MagnifyingGlassIcon, PlanetIcon, SignOutIcon, UserIcon, UsersThreeIcon, type Icon } from '@phosphor-icons/react'
+import { GearIcon, MagnifyingGlassIcon, PlanetIcon, ShieldCheckIcon, SignOutIcon, UserIcon, UsersThreeIcon, type Icon } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router'
 import { authService } from '@/shared/api/auth'
@@ -9,6 +9,7 @@ import { ErrorBox } from '@/shared/components/ErrorBox'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
+import { backofficeHref } from '@/shared/site-links'
 import { communityService } from '../api/community'
 import { paths } from '../routes/paths'
 import { Avatar } from './Avatar'
@@ -62,6 +63,14 @@ export function AccountMenu({ unread, onNotificationsChange }: { unread?: number
                 </NavLink>
               </li>
             ))}
+            {user.role === 'ADMIN' && (
+              <li>
+                <a href={backofficeHref} className={styles.link}>
+                  <ShieldCheckIcon size={24} weight="bold" aria-hidden="true" />
+                  <span className={styles.label}>Backoffice</span>
+                </a>
+              </li>
+            )}
           </ul>
         </nav>
 

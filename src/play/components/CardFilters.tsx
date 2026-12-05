@@ -3,7 +3,7 @@ import { Badge } from '@/shared/components/Badge'
 import { Button } from '@/shared/components/Button'
 import { Field } from '@/shared/components/Field'
 import { SkeletonBlock, SkeletonField } from '@/shared/components/Loading'
-import { CARD_SORTS, type CardSort } from '../cardSort'
+import { CARD_SORTS, CATALOG_SORTS, type CardSort } from '../cardSort'
 import styles from './CardFilters.module.css'
 
 /** What the filters show: search text, faction and rarity ids ('' for all), and "only cards I can play" where it is offered. */
@@ -24,6 +24,8 @@ interface CardFiltersProps {
   rarities: { id: number; name: string }[]
   /** Shows the "Only cards I can play" switch (Cards: the deck editor lists playable cards only). */
   showPlayable?: boolean
+  /** Offers the sort orders supported by the catalog. */
+  catalog?: boolean
   /** Shown under the fields, for example when factions and rarities could not be loaded. */
   error?: string
   /** Keeps the filters behind the Filters button on wide screens too (deck editor: the page already has a lot beside them). */
@@ -35,7 +37,7 @@ interface CardFiltersProps {
  * Phones, and every screen with compact: the sort stays in view beside a Filters button (with the count of the active ones) that shows and hides the rest.
  * The sort is not a filter: it is not counted and Clear keeps it.
  */
-export function CardFilters({ values, onChange, factions, rarities, showPlayable = false, error, compact = false }: CardFiltersProps) {
+export function CardFilters({ values, onChange, factions, rarities, showPlayable = false, catalog = false, error, compact = false }: CardFiltersProps) {
   const panelId = useId()
   const [open, setOpen] = useState(false)
   const active = [values.search.trim() !== '', values.rarityId !== '', values.factionId !== '', showPlayable && values.playable === true].filter(Boolean).length
@@ -44,7 +46,7 @@ export function CardFilters({ values, onChange, factions, rarities, showPlayable
     <div className={styles.box} data-compact={compact || undefined}>
       <div className={styles.top}>
         <Field as="select" label="Sort" value={values.sort} onChange={(event) => onChange({ sort: event.target.value as CardSort })}>
-          {Object.entries(CARD_SORTS).map(([value, label]) => (
+          {Object.entries(catalog ? CATALOG_SORTS : CARD_SORTS).map(([value, label]) => (
             <option key={value} value={value}>
               {label}
             </option>

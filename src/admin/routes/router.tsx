@@ -1,26 +1,41 @@
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, Navigate } from 'react-router'
 import { RequireAuth } from '@/shared/components/RequireAuth'
-import { AuthLoginPage } from '../pages/AuthLoginPage'
+import { backofficeHref, playLoginHref } from '@/shared/site-links'
+import { AdminLayout } from '../components/AdminLayout'
 import { CardsEditorPage } from '../pages/CardsEditorPage'
 import { CardsPage } from '../pages/CardsPage'
+import { DashboardPage } from '../pages/DashboardPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
+import { PacksPage } from '../pages/PacksPage'
+import { ShardsPage } from '../pages/ShardsPage'
 
-/**
- * Router of the /admin backoffice. Only the card catalog for now.
- */
+function signInFromBackoffice(returnTo: string, roleDenied: boolean) {
+  const params = new URLSearchParams({ backoffice: backofficeHref + returnTo.slice(1) })
+  if (roleDenied) params.set('adminRequired', '1')
+  return `${playLoginHref}?${params}`
+}
+
+/** Routes of the /admin backoffice. Management screens require an administrator session. */
 export const router = createBrowserRouter(
   [
-    { path: 'login', element: <AuthLoginPage /> },
+    { path: 'login', element: <Navigate to="/" replace /> },
     {
-      element: <RequireAuth requiredRole="ADMIN" />,
+      element: <RequireAuth requiredRole="ADMIN" loginHref={signInFromBackoffice} />,
       children: [
-        { index: true, element: <CardsPage /> },
-        { path: 'cards', element: <CardsPage /> },
-        { path: 'cards/new', element: <CardsEditorPage /> },
-        { path: 'cards/:cardId', element: <CardsEditorPage /> },
+        {
+          element: <AdminLayout />,
+          children: [
+            { index: true, element: <DashboardPage /> },
+            { path: 'cards', element: <CardsPage /> },
+            { path: 'cards/new', element: <CardsEditorPage /> },
+            { path: 'cards/:cardId', element: <CardsEditorPage /> },
+            { path: 'packs', element: <PacksPage /> },
+            { path: 'shards', element: <ShardsPage /> },
+            { path: '*', element: <NotFoundPage /> },
+          ],
+        },
       ],
     },
-    { path: '*', element: <NotFoundPage /> },
   ],
   { basename: '/admin' },
 )

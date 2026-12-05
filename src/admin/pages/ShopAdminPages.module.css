@@ -1,0 +1,18 @@
+.formPanel {
+  --_padding: clamp(1rem, 3vw, 1.5rem);
+  --_glow-strength: 15%;
+  inline-size: min(100%, 33rem);
+}
+
+.receipt {
+  color: var(--color-success);
+}
+
+.odds {
+  max-inline-size: 32rem;
+}
+
+.odds summary {
+  cursor: pointer;
+  margin-block-end: var(--space-2xs);
+}

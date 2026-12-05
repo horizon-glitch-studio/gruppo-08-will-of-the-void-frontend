@@ -35,17 +35,9 @@ interface Registered {
 
 /** Account endpoints shared by the game and backoffice. */
 export const authService = {
-  async login(identifier: string, password: string, requiredRole?: PlayerRole) {
+  async login(identifier: string, password: string) {
     const result = await apiRequest<LoginResult>('/auth/login', { method: 'POST', json: { identifier, password } })
-    if (requiredRole && result.player.role !== requiredRole) {
-      await apiRequest<void>('/auth/logout', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${result.accessToken}` },
-        json: { refreshToken: result.refreshToken },
-      })
-    } else {
-      setSession(result)
-    }
+    setSession(result)
     return result
   },
   logout: revokeSession,

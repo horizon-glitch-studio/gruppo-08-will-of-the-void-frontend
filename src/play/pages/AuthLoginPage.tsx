@@ -1,10 +1,13 @@
-import { paths } from '../routes/paths'
+import { useSearchParams } from 'react-router'
 import { useLogin } from '@/shared/hooks/useLogin'
 import { PlayerLoginForm } from '../components/PlayerLoginForm'
+import { paths } from '../routes/paths'
 
 /** Log in screen. */
 export function AuthLoginPage() {
-  const { login, pending, errorMessage, fieldErrors } = useLogin(undefined, paths.story(1))
+  const [params] = useSearchParams()
+  const { login, pending, errorMessage, fieldErrors } = useLogin({ firstLoginTo: paths.story(1) })
+  const roleMessage = params.get('adminRequired') === '1' ? 'An administrator account is required for the backoffice.' : undefined
 
-  return <PlayerLoginForm login={login} pending={pending} errorMessage={errorMessage} fieldErrors={fieldErrors} />
+  return <PlayerLoginForm login={login} pending={pending} errorMessage={errorMessage ?? roleMessage} fieldErrors={fieldErrors} />
 }
