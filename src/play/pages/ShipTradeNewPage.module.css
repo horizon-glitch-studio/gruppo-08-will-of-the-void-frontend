@@ -4,11 +4,11 @@
  * Small screens: the cards take the page, the summary opens in a drawer from a bar fixed at the bottom (no bottom navigation: hideNav).
  */
 
-/* The Summoner chosen and Change Summoner on one line, the button under the name when they do not fit */
+/* "Trade with", the Summoner chosen and Change Summoner on one line, the button under them when they do not fit */
 .recipient {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
+  align-items: center;
   gap: var(--space-s);
 }
 
@@ -38,8 +38,10 @@
 }
 
 .with {
-  margin: 0;
-  font-size: var(--text-h4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-inline-size: 0;
 }
 
 .layout {

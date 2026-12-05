@@ -1,6 +1,8 @@
 import { SkeletonBlock, SkeletonText } from '@/shared/components/Loading'
 import { MeterBar } from '@/shared/components/MeterBar'
+import { useSummonerAvatar } from '../../hooks/useSummonerAvatar'
 import { battleModeLabel } from '../../labels'
+import { Avatar } from '../Avatar'
 import { NumberPop } from './NumberPop'
 import { useChangeCount } from './useChangeCount'
 import styles from './ReplayHeader.module.css'
@@ -11,22 +13,21 @@ interface ReplayHeaderProps {
   threshold: number
   clash: number
   round: number
-  you: { name: string; energy: number }
-  opponent: { name: string; energy: number }
+  /** avatar: the key from the replay, null without one. */
+  you: { name: string; avatar: string | null; energy: number }
+  opponent: { name: string; avatar: string | null; energy: number }
 }
 
 /**
  * One Summoner: avatar on the outer side, name and Energy on one line, the Energy bar up to the win threshold under them. You are mirrored, on the right.
  * The bar slides to the new value, and glows when the Energy goes up.
  */
-function Player({ side, name, energy, threshold }: { side: 'you' | 'opponent'; name: string; energy: number; threshold: number }) {
+function Player({ side, name, avatar: known, energy, threshold }: { side: 'you' | 'opponent'; name: string; avatar: string | null; energy: number; threshold: number }) {
+  const avatar = useSummonerAvatar(name, known)
   const gains = useChangeCount(energy, (previous, next) => next > previous)
   return (
     <div className={styles.player} data-side={side}>
-      {/* Space of the avatar: the initial until the preset avatars have images */}
-      <span className={styles.avatar} aria-hidden="true">
-        {name.charAt(0).toUpperCase()}
-      </span>
+      <Avatar avatar={avatar} username={name} size="2.5rem" />
       <div className={styles.info}>
         <div className={styles.line}>
           <h2 className={styles.name}>
@@ -60,7 +61,7 @@ function Player({ side, name, energy, threshold }: { side: 'you' | 'opponent'; n
 export function ReplayHeader({ mode, threshold, clash, round, you, opponent }: ReplayHeaderProps) {
   return (
     <header className={`glass ${styles.header}`}>
-      <Player side="opponent" name={opponent.name} energy={opponent.energy} threshold={threshold} />
+      <Player side="opponent" name={opponent.name} avatar={opponent.avatar} energy={opponent.energy} threshold={threshold} />
       <p className={styles.status}>
         <span className={styles.rules}>
           {battleModeLabel(mode)} · win at {threshold}
@@ -69,7 +70,7 @@ export function ReplayHeader({ mode, threshold, clash, round, you, opponent }: R
           Clash <NumberPop value={clash}>{clash}</NumberPop> · Round <NumberPop value={round}>{round}</NumberPop>
         </span>
       </p>
-      <Player side="you" name={you.name} energy={you.energy} threshold={threshold} />
+      <Player side="you" name={you.name} avatar={you.avatar} energy={you.energy} threshold={threshold} />
     </header>
   )
 }

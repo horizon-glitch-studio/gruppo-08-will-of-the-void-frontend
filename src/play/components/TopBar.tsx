@@ -1,5 +1,5 @@
 import { CurrencyEthIcon, ListIcon, TrophyIcon, UserIcon } from '@phosphor-icons/react'
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Badge } from '@/shared/components/Badge'
 import { IconButton } from '@/shared/components/IconButton'
@@ -7,13 +7,15 @@ import { Panel } from '@/shared/components/Panel'
 import { Stat } from '@/shared/components/Stat'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
-import { communityService } from '../api/community'
+import { notificationsService } from '../api/notifications'
 import { paths } from '../routes/paths'
 import { ACCOUNT_MENU_ID, AccountMenu } from './AccountMenu'
+import { Avatar } from './Avatar'
 import { SITE_MENU_ID, SiteMenu } from './SiteMenu'
 import styles from './TopBar.module.css'
 
 const numbers = new Intl.NumberFormat('en-US')
+const UNREAD_POLL_MS = 30_000
 
 /** Frame shared by both top bars: site menu button, wordmark, and whatever goes on the right. */
 function TopBarFrame({ variant, logo, children }: { variant: 'player' | 'minimal' | 'guest'; logo: ReactNode; children?: ReactNode }) {
@@ -35,12 +37,21 @@ function TopBarFrame({ variant, logo, children }: { variant: 'player' | 'minimal
 
 /**
  * Top bar of the platform: site menu, logo (desktop), Shards (link to the Shards shop), Trophies (link to the leaderboard)
- * and account menu with unread notifications.
+ * and account menu (your avatar, or the user icon without one) with unread notifications, counted again every 30 seconds and after each change in the drawer.
  * minimal (the story): no Shards and Trophies, the wordmark always visible in the middle, as on the login screens.
  */
 export function TopBar({ minimal = false }: { minimal?: boolean }) {
   const { user } = useCurrentUser()
-  const unread = useApiQuery(communityService.unreadCount)
+  const unread = useApiQuery(notificationsService.unreadCount)
+  const { reload: reloadUnread } = unread
+
+  // The API has no push: the count is asked again every 30 seconds while the page is visible
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') reloadUnread()
+    }, UNREAD_POLL_MS)
+    return () => clearInterval(timer)
+  }, [reloadUnread])
 
   return (
     <>
@@ -64,7 +75,7 @@ export function TopBar({ minimal = false }: { minimal?: boolean }) {
             </div>
           )}
           <IconButton popoverTarget={ACCOUNT_MENU_ID} className={styles.account} label="Account and notifications">
-            <UserIcon size={28} weight="bold" />
+            {user.avatar ? <Avatar avatar={user.avatar} username={user.username} size="1.75rem" /> : <UserIcon size={28} weight="bold" />}
             {unread.status === 'success' && (
               <span className={styles.badge}>
                 <Badge count={unread.data.count} label="unread notifications" />
@@ -73,7 +84,7 @@ export function TopBar({ minimal = false }: { minimal?: boolean }) {
           </IconButton>
         </div>
       </TopBarFrame>
-      <AccountMenu />
+      <AccountMenu unread={unread.data?.count} onNotificationsChange={reloadUnread} />
     </>
   )
 }

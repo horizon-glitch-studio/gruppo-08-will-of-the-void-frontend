@@ -1,24 +1,32 @@
-import { SwordIcon, TrophyIcon } from '@phosphor-icons/react'
+import { PencilSimpleIcon, SwordIcon, TrophyIcon } from '@phosphor-icons/react'
 import { useId, type ReactNode } from 'react'
 import type { BattleStats, PublicProfile } from '@/shared/api/users'
 import { SkeletonBlock, SkeletonPanel, SkeletonText } from '@/shared/components/Loading'
+import { IconButton } from '@/shared/components/IconButton'
 import { MeterBar } from '@/shared/components/MeterBar'
 import { Panel } from '@/shared/components/Panel'
 import { orbitName, type Orbit } from '@/shared/orbits'
 import { formatDate } from '@/shared/dates'
+import { Avatar } from './Avatar'
+import { TrophyCount } from './TrophyCount'
 import styles from './SummonerProfile.module.css'
 
 const numbers = new Intl.NumberFormat('en-US')
+const AVATAR_SIZE = 'clamp(3rem, 12vw, 5rem)'
 
-/** Public identity in both the personal and public profile screens. */
-export function SummonerIdentity({ player, timeZone }: { player: PublicProfile; timeZone: string }) {
+/** Public identity in both the personal and public profile screens. onEditAvatar: your own profile, a pencil on the avatar opens the choice. */
+export function SummonerIdentity({ player, timeZone, onEditAvatar }: { player: PublicProfile; timeZone: string; onEditAvatar?: () => void }) {
   return (
     <Panel as="section" aria-labelledby="profile-name" className={styles.identity}>
       <div className={styles.identityRow}>
-        {/* Preset avatars have no images yet: the initial stands in, in a circle like the avatar will be */}
-        <span className={styles.avatar} aria-hidden="true">
-          {player.username.charAt(0).toUpperCase()}
-        </span>
+        <div className={styles.avatarSlot}>
+          <Avatar avatar={player.avatar} username={player.username} size={AVATAR_SIZE} sizes="5rem" className={styles.avatar} />
+          {onEditAvatar && (
+            <IconButton label="Change avatar" className={styles.edit} onClick={onEditAvatar}>
+              <PencilSimpleIcon size={16} weight="bold" />
+            </IconButton>
+          )}
+        </div>
         <div className="column gap-3xs">
           <h2 id="profile-name" className={styles.name}>
             {player.username}
@@ -26,10 +34,7 @@ export function SummonerIdentity({ player, timeZone }: { player: PublicProfile; 
           <p className={styles.meta}>
             <span>{orbitName(player.league)}</span>
             <span aria-hidden="true">·</span>
-            <span className="row gap-3xs">
-              <TrophyIcon size={18} weight="bold" aria-hidden="true" />
-              {numbers.format(player.trophies)} trophies
-            </span>
+            <TrophyCount trophies={player.trophies} />
           </p>
           <p className={styles.since}>Summoner since {formatDate(player.createdAt, timeZone)}</p>
         </div>
@@ -115,7 +120,7 @@ export function SummonerProfileSkeleton() {
     <div className="column gap-l">
       <SkeletonPanel className={styles.identity}>
         <div className={styles.identityRow}>
-          <SkeletonBlock shape="avatar" width="clamp(3rem, 12vw, 5rem)" />
+          <SkeletonBlock shape="avatar" width={AVATAR_SIZE} />
           <div className="column gap-3xs">
             <SkeletonText as="h2" className={styles.name} width="12rem" />
             <SkeletonText className={styles.meta} width="10rem" />

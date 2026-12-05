@@ -14,8 +14,7 @@
   color: var(--color-link);
 }
 
-.muted,
-.standings small {
+.muted {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
@@ -61,6 +60,8 @@
 .standings thead th {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+  /* Short single words: they never break, the name column gives way instead */
+  overflow-wrap: normal;
 }
 
 .standings tbody tr {
@@ -71,19 +72,8 @@
   text-align: end;
 }
 
-.standings small {
-  display: block;
-  font-weight: var(--weight-regular);
-}
-
 .rewards {
   border-block-start: 1px solid var(--color-border);
-}
-
-.standings tbody a {
-  color: var(--color-text);
-  text-decoration-color: var(--color-link);
-  text-underline-offset: 0.2em;
 }
 
 .standings .rank {

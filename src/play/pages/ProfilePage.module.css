@@ -25,10 +25,34 @@
   margin: 0;
 }
 
+/*
+ * From 40rem label and value side by side: the label on the first line of text of the value.
+ * .firstLine: the label centered on the first row of the value (the code with Copy, a Summoner with avatar); the value takes two rows of a subgrid, so a message under it does not move the label.
+ * .listed: a list of Summoners, the label on the first name, under the padding of the rows.
+ */
 @media (min-width: 40rem) {
   .details > div {
     grid-template-columns: 10rem minmax(0, 1fr);
-    align-items: baseline;
+    align-items: start;
+  }
+
+  .details > .firstLine {
+    grid-template-rows: auto auto;
+  }
+
+  .firstLine > dt {
+    grid-area: 1 / 1;
+    align-self: center;
+  }
+
+  .details .firstLine > dd {
+    display: grid;
+    grid-area: 1 / 2 / span 2;
+    grid-template-rows: subgrid;
+  }
+
+  .listed > dt {
+    padding-block-start: var(--space-xs);
   }
 }
 

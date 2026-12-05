@@ -53,21 +53,11 @@
 }
 
 /* Reduce transparency (account setting or system preference): the page behind is almost hidden */
-:root[data-transparency='reduced'] /* The page behind an open drawer does not scroll (Drawer.tsx also makes it inert) */
-:root:has(.drawer:popover-open) {
-  overflow: hidden;
-}
-
-.drawer::backdrop {
+:root[data-transparency='reduced'] .drawer::backdrop {
   background: color-mix(in srgb, var(--color-bg) 92%, transparent);
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  /* The page behind an open drawer does not scroll (Drawer.tsx also makes it inert) */
-  :root:has(.drawer:popover-open) {
-    overflow: hidden;
-  }
-
   .drawer::backdrop {
     background: color-mix(in srgb, var(--color-bg) 92%, transparent);
   }

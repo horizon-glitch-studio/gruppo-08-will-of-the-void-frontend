@@ -1,0 +1,47 @@
+/* Avatar beside the name and its detail lines, centered on them. The avatar size is --avatar-size, set by the screen where it differs (default 2.5rem) */
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-inline-size: 0;
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: start;
+  gap: var(--space-3xs);
+  min-inline-size: 0;
+}
+
+/* As a heading (h2, h3) the name keeps the look of the text: not the font, case and size of the headings (base.css) */
+.heading {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  text-transform: none;
+}
+
+/* The name in the text color, underlined in the link color, as every link to a Summoner */
+.name {
+  display: block;
+  color: var(--color-text);
+  font-weight: var(--weight-bold);
+  overflow-wrap: anywhere;
+  text-decoration-color: var(--color-link);
+  text-underline-offset: 0.2em;
+}
+
+.detail {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+}
+
+/* Two classes: over the width of the placeholder shapes (Loading.module.css) */
+.identity > .avatarSkeleton {
+  flex: none;
+  inline-size: var(--avatar-size, 2.5rem);
+}

@@ -1,0 +1,118 @@
+/* Notifications in the account drawer: heading with the unread badge, "Mark all as read" under it, then rows with an unread dot, the sentence, the time and the delete button */
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: var(--space-2xs);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin: 0;
+}
+
+/* Mark all as read: a small action under the heading, with the look of a link */
+.textButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-link);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.textButton:disabled {
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .textButton:not(:disabled):hover {
+    color: var(--color-link-hover);
+  }
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 0.5rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-2xs);
+  border-block-end: 1px solid var(--color-border);
+}
+
+/* The rule before Log out closes the list */
+.item:last-child {
+  border-block-end: 0;
+}
+
+/* Unread: the row tinted with the accent, as the chosen cards of the deck editor, and a dot in the badge color, so it is not told by the tint alone */
+.item[data-unread] {
+  background: color-mix(in srgb, var(--color-accent) 20%, transparent);
+}
+
+.dot {
+  inline-size: 0.5rem;
+  aspect-ratio: 1;
+  margin-block-start: 0.5lh;
+  border-radius: var(--radius-full);
+  translate: 0 -50%;
+}
+
+.item[data-unread] .dot {
+  background: var(--color-notification);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+}
+
+.link {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .link:hover {
+    text-decoration: underline;
+  }
+}
+
+.date {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Delete: a touch target as large as the row allows */
+.delete {
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  margin-block: calc(-1 * var(--space-2xs));
+  color: var(--color-text-muted);
+}
+
+.more {
+  align-self: start;
+}

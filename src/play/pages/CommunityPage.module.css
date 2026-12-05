@@ -1,0 +1,26 @@
+/* Your friends: as wide as its label */
+.friends {
+  align-self: start;
+}
+
+/* Name field and Search on one line, the button aligned with the field and not with its label */
+.search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-s);
+}
+
+.search > :global(.column) {
+  flex: 0 1 20rem;
+}
+
+.hint,
+.empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.hint {
+  font-size: var(--text-sm);
+}

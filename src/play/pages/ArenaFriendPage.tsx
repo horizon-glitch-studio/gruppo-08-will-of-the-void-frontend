@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { arenaService } from '@/play/api/arena'
-import { communityService } from '@/play/api/community'
+import { communityService, MAX_FRIENDS } from '@/play/api/community'
 import { decksService } from '@/play/api/decks'
 import { Button, ButtonLink } from '@/shared/components/Button'
 import { Skeleton, SkeletonField } from '@/shared/components/Loading'
@@ -11,6 +11,8 @@ import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { ArenaOpponentsSkeleton } from '../components/ArenaOpponentsSkeleton'
 import { DeckSelect, NoValidDeck } from '../components/DeckSelect'
+import { SummonerName } from '../components/SummonerName'
+import { TrophyCount } from '../components/TrophyCount'
 import { useDeckParam } from '../hooks/useDeckParam'
 import { paths } from '../routes/paths'
 
@@ -22,8 +24,8 @@ export function ArenaFriendPage() {
   const [challenged, setChallenged] = useState<string>()
 
   const load = useCallback(async (signal: AbortSignal) => {
-    const [friends, decks] = await Promise.all([communityService.listFriends(), decksService.list(signal)])
-    return { friends, decks }
+    const [friends, decks] = await Promise.all([communityService.listFriends({ size: MAX_FRIENDS }, signal), decksService.list(signal)])
+    return { friends: friends.items, decks }
   }, [])
   const { status, data, errorMessage, reload } = useApiQuery(load)
 
@@ -59,11 +61,10 @@ export function ArenaFriendPage() {
           ) : (
             <ul className="list-plain column gap-s">
               {data.friends.map((friend) => (
-                <li key={friend.id}>
+                <li key={friend.friendshipId}>
                   <Panel as="div" tone="arena">
                     <div className="column gap-s">
-                      <h3 className="h4">{friend.username}</h3>
-                      <p>{friend.online ? 'Online' : 'Offline'}</p>
+                      <SummonerName username={friend.username} avatar={friend.avatar} heading="h3" detail={<TrophyCount trophies={friend.trophies} />} />
                       <Button
                         tone="arena"
                         pending={challenge.pending && challenged === friend.username}

@@ -1,0 +1,33 @@
+/* Summoners in rows: avatar, name and detail on the left, actions on the right; actions wrap under the name when the row is narrow */
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-s);
+  padding-block: var(--space-xs);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.identity {
+  flex: 1 1 12em;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+/* Under the whole row */
+.more {
+  flex-basis: 100%;
+}

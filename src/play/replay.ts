@@ -17,6 +17,8 @@ interface PlayerSnapshot {
   side: Side
   playerId: number
   displayName: string
+  /** Avatar key when the match was played, null when none was chosen (and in replays saved before the avatar was added). */
+  avatar: string | null
   deckSnapshot: { shuffleApplied: boolean; cards: CardSnapshot[] }
 }
 
@@ -126,6 +128,11 @@ function findCard(doc: BattleViewer, side: Side, deckPosition: number) {
 /** Name of the Summoner on one side. */
 export function playerName(doc: BattleViewer, side: Side) {
   return doc.players.find((player) => player.side === side)?.displayName ?? `Player ${side}`
+}
+
+/** Avatar key of the Summoner on one side, null without one. */
+export function playerAvatar(doc: BattleViewer, side: Side) {
+  return doc.players.find((player) => player.side === side)?.avatar ?? null
 }
 
 /**

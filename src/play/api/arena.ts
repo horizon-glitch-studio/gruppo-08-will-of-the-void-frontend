@@ -6,7 +6,8 @@ type MatchmakingMode = 'QUICK' | 'RANKED'
 export type BattleMode = 'FRIEND' | MatchmakingMode
 type BattleStatus = 'PENDING' | 'REJECTED' | 'EXPIRED' | 'CANCELLED' | 'PLAYED'
 type BattleOutcome = 'CHALLENGER_WIN' | 'OPPONENT_WIN' | 'DRAW'
-type PlayerRef = { id: number; username: string }
+/** A player in a battle. avatar is the avatar key, as in the player profile. */
+type PlayerRef = { id: number; username: string; avatar: string | null }
 
 export interface Battle {
   id: number

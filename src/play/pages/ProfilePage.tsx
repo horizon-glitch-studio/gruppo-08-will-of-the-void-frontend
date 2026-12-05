@@ -5,17 +5,21 @@ import { ButtonLink, Button } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
+import { AvatarPicker } from '../components/AvatarPicker'
+import { ProfileInvites } from '../components/ProfileInvites'
+import { SummonerName } from '../components/SummonerName'
 import { BattleRecord, SummonerIdentity } from '../components/SummonerProfile'
 import { paths } from '../routes/paths'
 import styles from './ProfilePage.module.css'
 
 /**
- * Profile screen: who you are in the game, your battle record with the way to the battle history, and your account, divided by rules.
+ * Profile screen: who you are in the game (the pencil on the avatar opens its choice), your battle record with the way to the battle history, and your account, divided by rules.
  * Data from the session (useCurrentUser), reloaded at each visit: trophies, battles and email verification change after login.
  * The Ranked shield is shown in the Arena, Settings in the account menu.
  */
 export function ProfilePage() {
   const { user, reload } = useCurrentUser()
+  const [picking, setPicking] = useState(false)
 
   // On failure the data of the session stays on screen
   useEffect(() => {
@@ -25,7 +29,8 @@ export function ProfilePage() {
 
   return (
     <div className="column gap-l">
-      <SummonerIdentity player={user} timeZone={user.timezone} />
+      <SummonerIdentity player={user} timeZone={user.timezone} onEditAvatar={() => setPicking(true)} />
+      <AvatarPicker open={picking} onClose={() => setPicking(false)} />
       <hr />
       <BattleRecord stats={stats}>
         <ButtonLink to={paths.battleHistory} className={styles.history} icon={<ClockCounterClockwiseIcon size={20} weight="bold" />}>
@@ -38,7 +43,7 @@ export function ProfilePage() {
   )
 }
 
-/** Email and its verification, invite code. Shards are already in the top bar and in the shop. */
+/** Email and its verification, invite code, who invited you and the Summoners you invited. Shards are already in the top bar and in the shop. */
 function AccountSection() {
   const { user } = useCurrentUser()
   const resend = useApiAction(authService.resendVerification)
@@ -86,7 +91,7 @@ function AccountSection() {
             )}
           </dd>
         </div>
-        <div>
+        <div className={styles.firstLine}>
           <dt>Invite code</dt>
           <dd className="column gap-2xs">
             <span className="row gap-xs">
@@ -100,11 +105,19 @@ function AccountSection() {
           </dd>
         </div>
         {user.invitedBy && (
-          <div>
+          <div className={styles.firstLine}>
             <dt>Invited by</dt>
-            <dd>{user.invitedBy}</dd>
+            <dd>
+              <SummonerName username={user.invitedBy} avatar={user.invitedByAvatar} />
+            </dd>
           </div>
         )}
+        <div className={styles.listed}>
+          <dt>Your invites</dt>
+          <dd>
+            <ProfileInvites />
+          </dd>
+        </div>
       </dl>
     </section>
   )

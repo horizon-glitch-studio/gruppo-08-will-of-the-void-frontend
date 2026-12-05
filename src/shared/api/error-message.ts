@@ -42,6 +42,13 @@ const messages: Record<string, string> = {
   BATTLE_NOT_PLAYED: 'This match has not been played yet.',
   VALIDATION_FAILED: 'Check the information you entered.',
   TIMEZONE_CHANGE_TOO_SOON: 'You changed your time zone less than 30 days ago. Try again later.',
+  FRIENDSHIP_SELF_REQUEST: 'You cannot send a friend request to yourself.',
+  FRIENDSHIP_ALREADY_EXISTS: 'You are already friends, or a request between you is waiting.',
+  FRIEND_LIMIT_REACHED: 'One of you already has 100 friends, the most allowed.',
+  FRIEND_REQUEST_LIMIT_REACHED: 'You already have 10 requests waiting for an answer. Cancel one to send a new one.',
+  FRIENDSHIP_NOT_FOUND: 'This friend request no longer exists.',
+  FRIENDSHIP_FORBIDDEN: 'You cannot answer this friend request.',
+  FRIEND_REQUEST_NOT_PENDING: 'This friend request was already answered.',
 }
 
 /** Texts that use the details of the error. When the details are missing, the text in messages is used. */

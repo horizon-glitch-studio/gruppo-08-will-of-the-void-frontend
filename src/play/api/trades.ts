@@ -4,7 +4,8 @@ import { queryString, type ApiId, type PageQuery, type PageResponse } from '@/sh
 import type { CardQuantity } from './decks'
 
 export type TradeStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED' | 'EXPIRED' | 'FAILED'
-type PlayerRef = { id: number; username: string }
+/** A player in a trade. avatar is the avatar key, as in the player profile. */
+type PlayerRef = { id: number; username: string; avatar: string | null }
 /** A card and its copies: on a side of a trade, or owned by the recipient. */
 export type TradeCard = { card: Card; quantity: number }
 

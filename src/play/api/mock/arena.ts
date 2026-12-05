@@ -68,11 +68,11 @@ const matchRows = [
 /** Completed sample battles, including results where the current Summoner defended. */
 export function mockBattleHistory(user: CurrentUser): Battle[] {
   return matchRows.map(([opponentIndex, mode, result, myEnergy, theirEnergy, delta, defending], index) => {
-    const { id, username } = user
+    const { id, username, avatar } = user
     const selected = summoners[opponentIndex]
     const rival = selected.username.toLowerCase() === username.toLowerCase() ? summoners[(opponentIndex + 1) % summoners.length] : selected
-    const opponent = { id: rival.id, username: rival.username }
-    const player = { id, username }
+    const opponent = { id: rival.id, username: rival.username, avatar: rival.avatar }
+    const player = { id, username, avatar }
     const playedAt = new Date(Date.UTC(2026, 10, 28 - index, 16)).toISOString()
     const opponentDelta = delta === null ? null : -delta
     return {

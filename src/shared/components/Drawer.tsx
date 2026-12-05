@@ -12,6 +12,8 @@ interface DrawerProps {
   header?: ReactNode
   /** Added to the drawer class, for example a width. */
   className?: string
+  /** Called when the drawer opens or closes, for content that loads only while it is open. */
+  onToggle?: (open: boolean) => void
   children: ReactNode
 }
 
@@ -21,8 +23,13 @@ interface DrawerProps {
  * Closes with its close button, Esc, a click outside, or when the route changes.
  * While open it is modal: the rest of the page is inert (no focus, no screen reader) and does not scroll (drawer.css).
  */
-export function Drawer({ id, title, side = 'left', header, className, children }: DrawerProps) {
+export function Drawer({ id, title, side = 'left', header, className, onToggle, children }: DrawerProps) {
   const ref = useRef<HTMLElement>(null)
+  // The latest callback, read by the toggle listener added once
+  const toggled = useRef(onToggle)
+  useEffect(() => {
+    toggled.current = onToggle
+  })
   const { pathname } = useLocation()
   const shownPath = useRef(pathname)
   const titleId = `${id}-title`
@@ -43,8 +50,9 @@ export function Drawer({ id, title, side = 'left', header, className, children }
       for (const element of made) element.inert = false
       made = []
     }
-    function onToggle(event: ToggleEvent) {
+    function onDrawerToggle(event: ToggleEvent) {
       release()
+      toggled.current?.(event.newState === 'open')
       if (event.newState !== 'open') return
       for (let node: HTMLElement | null = drawer; node?.parentElement && node !== document.body; node = node.parentElement) {
         for (const sibling of node.parentElement.children) {
@@ -55,9 +63,9 @@ export function Drawer({ id, title, side = 'left', header, className, children }
         }
       }
     }
-    drawer.addEventListener('toggle', onToggle)
+    drawer.addEventListener('toggle', onDrawerToggle)
     return () => {
-      drawer.removeEventListener('toggle', onToggle)
+      drawer.removeEventListener('toggle', onDrawerToggle)
       release()
     }
   }, [])
