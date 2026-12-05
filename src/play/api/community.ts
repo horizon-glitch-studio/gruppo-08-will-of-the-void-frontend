@@ -71,7 +71,4 @@ export const communityService = {
     const request = [...incoming.items, ...outgoing.items].find((item) => same(item.username))
     return request ? { kind: request.direction, request } : { kind: 'none' }
   },
-  // Placeholders: the notifications are not connected yet
-  listNotifications: (): Promise<{ id: number; type: string }[]> => Promise.resolve([]),
-  unreadCount: (): Promise<{ count: number }> => Promise.resolve({ count: 0 }),
 }

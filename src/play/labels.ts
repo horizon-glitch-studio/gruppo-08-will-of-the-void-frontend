@@ -30,9 +30,37 @@ const BATTLE_OUTCOME: Record<string, string> = { WIN: 'Victory', LOSS: 'Defeat',
 
 const BATTLE_END_REASON: Record<string, string> = { ENERGY_THRESHOLD: 'Energy threshold', DECK_EXHAUSTED: 'Deck exhaustion' }
 
+const NOTIFICATION: Record<string, string> = {
+  ATTACK_RECEIVED: 'A Summoner attacked your Ship.',
+  TRADE_RECEIVED: 'You received a trade offer.',
+  TRADE_ACCEPTED: 'Your trade offer was accepted.',
+  TRADE_REJECTED: 'Your trade offer was rejected.',
+  TRADE_CANCELLED: 'A trade offer to you was cancelled.',
+  TRADE_EXPIRED: 'A trade offer expired.',
+  TRADE_FAILED: 'A trade failed: some cards were no longer owned.',
+  WANDERER_DEPARTED: 'A Wanderer left your collection.',
+  DECK_INVALID: 'One of your decks is no longer valid.',
+  INVITE_BONUS: 'A Summoner you invited earned you the invite bonus.',
+  COMEBACK_BONUS: 'Welcome back: you received the comeback bonus.',
+  SEASON_REWARD: 'You received the season reward.',
+  ORBIT_REWARD: 'You reached a new Orbit and received its reward.',
+  FRIEND_REQUEST_RECEIVED: 'You received a friend request.',
+  FRIEND_REQUEST_ACCEPTED: 'Your friend request was accepted.',
+  CHALLENGE_RECEIVED: 'You received a challenge.',
+  CHALLENGE_ACCEPTED: 'Your challenge was accepted.',
+  CHALLENGE_REJECTED: 'Your challenge was rejected.',
+  CHALLENGE_EXPIRED: 'A challenge expired.',
+  CHALLENGE_CANCELLED: 'A challenge to you was cancelled.',
+}
+
 /** Looks a value up in a table of texts. A value that is not in the table is shown as it is. */
 function lookup(table: Record<string, string>, key: string) {
   return Object.hasOwn(table, key) ? table[key] : key
+}
+
+/** Sentence of a notification. A type the frontend does not know yet gets a general sentence. */
+export function notificationLabel(type: string) {
+  return Object.hasOwn(NOTIFICATION, type) ? NOTIFICATION[type] : 'You have a new notification.'
 }
 
 /** Readable deck status. */

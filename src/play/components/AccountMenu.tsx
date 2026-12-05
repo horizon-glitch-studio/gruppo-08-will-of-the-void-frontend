@@ -5,13 +5,13 @@ import { authService } from '@/shared/api/auth'
 import { Badge } from '@/shared/components/Badge'
 import { Button } from '@/shared/components/Button'
 import { Drawer } from '@/shared/components/Drawer'
-import { LoadingStatus } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { communityService } from '../api/community'
 import { paths } from '../routes/paths'
+import { Notifications } from './Notifications'
 import styles from './AccountMenu.module.css'
 
 /** Id of the account drawer, for the button that opens it. */
@@ -28,9 +28,10 @@ const accountLinks: { to: string; label: string; Icon: Icon; end?: boolean }[] =
 
 /**
  * Right drawer: account links with icons (Friends with the requests waiting for an answer), notifications and log out.
+ * unread: the unread count of the top bar, shown by the Notifications heading. onNotificationsChange: after a notification is read or deleted, so that count follows.
  * What it loads waits for the first opening and reloads at each one, so the drawer sends no request from every page.
  */
-export function AccountMenu() {
+export function AccountMenu({ unread, onNotificationsChange }: { unread?: number; onNotificationsChange: () => void }) {
   const { user } = useCurrentUser()
   const [openings, setOpenings] = useState(0)
   const logout = useApiAction(authService.logout)
@@ -53,7 +54,7 @@ export function AccountMenu() {
         </nav>
 
         <hr />
-        <Notifications />
+        {openings > 0 && <Notifications key={openings} unread={unread} onChange={onNotificationsChange} />}
         <hr />
 
         <div className="column gap-xs">
@@ -82,27 +83,4 @@ function useReloadOnOpening(openings: number, reload: () => void) {
   useEffect(() => {
     if (openings > first) reload()
   }, [openings, first, reload])
-}
-
-/** Notifications of the drawer. */
-function Notifications() {
-  const notifications = useApiQuery(communityService.listNotifications)
-
-  return (
-    <section aria-labelledby="notifications-title" className="column gap-xs">
-      <h3 id="notifications-title">Notifications</h3>
-      {notifications.status === 'loading' && <LoadingStatus size="inline" label="Loading notifications…" />}
-      {notifications.status === 'error' && <ErrorBox message={notifications.errorMessage} onRetry={notifications.reload} />}
-      {notifications.status === 'success' &&
-        (notifications.data.length === 0 ? (
-          <p>No notifications yet.</p>
-        ) : (
-          <ul className="list-plain column gap-2xs">
-            {notifications.data.map((notification) => (
-              <li key={notification.id}>{notification.type}</li>
-            ))}
-          </ul>
-        ))}
-    </section>
-  )
 }
