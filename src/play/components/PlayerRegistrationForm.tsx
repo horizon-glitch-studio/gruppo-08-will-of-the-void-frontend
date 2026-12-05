@@ -1,3 +1,4 @@
+import { CheckCircleIcon } from '@phosphor-icons/react'
 import { useEffect, useRef, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router'
 import type { Registration } from '@/shared/api/auth'
@@ -48,12 +49,14 @@ export function PlayerRegistrationForm({ register, pending, errorMessage, fieldE
   }
 
   return (
-    <AuthScreen title={success ? 'Account created' : 'Create account'} backToLogin={!success}>
+    <AuthScreen title="Create account" backToLogin={!success}>
       {success ? (
         <>
-          <output ref={feedbackRef} tabIndex={-1} className={`glass ${screenStyles.message}`}>
-            Check your inbox for the verification email. You can log in now.
+          <output ref={feedbackRef} tabIndex={-1} className={screenStyles.success}>
+            <CheckCircleIcon size={20} weight="bold" aria-hidden="true" />
+            Your account is created.
           </output>
+          <p className={`glass ${screenStyles.message}`}>Check your inbox for the verification email. You can log in now.</p>
           <ButtonLink className={screenStyles.submit} to={paths.login}>
             Return to log in
           </ButtonLink>

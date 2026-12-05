@@ -1,3 +1,4 @@
+import { CheckCircleIcon } from '@phosphor-icons/react'
 import type { FormEvent } from 'react'
 import { authService } from '@/shared/api/auth'
 import { Button, ButtonLink } from '@/shared/components/Button'
@@ -21,12 +22,14 @@ export function AuthForgotPasswordPage() {
   }
 
   return (
-    <AuthScreen title={success ? 'Check your inbox' : 'Reset your password'} backToLogin={!success}>
+    <AuthScreen title="Reset your password" backToLogin={!success}>
       {success ? (
         <>
-          <output ref={feedbackRef} tabIndex={-1} className={`glass ${styles.message}`}>
-            If this email belongs to an account, a reset link has been sent. Check your spam folder too.
+          <output ref={feedbackRef} tabIndex={-1} className={styles.success}>
+            <CheckCircleIcon size={20} weight="bold" aria-hidden="true" />
+            Check your inbox.
           </output>
+          <p className={`glass ${styles.message}`}>If this email belongs to an account, a reset link has been sent. Check your spam folder too.</p>
           <ButtonLink className={styles.submit} to={paths.login}>
             Return to log in
           </ButtonLink>
