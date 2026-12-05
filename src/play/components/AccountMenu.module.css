@@ -1,0 +1,55 @@
+/* Account links: icon, label and an optional badge, in rows as tall as a touch target */
+
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  min-block-size: 2.75rem;
+  padding: var(--space-2xs) var(--space-xs);
+  border-radius: var(--radius-m);
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  transition: background-color var(--duration-base) var(--ease-out);
+}
+
+.link > svg {
+  flex: none;
+  color: var(--color-link);
+}
+
+.label {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* Current page: underlined and on a raised surface, so it is not told by color alone */
+.link[aria-current='page'] {
+  background: var(--color-surface-raised);
+}
+
+.link[aria-current='page'] .label {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+@media (hover: hover) {
+  .link:hover {
+    background: var(--color-surface-raised);
+  }
+}
+
+/* Log out: as wide as its label */
+.logout {
+  align-self: start;
+}
