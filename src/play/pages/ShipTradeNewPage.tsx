@@ -45,6 +45,7 @@ export function ShipTradeNewPage() {
   const [recipient, setRecipient] = useState<Awaited<ReturnType<typeof loadTradeData>>>()
   const [filters, setFilters] = useState<TradeFilterValues>({ rarityId: '', factionId: '' })
   const [notOwnedOnly, setNotOwnedOnly] = useState(false)
+  const [theyLackOnly, setTheyLackOnly] = useState(false)
   const [offered, setOffered] = useState<Picked>({})
   const [requested, setRequested] = useState<Picked>({})
 
@@ -90,11 +91,13 @@ export function ShipTradeNewPage() {
   const setRequest = setCopies(setRequested)
 
   // Both lists in the catalog order, filtered by the same rarity and faction. Only tradable cards can be offered (the Summoner's list has no others)
+  // Each switch hides the cards the other side already owns: the Summoner's list holds all their tradable cards
   const owned = recipient?.owned ?? []
   const ownedIds = new Set(owned.map((item) => item.card.id))
+  const theirIds = new Set((recipient?.cards ?? []).map((item) => item.card.id))
   const matches = ({ card }: { card: Card }) => (filters.rarityId === '' || String(card.rarity.id) === filters.rarityId) && (filters.factionId === '' || String(card.faction.id) === filters.factionId)
   const offerRows: TradeRow[] = owned
-    .filter((item) => item.card.rarity.tradeable && matches(item))
+    .filter((item) => item.card.rarity.tradeable && matches(item) && !(theyLackOnly && theirIds.has(item.card.id)))
     .sort(catalogOrder)
     .map(({ card, quantity }) => ({ card, owned: quantity, copies: offered[card.id]?.copies ?? 0, otherSide: card.id in requested }))
   const requestRows: TradeRow[] = (recipient?.cards ?? [])
@@ -168,6 +171,17 @@ export function ShipTradeNewPage() {
                   </span>
                 </summary>
                 <div className={styles.sectionBody}>
+                  <label className={styles.switch}>
+                    <input
+                      type="checkbox"
+                      // No aria-checked: the browser exposes the checked state of the native checkbox (ARIA in HTML)
+                      // oxlint-disable-next-line jsx-a11y/role-has-required-aria-props
+                      role="switch"
+                      checked={theyLackOnly}
+                      onChange={(event) => setTheyLackOnly(event.target.checked)}
+                    />
+                    Only cards they don't own
+                  </label>
                   {offerRows.length === 0 ? <p className={styles.muted}>No cards of yours match these filters.</p> : <TradeCardRows rows={offerRows} onChange={setOffer} />}
                 </div>
               </details>
