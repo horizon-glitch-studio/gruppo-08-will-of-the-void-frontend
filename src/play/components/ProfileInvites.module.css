@@ -1,0 +1,37 @@
+.empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* The steps under the Summoner: one per line, the opponents with their bar */
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+}
+
+.progress p,
+.line {
+  margin: 0;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.line > svg {
+  flex: none;
+}
+
+.done {
+  color: var(--color-accent);
+}
+
+.opponents {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+  max-inline-size: 16rem;
+}

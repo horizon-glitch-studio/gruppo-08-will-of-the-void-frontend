@@ -12,14 +12,17 @@ interface SummonerRowProps {
   detail?: ReactNode
   /** Buttons on the right, under the name on narrow screens. */
   actions?: ReactNode
+  /** More under the whole row, for example the steps of an invite. */
+  children?: ReactNode
 }
 
-/** A Summoner in a list (friends, requests, search results): avatar, the name linking to the public profile, the detail and the actions. */
-export function SummonerRow({ username, avatar, detail, actions }: SummonerRowProps) {
+/** A Summoner in a list (friends, requests, search results, invites): avatar, the name linking to the public profile, the detail and the actions. */
+export function SummonerRow({ username, avatar, detail, actions, children }: SummonerRowProps) {
   return (
     <div className={styles.row}>
       <SummonerName username={username} avatar={avatar} detail={detail} className={styles.identity} />
       {actions && <div className={styles.actions}>{actions}</div>}
+      {children && <div className={styles.more}>{children}</div>}
     </div>
   )
 }
@@ -33,8 +36,8 @@ export function SummonerRows({ label, children }: { label?: string; children: Re
   )
 }
 
-/** Placeholder of a list of SummonerRow: avatar, name, detail and the real button labels. */
-export function SummonerRowsSkeleton({ count = 3, actions = [] }: { count?: number; actions?: string[] }) {
+/** Placeholder of a list of SummonerRow: avatar, name, detail and the real button labels; children: the placeholder of the lines under the row. */
+export function SummonerRowsSkeleton({ count = 3, actions = [], children }: { count?: number; actions?: string[]; children?: ReactNode }) {
   return (
     <SkeletonList count={count} className={styles.rows}>
       <div className={styles.row}>
@@ -46,6 +49,7 @@ export function SummonerRowsSkeleton({ count = 3, actions = [] }: { count?: numb
             ))}
           </div>
         )}
+        {children && <div className={styles.more}>{children}</div>}
       </div>
     </SkeletonList>
   )

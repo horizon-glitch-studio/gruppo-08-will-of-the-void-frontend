@@ -26,3 +26,8 @@
   flex-wrap: wrap;
   gap: var(--space-xs);
 }
+
+/* Under the whole row */
+.more {
+  flex-basis: 100%;
+}

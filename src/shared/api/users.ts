@@ -48,6 +48,22 @@ export interface Settings {
   automaticDefense: boolean
 }
 
+/**
+ * A Summoner who registered with the current player's invite code, and their way to the invite bonus:
+ * the inviter receives it once the invited Summoner has verified the email and faced requiredOpponents different opponents (distinctOpponents so far).
+ */
+export interface Invite {
+  id: number
+  username: string
+  /** Avatar key, null when none is chosen. */
+  avatar: string | null
+  registeredAt: string
+  emailVerified: boolean
+  distinctOpponents: number
+  requiredOpponents: number
+  bonusReceived: boolean
+}
+
 const authenticated = true
 
 /** Player profiles and preferences. */
@@ -56,6 +72,8 @@ export const usersService = {
   getPublic: (username: string, signal?: AbortSignal) => apiRequest<PublicProfile>(`/users/${encodeURIComponent(username)}`, { signal }),
   /** avatar: a key, or null for no avatar; a field left out does not change. */
   updateMe: (json: { avatar?: string | null; timezone?: string }) => apiRequest<CurrentUser>('/users/me', { authenticated, method: 'PATCH', json }),
+  /** Summoners invited by the current player, newest first. */
+  getInvites: (signal?: AbortSignal) => apiRequest<Invite[]>('/users/me/invites', { authenticated, signal }),
   getSettings: (signal?: AbortSignal) => apiRequest<Settings>('/users/me/settings', { authenticated, signal }),
   updateSettings: (json: Partial<Settings>) => apiRequest<Settings>('/users/me/settings', { authenticated, method: 'PATCH', json }),
   changePassword: (currentPassword: string, newPassword: string) => apiRequest<void>('/users/me/password', { authenticated, method: 'PUT', json: { currentPassword, newPassword } }),

@@ -6,6 +6,7 @@ import { ErrorBox } from '@/shared/components/ErrorBox'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { AvatarPicker } from '../components/AvatarPicker'
+import { ProfileInvites } from '../components/ProfileInvites'
 import { SummonerName } from '../components/SummonerName'
 import { BattleRecord, SummonerIdentity } from '../components/SummonerProfile'
 import { paths } from '../routes/paths'
@@ -42,7 +43,7 @@ export function ProfilePage() {
   )
 }
 
-/** Email and its verification, invite code. Shards are already in the top bar and in the shop. */
+/** Email and its verification, invite code, who invited you and the Summoners you invited. Shards are already in the top bar and in the shop. */
 function AccountSection() {
   const { user } = useCurrentUser()
   const resend = useApiAction(authService.resendVerification)
@@ -90,7 +91,7 @@ function AccountSection() {
             )}
           </dd>
         </div>
-        <div>
+        <div className={styles.firstLine}>
           <dt>Invite code</dt>
           <dd className="column gap-2xs">
             <span className="row gap-xs">
@@ -104,13 +105,19 @@ function AccountSection() {
           </dd>
         </div>
         {user.invitedBy && (
-          <div>
+          <div className={styles.firstLine}>
             <dt>Invited by</dt>
             <dd>
               <SummonerName username={user.invitedBy} avatar={user.invitedByAvatar} />
             </dd>
           </div>
         )}
+        <div className={styles.listed}>
+          <dt>Your invites</dt>
+          <dd>
+            <ProfileInvites />
+          </dd>
+        </div>
       </dl>
     </section>
   )
