@@ -1,5 +1,6 @@
+import { CheckCircleIcon } from '@phosphor-icons/react'
 import type { FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { authService } from '@/shared/api/auth'
 import { Button, ButtonLink } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
@@ -23,7 +24,6 @@ function ResetPasswordScreen({ token }: { token: string }) {
   const { run, pending, errorCode, errorMessage, fieldErrors: apiFieldErrors, success } = useApiAction(authService.resetPassword)
   const { fieldErrors, matches } = usePasswordConfirmation(apiFieldErrors, { password: 'newPassword', confirmation: 'newPasswordConfirmation' })
   const invalidToken = errorCode === 'ACTION_TOKEN_INVALID'
-  const title = success ? 'Password updated' : invalidToken ? 'Reset link expired' : token ? 'Choose a new password' : 'Reset link incomplete'
   const { formRef, feedbackRef } = useFormErrorFocus({ pending, errorMessage, fieldErrors, focusFeedback: success || invalidToken })
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -34,12 +34,14 @@ function ResetPasswordScreen({ token }: { token: string }) {
   }
 
   return (
-    <AuthScreen title={title} backToLogin={!success}>
+    <AuthScreen title="Reset your password" backToLogin={!success}>
       {success ? (
         <>
-          <output ref={feedbackRef} tabIndex={-1} className={`glass ${styles.message}`}>
-            You can now log in with your new password.
+          <output ref={feedbackRef} tabIndex={-1} className={styles.success}>
+            <CheckCircleIcon size={20} weight="bold" aria-hidden="true" />
+            Your password is updated.
           </output>
+          <p className={`glass ${styles.message}`}>You can now log in with your new password.</p>
           <ButtonLink className={styles.submit} to={paths.login}>
             Return to log in
           </ButtonLink>
@@ -47,9 +49,9 @@ function ResetPasswordScreen({ token }: { token: string }) {
       ) : !token || invalidToken ? (
         <>
           <ErrorBox message={errorMessage ?? 'This reset link is incomplete. Request a new one to continue.'} />
-          <Link ref={feedbackRef} className={styles.submit} to={paths.forgotPassword}>
-            Request a new reset link
-          </Link>
+          <ButtonLink ref={feedbackRef} className={styles.submit} to={paths.forgotPassword}>
+            Request a new link
+          </ButtonLink>
         </>
       ) : (
         <form ref={formRef} className="column gap-s" onSubmit={submit}>
