@@ -21,8 +21,9 @@ All endpoints are relative to `/api/v1`.
 | --- | --- | --- | --- |
 | Session | access and refresh token | `POST /auth/refresh`, `POST /auth/logout` | Access token lasts 900 s: refresh on `401 TOKEN_INVALID`, then retry once. |
 | Top bar | `shardBalance`, `trophies`, `league`, `avatar`, `username` | `GET /users/me` | Refetch after any action that changes Shards or Trophies. |
+| Avatars | preset avatars: `key`, `imageUrl` (square `.webp`, widths 96 to 640) | `GET /avatars` | Public. Profiles carry only the key: the list is loaded once per visit and shared by every avatar on screen. |
+| Avatar of another Summoner | `avatar` (key or null) | in the response that lists the Summoner (G15); else `GET /users/{username}` | The lookup is left for the Summoner of a new trade (`recipient-cards` has no profile): one request per Summoner, kept for the visit. Replays carry the avatar of when the match was played; older replays have null. |
 | Notification badge | unread count | `GET /users/me/notifications/unread-count` | Poll every 30 s while the app is open (contract). |
-| Presence | heartbeat | **gap** (G2) | Every 30 s (contract). |
 | Daily and comeback bonus | `dailyBonus`, `comebackBonus` | response of `POST /auth/login` | Shown once after login. |
 | Errors | `code`, `fieldErrors`, `details` | every endpoint | The UI chooses the text from `code`; `message` is never shown. |
 
@@ -76,9 +77,9 @@ Every `/play` route needs login, except Account access.
 | `/play/ship/cards/{cardId}` | card details, quantity, dates | – | `GET /users/me/collection/{cardId}` | |
 | `/play/ship/decks` | decks: name, status, `totalCards`, `isDefenseDeck`, `validationErrors` | set or remove defense deck, delete | `GET /users/me/decks`, `PUT`/`DELETE /users/me/decks/{deckId}/defense`, `DELETE /users/me/decks/{deckId}` | Max 20 decks (`DECK_LIMIT_REACHED`). `DEFENSE_DECK_INVALID` if the deck is not `VALID`. |
 | `/play/ship/decks/new`, `/play/ship/decks/{deckId}` | deck editor: cards in deck, collection to add from, live status | save, validate while editing | `POST /users/me/decks`, `GET`/`PUT /users/me/decks/{deckId}`, `POST /users/me/decks/validate`, `GET /users/me/collection?availableInDeck=true` | Invalid decks can be saved as drafts. `validationErrors` gives code, limit and actual value per rule. |
-| `/play/ship/trades` | trades, pending first in each page: other player, cards on each side, status, time left before `expiresAt` | accept, reject, cancel | `GET /trades?direction=&status=`, `POST /trades/{id}/accept`, `/reject`, `/cancel` | `TRADE_FAILED`, `TRADE_MIN_COLLECTION`, `TRADE_NOT_PENDING` (status in `details.status`), `EMAIL_NOT_VERIFIED`. |
-| `/play/ship/trades/new?to={username}` | my collection, the other player's tradeable cards | propose a trade | `POST /trades` | **gap** (G11). `TRADE_ALREADY_PENDING`: one pending trade per pair of players. |
-| `/play/ship/trades/{tradeId}` | one trade | as above | `GET /trades/{tradeId}` | |
+| `/play/ship/trades` | trades, pending first in each page: other player with avatar, cards on each side, status, time left before `expiresAt` | accept, reject, cancel | `GET /trades?direction=&status=`, `POST /trades/{id}/accept`, `/reject`, `/cancel` | `TRADE_FAILED`, `TRADE_MIN_COLLECTION`, `TRADE_NOT_PENDING` (status in `details.status`), `EMAIL_NOT_VERIFIED`. |
+| `/play/ship/trades/new?to={username}` | the other player with avatar (from `GET /users/{username}`); my tradeable cards, with a switch for the ones they don't own; their tradeable cards, with a switch for the ones I don't own | propose a trade | `GET /trades/recipient-cards?username=`, `GET /users/me/collection`, `POST /trades` | `TRADE_ALREADY_PENDING`: one pending trade per pair of players. |
+| `/play/ship/trades/{tradeId}` | one trade, the other player with avatar | as above | `GET /trades/{tradeId}` | |
 
 ### Arena
 
@@ -87,23 +88,23 @@ Every `/play` route needs login, except Account access.
 | `/play/arena` | menu: Fight, Leaderboard, Battle history; challenges received as a badge on Fight | open a section | `GET /users/me` (`pendingChallengesReceived`) | Area menu (`AreaMenu`). |
 | `/play/arena/fight` | modes Ranked, Quick, Friend; Challenges with the received ones as a badge; shield until | choose a mode | `GET /users/me` (`pendingChallengesReceived`, `protectedUntil`) | No request of its own. The mode screens choose the deck and check it; Ranked also checks the defense deck. |
 | `/play/arena/fight/quick`, `/play/arena/fight/ranked` | 5 opponents: username, avatar, trophies, Orbit, already attacked; refresh cooldown | refresh list, attack with a chosen deck | `GET /matchmaking/opponents?mode=`, `POST /matchmaking/opponents/refresh`, `POST /matchmaking/opponents/{opponentId}/battle` | **gap** (G4). Errors: `OPPONENT_ALREADY_ATTACKED`, `ATTACK_LIMIT_REACHED` (`details.limit`), `OPPONENT_SHIELDED`, `OPPONENT_NOT_IN_LIST`, `OPPONENT_NOT_AVAILABLE`, `BATTLE_ALREADY_PENDING` (Quick: a challenge already waits for that opponent), `DEFENSE_DECK_REQUIRED`, `MATCHMAKING_COOLDOWN`, `DECK_INVALID`. |
-| `/play/arena/fight/friend` | friends list | challenge a friend with a chosen deck | `GET /friends`, `POST /battles/friend` | 201 `PLAYED` (instant) or `PENDING` (challenge). |
-| `/play/arena/fight/challenges` | pending challenges received and sent, expiry | accept with a deck, reject, cancel | **gap** (G3) for the list; `POST /battles/{id}/accept`, `/reject`, `/cancel` | |
-| `/play/arena/battles/{battleId}` | result: winner, final Energy, Trophy change | rematch (Friend, Quick) | `GET /battles/{battleId}`, `GET /battles/{battleId}/result`, `POST /battles/{battleId}/rematch` | **gap** (G7). |
-| `/play/arena/battles/{battleId}/replay` | both decks, every clash and round: cards, ATK, DEF, advantage, Energy | play, pause, step | `GET /battles/{battleId}/replay` | **gap** (G7). Replays last 90 days: show a message when expired. |
-| `/play/arena/history` | completed battles: mode, opponent, outcome, date, Energy and Trophy change | filter by mode and outcome, open a saved result or Summoner | `GET /users/me/battles?status=PLAYED` | Paginated, newest first. |
+| `/play/arena/fight/friend` | friends: avatar, username, trophies | challenge a friend with a chosen deck | `GET /friends`, `POST /battles/friend` | 201 `PLAYED` (instant) or `PENDING` (challenge). |
+| `/play/arena/fight/challenges` | pending challenges received and sent: other player with avatar, mode, expiry | accept with a deck, reject, cancel | **gap** (G3) for the list; `POST /battles/{id}/accept`, `/reject`, `/cancel` | |
+| `/play/arena/battles/{battleId}` | result: both players with avatar, winner, final Energy, Trophy change | rematch (Friend, Quick) | `GET /battles/{battleId}`, `GET /battles/{battleId}/result`, `POST /battles/{battleId}/rematch` | **gap** (G7). |
+| `/play/arena/battles/{battleId}/replay` | both players with avatar, both decks, every clash and round: cards, ATK, DEF, advantage, Energy; at the end the result as on the battle screen | play, pause, step | `GET /battles/{battleId}/replay` | **gap** (G7). Replays last 90 days: show a message when expired. |
+| `/play/arena/history` | completed battles: mode, opponent with avatar, outcome, date, Energy and Trophy change | filter by mode and outcome, open a saved result or Summoner | `GET /users/me/battles?status=PLAYED` | Paginated, newest first. |
 | `/play/arena/leaderboard` | current season, rewards, global or per-Orbit ranking | switch Orbit, open a Summoner profile | `GET /leaderboard?orbit=`, `GET /seasons/current` | Paginated. Equal Trophy totals share a position. See G8 for the current player’s rank outside the page. |
 
 ### Profile, community, settings, notifications
 
 | Route | Data shown | Actions | Endpoints | Notes |
 | --- | --- | --- | --- | --- |
-| `/play/profile` | own profile as others see it: avatar, username, trophies, Orbit, stats with a link to the battle history; plus invite code, email verification status | change avatar, resend verification email | `GET /users/me`, `PATCH /users/me` (`avatar`), `POST /auth/resend-verification`, avatars list (G5) | |
-| `/play/profile/friends` | friends with online status; requests received and sent | accept, reject, remove, cancel | `GET /friends`, `GET /friend-requests?direction=`, `POST /friend-requests/{id}/accept`, `/reject`, `DELETE /friends/{id}` | Max 100 friends, 10 sent requests. **gap** (G10). |
+| `/play/profile` | own profile as others see it: avatar, username, trophies, Orbit, stats with a link to the battle history; plus invite code, email verification status, who invited you, the Summoners you invited with their steps to the invite bonus | change avatar (pencil on the avatar, then a dialog), resend verification email | `GET /users/me`, `PATCH /users/me` (`avatar`), `GET /avatars`, `POST /auth/resend-verification`, `GET /users/me/invites` | |
+| `/play/profile/friends` | requests received; friends with trophies and date, out of 100; requests sent | accept, reject, remove, cancel | `GET /friends`, `GET /friend-requests?direction=`, `POST /friend-requests/{id}/accept`, `/reject`, `DELETE /friends/{id}` | Max 100 friends, 10 sent requests. |
 | `/play/community` | search results: username, avatar, trophies, Orbit | search Summoners by name, open a profile | **gap** (G14) | Today only exact-username lookup exists (`GET /users/{username}`). |
-| `/play/summoners/{username}` | public profile: avatar, trophies, Orbit, stats | send friend request, challenge, propose trade | `GET /users/{username}`, `POST /friend-requests`, `POST /battles/friend`, link to `/play/ship/trades/new?to=` | Reached from leaderboard, opponent list, friends, notifications, community. `PLAYER_NOT_FOUND` for deleted accounts. |
+| `/play/summoners/{username}` | public profile: avatar, trophies, Orbit, stats; friendship status | send friend request, challenge, propose trade | `GET /users/{username}`, `GET /friends` and `GET /friend-requests` (no direct lookup of the status), `POST /friend-requests`, `POST /battles/friend`, link to `/play/ship/trades/new?to=` | Reached from leaderboard, opponent list, friends, notifications, community. `PLAYER_NOT_FOUND` for deleted accounts. |
 | `/play/settings` | one page in sections: Accessibility (reduce motion, reduce transparency, text labels), Time zone, Security (change password), Account (log out, delete account) | each switch saves on change; time zone and password have their own button; deletion in a modal with the password | `GET`/`PATCH /users/me/settings`, `PATCH /users/me` (`timezone`), `PUT /users/me/password`, `DELETE /users/me` | No nested routes: sections are anchors (`#accessibility`, `#time-zone`, `#security`, `#account`). `TIMEZONE_CHANGE_TOO_SOON`. A wrong password (`INVALID_CREDENTIALS`) is shown on the password field. The password change revokes every refresh token: the page logs in again with the new password, in the same session. Username and email cannot change in v1. |
-| notifications panel | last 20 notifications by type, read state | load more, mark read, mark all read, delete; each item opens the related screen | `GET /users/me/notifications`, `PATCH /users/me/notifications/{id}`, `POST /users/me/notifications/read-all`, `DELETE /users/me/notifications/{id}` | Side panel, full screen on mobile. No dedicated page in the MVP. Notifications carry only ids: details come from the related route. |
+| notifications panel | last 20 notifications by type, read state, unread count | load more, mark read, mark all as read, delete; each item opens the related screen | `GET /users/me/notifications`, `PATCH /users/me/notifications/{id}`, `POST /users/me/notifications/read-all`, `DELETE /users/me/notifications/{id}` | In the account drawer, with the account links. No dedicated page in the MVP. Notifications carry only ids: details come from the related route. |
 | `/play/*` unknown | – | – | – | 404 screen in the Void's voice. |
 
 ## 5. Backoffice `/admin`
@@ -120,20 +121,20 @@ The contract has no backoffice routes yet. The backend reserves `/api/v1/backoff
 
 ## 6. Gaps for the API contract
 
-1. **G1 Public season and event.** The home page needs, without login, the current season (number, end date) and the active event pack (name, dates, Wanderer cards). Today `GET /seasons/current` and `GET /packs` require login. Proposal: make `GET /seasons/current` public and add a public `GET /events/current`.
-2. **G2 Presence.** The contract asks for a heartbeat every 30 s but defines no route. Proposal: `POST /users/me/heartbeat`, 204.
-3. **G3 Pending challenges.** Partly solved: `GET /users/me` has `pendingChallengesReceived` (count). There is still no way to list only the received ones. Proposal: `GET /users/me/battles?status=PENDING&direction=incoming|outgoing`.
-4. **G4 Opponent list.** Define the entry fields (opponent id, username, avatar, trophies, Orbit, already attacked), whether `refresh` takes `mode`, and the seconds left before the next refresh.
-5. **G5 Avatars.** The schema says the frontend reads active avatars from the API, but no route lists them. Proposal: `GET /avatars`, public, ordered by `sort_order`.
-6. **G6 Backoffice.** No routes yet. At least card catalog CRUD with the CARD-08 checks (brief requirement), card image upload, pack types and events.
-7. **G7 Result and replay.** Define the response of `GET /battles/{id}`, `/result` and `/replay`: participants, decks, every clash and round with cards, ATK, effective ATK, DEF before and after, advantage, Energy gained; final Energy, outcome, Trophy change; the error when a replay is past 90 days.
-8. **G8 Leaderboard.** The API returns position, username, avatar, Trophies and Orbit per entry. A dedicated lookup is still needed for the current Summoner’s position outside the loaded page.
-9. **G9 Season.** Define the fields of `GET /seasons/current` (number, start, end).
-10. **G10 Friends.** Solved, except the online status: items have friendship id, player id, username, avatar, trophies and date (backend `FriendshipResponses`). Online status waits for G2.
-11. **G11 Trade proposal.** To propose a trade the player must see the other player's tradeable cards. Proposal: `GET /users/{username}/collection?tradeable=true`, for logged-in players. Check that this fits the privacy policy.
-12. **G12 Card images.** Solved: the backend serves `<imageUrl>-320w.webp`, `-640w.webp` and `-848w.webp` from its own host, public; `imageAlt` is the alt text (API contract, cards). See `cardImage()`.
-13. **G13 Collection search.** `GET /cards` has `search` by name, `GET /users/me/collection` does not. Workaround: the collection screen and the deck editor load the whole collection, 100 cards per page (one request while the catalog stays under 100 cards), and search by name in the browser; the collection screen also filters, sorts and paginates there. Only `availableInDeck` still goes to the backend, which decides which cards are playable. Proposal: `search` on `GET /users/me/collection`, so a large collection does not have to load whole.
-14. **G14 Summoner search.** The community page needs a search by partial username (paginated, active accounts only).
+- **G1 Public season and event.** The home page needs, without login, the current season (number, end date) and the active event pack (name, dates, Wanderer cards). Today `GET /seasons/current` and `GET /packs` require login. Proposal: make `GET /seasons/current` public and add a public `GET /events/current`.
+- **G3 Pending challenges.** Partly solved: `GET /users/me` has `pendingChallengesReceived` (count). There is still no way to list only the received ones. Proposal: `GET /users/me/battles?status=PENDING&direction=incoming|outgoing`.
+- **G4 Opponent list.** Define the entry fields (opponent id, username, avatar, trophies, Orbit, already attacked), whether `refresh` takes `mode`, and the seconds left before the next refresh.
+- **G5 Avatars.** Solved: `GET /avatars`, public, gives `key` and `imageUrl` of each preset avatar; `PATCH /users/me` sets `avatar` with a key, removes it with `null`, leaves it as it is when the field is missing.
+- **G6 Backoffice.** No routes yet. At least card catalog CRUD with the CARD-08 checks (brief requirement), card image upload, pack types and events.
+- **G7 Result and replay.** Define the response of `GET /battles/{id}`, `/result` and `/replay`: participants, decks, every clash and round with cards, ATK, effective ATK, DEF before and after, advantage, Energy gained; final Energy, outcome, Trophy change; the error when a replay is past 90 days.
+- **G8 Leaderboard.** The API returns position, username, avatar, Trophies and Orbit per entry. A dedicated lookup is still needed for the current Summoner’s position outside the loaded page.
+- **G9 Season.** Define the fields of `GET /seasons/current` (number, start, end).
+- **G10 Friends.** Solved: items have friendship id, player id, username, avatar, trophies and date (backend `FriendshipResponses`).
+- **G11 Trade proposal.** Solved: `GET /trades/recipient-cards?username=` lists the tradeable cards of the other player.
+- **G12 Card images.** Solved: the backend serves `<imageUrl>-320w.webp`, `-640w.webp` and `-848w.webp` from its own host, public; `imageAlt` is the alt text (API contract, cards). See `cardImage()`.
+- **G13 Collection search.** `GET /cards` has `search` by name, `GET /users/me/collection` does not. Workaround: the collection screen and the deck editor load the whole collection, 100 cards per page (one request while the catalog stays under 100 cards), and search by name in the browser; the collection screen also filters, sorts and paginates there. Only `availableInDeck` still goes to the backend, which decides which cards are playable. Proposal: `search` on `GET /users/me/collection`, so a large collection does not have to load whole.
+- **G14 Summoner search.** The community page needs a search by partial username (paginated, active accounts only).
+- **G15 Avatar of the other Summoner.** Solved (backend PR #94): `avatar` (the key, or null) in the players of battles and trades (`PlayerRef`), in the invites, as `invitedByAvatar` in `GET /users/me` and in `players` of the replay document.
 
 ## 7. Ideas for after the MVP
 
