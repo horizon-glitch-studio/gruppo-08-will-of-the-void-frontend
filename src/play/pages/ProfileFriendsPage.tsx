@@ -11,10 +11,9 @@ import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { communityService, MAX_FRIENDS, type Friend } from '../api/community'
 import { SummonerRow, SummonerRows, SummonerRowsSkeleton } from '../components/SummonerRow'
+import { TrophyCount } from '../components/TrophyCount'
 import { paths } from '../routes/paths'
 import styles from './ProfileFriendsPage.module.css'
-
-const numbers = new Intl.NumberFormat('en-US')
 
 /**
  * Friends screen: requests received (accept or reject), friends (remove, after a confirmation) and requests sent (cancel).
@@ -100,7 +99,11 @@ export function ProfileFriendsPage() {
                   <SummonerRow
                     username={friend.username}
                     avatar={friend.avatar}
-                    detail={`${numbers.format(friend.trophies)} Trophies · Friends since ${formatDate(friend.since, user.timezone)}`}
+                    detail={
+                      <>
+                        <TrophyCount trophies={friend.trophies} /> · Friends since {formatDate(friend.since, user.timezone)}
+                      </>
+                    }
                     actions={
                       <Button disabled={answer.pending} onClick={() => setRemoving(friend)}>
                         Remove<span className="visually-hidden"> {friend.username}</span>

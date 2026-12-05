@@ -8,6 +8,7 @@ import { Panel } from '@/shared/components/Panel'
 import { orbitName, type Orbit } from '@/shared/orbits'
 import { formatDate } from '@/shared/dates'
 import { Avatar } from './Avatar'
+import { TrophyCount } from './TrophyCount'
 import styles from './SummonerProfile.module.css'
 
 const numbers = new Intl.NumberFormat('en-US')
@@ -33,10 +34,7 @@ export function SummonerIdentity({ player, timeZone, onEditAvatar }: { player: P
           <p className={styles.meta}>
             <span>{orbitName(player.league)}</span>
             <span aria-hidden="true">·</span>
-            <span className="row gap-3xs">
-              <TrophyIcon size={18} weight="bold" aria-hidden="true" />
-              {numbers.format(player.trophies)} trophies
-            </span>
+            <TrophyCount trophies={player.trophies} />
           </p>
           <p className={styles.since}>Summoner since {formatDate(player.createdAt, timeZone)}</p>
         </div>

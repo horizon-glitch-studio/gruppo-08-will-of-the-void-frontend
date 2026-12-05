@@ -9,11 +9,10 @@ import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { orbitName } from '@/shared/orbits'
 import { communityService } from '../api/community'
 import { SummonerRow, SummonerRows, SummonerRowsSkeleton } from '../components/SummonerRow'
+import { TrophyCount } from '../components/TrophyCount'
 import { useUrlParams } from '../hooks/useUrlParams'
 import { paths } from '../routes/paths'
 import styles from './CommunityPage.module.css'
-
-const numbers = new Intl.NumberFormat('en-US')
 
 /**
  * Community screen: find a Summoner by name and open the profile, where a friend request can be sent; the way to the friends list.
@@ -74,7 +73,12 @@ function Results({ username }: { username: string }) {
                 <SummonerRow
                   username={player.username}
                   avatar={player.avatar}
-                  detail={`${numbers.format(player.trophies)} Trophies · ${orbitName(player.league)}${player.id === user.id ? ' · You' : ''}`}
+                  detail={
+                    <>
+                      <TrophyCount trophies={player.trophies} /> · {orbitName(player.league)}
+                      {player.id === user.id && ' · You'}
+                    </>
+                  }
                 />
               </li>
             ))}

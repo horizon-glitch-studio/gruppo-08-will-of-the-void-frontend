@@ -1,0 +1,11 @@
+/* Icon and number stay together on one line, the icon as large as the text around it */
+.count {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  white-space: nowrap;
+}
+
+.count > svg {
+  flex: none;
+}

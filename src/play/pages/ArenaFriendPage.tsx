@@ -12,10 +12,9 @@ import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { ArenaOpponentsSkeleton } from '../components/ArenaOpponentsSkeleton'
 import { DeckSelect, NoValidDeck } from '../components/DeckSelect'
 import { SummonerName } from '../components/SummonerName'
+import { TrophyCount } from '../components/TrophyCount'
 import { useDeckParam } from '../hooks/useDeckParam'
 import { paths } from '../routes/paths'
-
-const numbers = new Intl.NumberFormat('en-US')
 
 /** Friend match screen: challenge a friend with the chosen deck. */
 export function ArenaFriendPage() {
@@ -65,7 +64,7 @@ export function ArenaFriendPage() {
                 <li key={friend.friendshipId}>
                   <Panel as="div" tone="arena">
                     <div className="column gap-s">
-                      <SummonerName username={friend.username} avatar={friend.avatar} heading="h3" detail={`${numbers.format(friend.trophies)} Trophies`} />
+                      <SummonerName username={friend.username} avatar={friend.avatar} heading="h3" detail={<TrophyCount trophies={friend.trophies} />} />
                       <Button
                         tone="arena"
                         pending={challenge.pending && challenged === friend.username}
