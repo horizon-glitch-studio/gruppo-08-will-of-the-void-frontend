@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, ElementType, ReactNode } from 'react'
+import type { ComponentPropsWithRef, ElementType, ReactNode } from 'react'
 
 /** Outline of a neon frame. */
 export type PanelShape = 'chamfered' | 'pointed'
@@ -19,7 +19,7 @@ export type PanelProps<E extends ElementType> = {
   inline?: boolean
   className?: string
   children: ReactNode
-} & Omit<ComponentPropsWithoutRef<E>, 'as' | 'children' | 'className'>
+} & Omit<ComponentPropsWithRef<E>, 'as' | 'children' | 'className'>
 
 /**
  * Neon frame with cut corners or pointed sides, used for bars, boxes and big buttons.

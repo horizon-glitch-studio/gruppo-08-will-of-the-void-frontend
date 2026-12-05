@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 import { Link, type LinkProps } from 'react-router'
 import { Panel, type PanelShape, type Tone } from './Panel'
 
@@ -54,7 +54,7 @@ export function Button({
 }
 
 /** Link to a route with the look of a {@link Button}. */
-export function ButtonLink({ variant = 'secondary', tone, shape = 'pointed', size = 'md', icon, className, children, ...props }: ButtonLookProps & LinkProps) {
+export function ButtonLink({ variant = 'secondary', tone, shape = 'pointed', size = 'md', icon, className, children, ...props }: ButtonLookProps & LinkProps & { ref?: Ref<HTMLAnchorElement> }) {
   return (
     <Panel as={Link} inline className={buttonClass(className)} shape={shape} tone={tone} data-variant={variant} data-size={size} {...props}>
       <Label icon={icon}>{children}</Label>

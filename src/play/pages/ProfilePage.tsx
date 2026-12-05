@@ -1,4 +1,4 @@
-import { ClockCounterClockwiseIcon, CopyIcon } from '@phosphor-icons/react'
+import { CheckCircleIcon, CircleDashedIcon, ClockCounterClockwiseIcon, CopyIcon } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
 import { authService } from '@/shared/api/auth'
 import { ButtonLink, Button } from '@/shared/components/Button'
@@ -63,12 +63,17 @@ function AccountSection() {
         <div>
           <dt>Email</dt>
           <dd className="column gap-2xs">
-            <span className={styles.email}>{user.email}</span>
-            {user.emailVerified ? (
-              <span className={styles.verified}>Verified</span>
-            ) : (
+            {/* Status icon like the deck status (DeckStatusIcon). Verified is said in words for screen readers, not verified in the sentence below */}
+            <span className={styles.emailLine}>
+              {user.emailVerified ? <CheckCircleIcon className={styles.verifiedIcon} size={20} weight="bold" aria-hidden="true" /> : <CircleDashedIcon size={20} weight="bold" aria-hidden="true" />}
+              <span className={styles.email}>
+                {user.email}
+                {user.emailVerified && <span className="visually-hidden"> (verified)</span>}
+              </span>
+            </span>
+            {!user.emailVerified && (
               <span className="column gap-2xs">
-                <span className={styles.unverified}>Not verified yet: some rewards wait for it.</span>
+                <span className={styles.unverified}>Not verified yet: trades and some rewards wait for it.</span>
                 {resend.success ? (
                   <output>We sent you a new link. Check your inbox.</output>
                 ) : (

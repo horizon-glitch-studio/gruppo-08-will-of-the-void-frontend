@@ -1,8 +1,9 @@
+import type { ReactNode } from 'react'
 import styles from './ErrorBox.module.css'
 
 interface ErrorBoxProps {
-  /** Text for the user, from apiErrorMessage. */
-  message: string
+  /** Text for the user, from apiErrorMessage, or that text with a link in it. */
+  message: ReactNode
   /** Shows a "Try again" button when given. */
   onRetry?: () => void
 }

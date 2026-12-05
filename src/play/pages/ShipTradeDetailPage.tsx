@@ -6,6 +6,7 @@ import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { tradesService } from '../api/trades'
+import { ApiErrorBox } from '../components/ApiErrorBox'
 import { TradeItem, TradeSkeleton, type TradeAction } from '../components/TradeItem'
 import { usePageTitle } from '../hooks/usePageTitle'
 
@@ -37,7 +38,7 @@ export function ShipTradeDetailPage() {
     <div className="column gap-m">
       <Skeleton loading={query.status === 'loading'} label="Loading trade details…" className="column gap-m" fallback={<TradeSkeleton detail />}>
         {query.errorMessage && <ErrorBox message={query.errorMessage} onRetry={query.reload} />}
-        {respond.errorMessage && <ErrorBox message={respond.errorMessage} />}
+        {respond.errorMessage && <ApiErrorBox code={respond.errorCode} message={respond.errorMessage} />}
         {trade && (
           <div aria-busy={refreshing || undefined} data-refreshing={refreshing || undefined}>
             <TradeItem

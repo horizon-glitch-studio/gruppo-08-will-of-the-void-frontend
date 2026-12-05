@@ -7,6 +7,7 @@ import { Field } from '@/shared/components/Field'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { tradesService, type Trade } from '../api/trades'
+import { ApiErrorBox } from '../components/ApiErrorBox'
 import { LinkTabs } from '../components/LinkTabs'
 import { Pagination } from '../components/Pagination'
 import { TradeItem, TradeSkeleton, type TradeAction } from '../components/TradeItem'
@@ -87,7 +88,7 @@ export function ShipTradesPage() {
           <>
             {query.data.items.length === 0 && <p className={styles.empty}>{status ? 'No trades with this status.' : direction === 'incoming' ? 'No trades received.' : 'No trades sent.'}</p>}
 
-            {respond.errorMessage && <ErrorBox message={respond.errorMessage} />}
+            {respond.errorMessage && <ApiErrorBox code={respond.errorCode} message={respond.errorMessage} />}
 
             <ul className={styles.list} aria-busy={query.refreshing || undefined} data-refreshing={query.refreshing || undefined}>
               {pendingFirst(query.data.items).map((trade) => (

@@ -13,6 +13,7 @@ import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { collectionService } from '../api/collection'
 import { tradesService } from '../api/trades'
 import { catalogOrder } from '../cardSort'
+import { ApiErrorBox } from '../components/ApiErrorBox'
 import { BottomBar } from '../components/BottomBar'
 import { TradeCardRows, TradeFilters, type TradeFilterValues, type TradeRow } from '../components/TradeCards'
 import { UnsavedChangesModal } from '../components/UnsavedChangesModal'
@@ -117,7 +118,7 @@ export function ShipTradeNewPage() {
   )
   const summary = (
     <div className="column gap-m">
-      {send.errorMessage && <ErrorBox message={send.errorMessage} />}
+      {send.errorMessage && <ApiErrorBox code={send.errorCode} message={send.errorMessage} />}
       <SummarySide title="You offer" rows={offeredRows} onChange={setOffer} />
       <SummarySide title="You ask for" rows={requestedRows} onChange={setRequest} />
     </div>

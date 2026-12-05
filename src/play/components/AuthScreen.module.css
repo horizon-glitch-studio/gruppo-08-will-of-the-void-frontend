@@ -25,3 +25,25 @@
 .submit {
   align-self: center;
 }
+
+/* Confirmation that the action worked, with its icon: not color alone */
+.success {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  color: var(--color-success);
+}
+
+.success > svg {
+  flex: none;
+}
+
+/* Feedback text in a .glass box, readable over the starfield */
+.message {
+  padding: var(--space-xs) var(--space-s);
+}
+
+/* Room for the bullets inside the box */
+ul.message {
+  padding-inline-start: var(--space-l);
+}
