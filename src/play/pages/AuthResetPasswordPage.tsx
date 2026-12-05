@@ -6,6 +6,7 @@ import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Field } from '@/shared/components/Field'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useFormErrorFocus } from '@/shared/hooks/useFormErrorFocus'
+import { usePasswordConfirmation } from '@/shared/hooks/usePasswordConfirmation'
 import { AuthScreen } from '../components/AuthScreen'
 import styles from '../components/AuthScreen.module.css'
 import { paths } from '../routes/paths'
@@ -19,15 +20,17 @@ export function AuthResetPasswordPage() {
 }
 
 function ResetPasswordScreen({ token }: { token: string }) {
-  const { run, pending, errorCode, errorMessage, fieldErrors, success } = useApiAction(authService.resetPassword)
+  const { run, pending, errorCode, errorMessage, fieldErrors: apiFieldErrors, success } = useApiAction(authService.resetPassword)
+  const { fieldErrors, matches } = usePasswordConfirmation(apiFieldErrors, { password: 'newPassword', confirmation: 'newPasswordConfirmation' })
   const invalidToken = errorCode === 'ACTION_TOKEN_INVALID'
   const title = success ? 'Password updated' : invalidToken ? 'Reset link expired' : token ? 'Choose a new password' : 'Reset link incomplete'
   const { formRef, feedbackRef } = useFormErrorFocus({ pending, errorMessage, fieldErrors, focusFeedback: success || invalidToken })
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const password = String(new FormData(event.currentTarget).get('newPassword'))
-    void run(token, password)
+    const data = new FormData(event.currentTarget)
+    if (!matches(data)) return
+    void run(token, String(data.get('newPassword')))
   }
 
   return (
@@ -51,6 +54,7 @@ function ResetPasswordScreen({ token }: { token: string }) {
       ) : (
         <form ref={formRef} className="column gap-s" onSubmit={submit}>
           <Field name="newPassword" label="New password" type="password" autoComplete="new-password" minLength={8} maxLength={72} required error={fieldErrors.newPassword} />
+          <Field name="newPasswordConfirmation" label="Confirm new password" type="password" autoComplete="new-password" maxLength={72} required error={fieldErrors.newPasswordConfirmation} />
           {errorMessage && <ErrorBox message={errorMessage} />}
           <Button className={styles.submit} variant="primary" type="submit" disabled={pending} pending={pending}>
             {pending ? 'Saving…' : 'Save new password'}

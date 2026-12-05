@@ -6,6 +6,7 @@ import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Field } from '@/shared/components/Field'
 import { TimeZoneOptions } from '@/shared/components/TimeZoneOptions'
 import { useFormErrorFocus } from '@/shared/hooks/useFormErrorFocus'
+import { usePasswordConfirmation } from '@/shared/hooks/usePasswordConfirmation'
 import { deviceTimeZone } from '@/shared/timeZones'
 import { paths } from '../routes/paths'
 import { AuthScreen } from './AuthScreen'
@@ -20,7 +21,8 @@ interface PlayerRegistrationFormProps {
 }
 
 /** Renders the player registration form and its success confirmation. */
-export function PlayerRegistrationForm({ register, pending, errorMessage, fieldErrors, success }: PlayerRegistrationFormProps) {
+export function PlayerRegistrationForm({ register, pending, errorMessage, fieldErrors: apiFieldErrors, success }: PlayerRegistrationFormProps) {
+  const { fieldErrors, matches } = usePasswordConfirmation(apiFieldErrors, { password: 'password', confirmation: 'passwordConfirmation' })
   const { formRef, feedbackRef } = useFormErrorFocus({ pending, errorMessage, fieldErrors, focusFeedback: success })
   const [searchParams] = useSearchParams()
   const inviteInput = useRef<HTMLInputElement>(null)
@@ -33,6 +35,7 @@ export function PlayerRegistrationForm({ register, pending, errorMessage, fieldE
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
+    if (!matches(data)) return
     const inviteCode = String(data.get('inviteCode')).trim()
 
     void register({
@@ -71,6 +74,16 @@ export function PlayerRegistrationForm({ register, pending, errorMessage, fieldE
           />
           <Field name="email" label="Email" placeholder="name@example.com" type="email" autoComplete="email" maxLength={255} required error={fieldErrors.email} />
           <Field name="password" label="Password" placeholder="Create a password" type="password" autoComplete="new-password" minLength={8} maxLength={72} required error={fieldErrors.password} />
+          <Field
+            name="passwordConfirmation"
+            label="Confirm password"
+            placeholder="Enter the password again"
+            type="password"
+            autoComplete="new-password"
+            maxLength={72}
+            required
+            error={fieldErrors.passwordConfirmation}
+          />
           <Field as="select" name="timezone" label="Time zone" defaultValue={deviceTimeZone} error={fieldErrors.timezone}>
             <TimeZoneOptions />
           </Field>
