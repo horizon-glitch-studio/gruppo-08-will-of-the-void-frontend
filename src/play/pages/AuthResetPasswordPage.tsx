@@ -37,7 +37,7 @@ function ResetPasswordScreen({ token }: { token: string }) {
     <AuthScreen title={title} backToLogin={!success}>
       {success ? (
         <>
-          <output ref={feedbackRef} tabIndex={-1}>
+          <output ref={feedbackRef} tabIndex={-1} className={`glass ${styles.message}`}>
             You can now log in with your new password.
           </output>
           <ButtonLink className={styles.submit} to={paths.login}>

@@ -51,7 +51,7 @@ export function PlayerRegistrationForm({ register, pending, errorMessage, fieldE
     <AuthScreen title={success ? 'Account created' : 'Create account'} backToLogin={!success}>
       {success ? (
         <>
-          <output ref={feedbackRef} tabIndex={-1}>
+          <output ref={feedbackRef} tabIndex={-1} className={`glass ${screenStyles.message}`}>
             Check your inbox for the verification email. You can log in now.
           </output>
           <ButtonLink className={screenStyles.submit} to={paths.login}>

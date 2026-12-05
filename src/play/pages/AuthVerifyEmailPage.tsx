@@ -39,7 +39,7 @@ function VerifyEmailScreen({ token }: { token: string }) {
             <CheckCircleIcon size={20} weight="bold" aria-hidden="true" />
             Your email is verified.
           </output>
-          <ul className="column gap-2xs">
+          <ul className={`glass column gap-2xs ${styles.message}`}>
             <li>Your verification bonus is in your Shards.</li>
             <li>You can now trade cards with other Summoners who have verified their email.</li>
             <li>Joined with an invite code? Your friend gets their invite bonus once you have battled a few different Summoners.</li>
@@ -57,7 +57,7 @@ function VerifyEmailScreen({ token }: { token: string }) {
         </>
       ) : (
         <form ref={formRef} className="column gap-s" onSubmit={submit}>
-          <p>Confirm that this email address is yours to finish setting up your account.</p>
+          <p className={`glass ${styles.message}`}>Confirm that this email address is yours to finish setting up your account.</p>
           {errorMessage && <ErrorBox message={errorMessage} />}
           <Button className={styles.submit} variant="primary" type="submit" disabled={pending} pending={pending}>
             {pending ? 'Verifying…' : 'Verify my email'}

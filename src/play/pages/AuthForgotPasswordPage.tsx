@@ -24,7 +24,7 @@ export function AuthForgotPasswordPage() {
     <AuthScreen title={success ? 'Check your inbox' : 'Reset your password'} backToLogin={!success}>
       {success ? (
         <>
-          <output ref={feedbackRef} tabIndex={-1}>
+          <output ref={feedbackRef} tabIndex={-1} className={`glass ${styles.message}`}>
             If this email belongs to an account, a reset link has been sent. Check your spam folder too.
           </output>
           <ButtonLink className={styles.submit} to={paths.login}>
