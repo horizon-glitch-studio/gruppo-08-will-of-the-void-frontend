@@ -1,0 +1,36 @@
+.editor,
+.fields {
+  display: grid;
+  align-items: start;
+  gap: var(--space-m);
+}
+
+.fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: var(--space-xs);
+}
+
+.formPanel {
+  --_padding: clamp(1rem, 3vw, 1.5rem);
+  --_glow-strength: 15%;
+  min-inline-size: 0;
+}
+
+.preview {
+  inline-size: min(100%, 16rem);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.success {
+  color: var(--color-success);
+  font-weight: var(--weight-semibold);
+}
+
+@media (min-width: 48rem) {
+  .editor {
+    grid-template-columns: minmax(0, 1fr) 16rem;
+  }
+}

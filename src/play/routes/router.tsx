@@ -84,7 +84,7 @@ export const router = createBrowserRouter(
     },
     {
       // Platform: needs a logged-in Summoner.
-      element: <RequireAuth />,
+      element: <RequireAuth adminRedirectAfterLogin />,
       children: [
         {
           element: <PlatformLayout />,

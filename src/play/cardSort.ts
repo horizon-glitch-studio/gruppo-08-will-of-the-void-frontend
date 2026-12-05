@@ -11,11 +11,14 @@ export const CARD_SORTS = {
   copies: 'Most copies first',
 } as const
 
+/** Orders for the catalog, whose cards have no acquisition date or quantity. */
+export const CATALOG_SORTS = { catalog: CARD_SORTS.catalog, rarest: CARD_SORTS.rarest, common: CARD_SORTS.common } as const
+
 export type CardSort = keyof typeof CARD_SORTS
 
 /** Reads a sort from the URL or a field: the catalog order when it is missing or unknown. */
-export function toCardSort(value: string | null): CardSort {
-  return value !== null && value in CARD_SORTS ? (value as CardSort) : 'catalog'
+export function toCardSort(value: string | null, catalog = false): CardSort {
+  return value !== null && Object.hasOwn(catalog ? CATALOG_SORTS : CARD_SORTS, value) ? (value as CardSort) : 'catalog'
 }
 
 /**
@@ -24,6 +27,13 @@ export function toCardSort(value: string | null): CardSort {
  */
 export function catalogOrder(a: { card: Card }, b: { card: Card }) {
   return a.card.faction.id - b.card.faction.id || b.card.rarity.sortOrder - a.card.rarity.sortOrder || a.card.name.localeCompare(b.card.name)
+}
+
+/** Sorts catalog cards without using ownership data. */
+export function sortCatalog<T extends { card: Card }>(items: T[], sort: CardSort) {
+  if (sort === 'catalog') return [...items].sort(catalogOrder)
+  const direction = sort === 'common' ? 1 : -1
+  return [...items].sort((a, b) => direction * (a.card.rarity.sortOrder - b.card.rarity.sortOrder) || catalogOrder(a, b))
 }
 
 /** Sorts a copy of the owned cards. Ties keep the catalog order. */

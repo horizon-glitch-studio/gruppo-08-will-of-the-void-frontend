@@ -11,68 +11,12 @@ import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { shopService, type OpeningState, type Pack } from '../api/shop'
+import { PackOdds } from '../components/PackOdds'
 import { areaImages } from '../content/areaImages'
 import { paths } from '../routes/paths'
 import styles from './ShopPacksPage.module.css'
 
-/** Readable names of the pack guarantees. Unknown values from the API are shown as they are. */
-const GUARANTEE_NAMES: Record<string, string> = {
-  CHAMPION: 'Champion or higher',
-  ELECT: 'Elect',
-  WANDERER: 'Wanderer',
-}
-
 const shards = (amount: number) => `${amount.toLocaleString('en-US')} Shards`
-
-/** Probability as a percentage. The API sends a percentage: 70 = 70%. */
-function formatOdds(probability: number) {
-  return `${Number(probability.toFixed(1))}%`
-}
-
-/** Drop rates per slot and guarantees of one pack. */
-function PackOdds({ pack }: { pack: Pack }) {
-  return (
-    <div className="column gap-m">
-      <table className={styles.odds}>
-        <caption className="visually-hidden">Drop rates of {pack.name}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Slot</th>
-            <th scope="col">Rarity</th>
-            <th scope="col">Chance</th>
-          </tr>
-        </thead>
-        <tbody>
-          {pack.slots.flatMap((slot) =>
-            slot.odds.map((odds, index) => (
-              <tr key={`${slot.position}-${odds.rarityId}`} data-first={index === 0 || undefined}>
-                {index === 0 && (
-                  <th scope="row" rowSpan={slot.odds.length}>
-                    {slot.position}
-                  </th>
-                )}
-                <td>{odds.rarityName}</td>
-                <td>{formatOdds(odds.probability)}</td>
-              </tr>
-            )),
-          )}
-        </tbody>
-      </table>
-      {pack.guarantees.length > 0 && (
-        <div className="column gap-2xs">
-          <h3 className={styles.oddsTitle}>Guarantees</h3>
-          <ul className={styles.guarantees}>
-            {pack.guarantees.map((guarantee) => (
-              <li key={guarantee.type}>
-                {GUARANTEE_NAMES[guarantee.type] ?? guarantee.type} at least every {guarantee.everyPacks} packs
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </div>
-  )
-}
 
 /** Packs on sale. Buying a pack opens it at once and shows the result. */
 export function ShopPacksPage() {

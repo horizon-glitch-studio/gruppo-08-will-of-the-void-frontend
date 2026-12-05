@@ -1,18 +1,18 @@
-import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { authService, type PlayerRole } from '@/shared/api/auth'
+import { authService } from '@/shared/api/auth'
 import { rememberLoginBonuses } from '../loginBonuses'
 import { takeNewAccount } from '../newAccount'
 import { useApiAction } from './useApiAction'
 
-/**
- * Signs in and returns to the original protected route.
- * firstLoginTo: where the first login of an account just registered on this device goes (the story), instead of the hub.
- */
-export function useLogin(requiredRole?: PlayerRole, firstLoginTo?: string) {
-  const { state } = useLocation()
+interface LoginOptions {
+  /** Route for the first login of an account registered on this device. */
+  firstLoginTo?: string
+}
+
+/** Signs in and opens the destination for the account and entry point. */
+export function useLogin({ firstLoginTo }: LoginOptions = {}) {
+  const { state, search } = useLocation()
   const navigate = useNavigate()
-  const [roleDenied, setRoleDenied] = useState(false)
 
   const {
     run: login,
@@ -20,23 +20,15 @@ export function useLogin(requiredRole?: PlayerRole, firstLoginTo?: string) {
     errorMessage,
     fieldErrors,
   } = useApiAction(async (identifier: string, password: string) => {
-    setRoleDenied(false)
-    const result = await authService.login(identifier, password, requiredRole)
-    if (requiredRole && result.player.role !== requiredRole) {
-      setRoleDenied(true)
-      return
-    }
-    // The player platform shows them (BonusNotice); the backoffice ignores them
-    if (!requiredRole) rememberLoginBonuses(result)
+    const result = await authService.login(identifier, password)
+    rememberLoginBonuses(result)
 
     const returnTo: unknown = state?.returnTo
     const target = typeof returnTo === 'string' && /^\/(?![/\\])/.test(returnTo) ? returnTo : '/'
-    if (firstLoginTo && takeNewAccount(result.player.username)) {
-      await navigate(firstLoginTo, { replace: true })
-      return
-    }
-    await navigate(target, { replace: true })
+    const destination = firstLoginTo && takeNewAccount(result.player.username) ? firstLoginTo : target
+    const backofficeReturnTo = new URLSearchParams(search).get('backoffice')
+    await navigate(destination, { replace: true, state: { afterLogin: true, backofficeReturnTo } })
   })
 
-  return { login, pending, errorMessage, fieldErrors, roleDenied }
+  return { login, pending, errorMessage, fieldErrors }
 }

@@ -12,7 +12,7 @@ export function toInt(value: string | null) {
  * update() changes some of them and keeps the others: a value of undefined removes the parameter.
  * It replaces the history entry instead of adding one.
  */
-export function useUrlParams() {
+export function useUrlParams({ flushSync = false }: { flushSync?: boolean } = {}) {
   const [params, setParams] = useSearchParams()
 
   function update(changes: Record<string, string | undefined>) {
@@ -25,7 +25,7 @@ export function useUrlParams() {
         }
         return next
       },
-      { replace: true },
+      { replace: true, flushSync },
     )
   }
 

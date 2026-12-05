@@ -49,6 +49,17 @@ const messages: Record<string, string> = {
   FRIENDSHIP_NOT_FOUND: 'This friend request no longer exists.',
   FRIENDSHIP_FORBIDDEN: 'You cannot answer this friend request.',
   FRIEND_REQUEST_NOT_PENDING: 'This friend request was already answered.',
+  CARD_NOT_FOUND: 'This card could not be found.',
+  CARD_NAME_TAKEN: 'A card with this name already exists.',
+  CARD_FIELD_LOCKED: 'Faction and rarity are fixed after creation.',
+  CARD_UNBALANCED: 'This change would make the faction less balanced.',
+  CARD_IN_USE: 'This card is still needed by the starter deck or a pack.',
+}
+
+const cardUseReasons: Record<string, string> = {
+  STARTER_DECK: 'It is in the starter deck.',
+  LAST_CARD_OF_RARITY: 'It is the last active card of this rarity available to a pack.',
+  EVENT_PACK: 'It is part of an active or scheduled event pack.',
 }
 
 /** Texts that use the details of the error. When the details are missing, the text in messages is used. */
@@ -57,6 +68,10 @@ const detailMessages: Record<string, (details: Record<string, unknown>) => strin
     typeof limit === 'number' ? `You already attacked this Summoner ${limit === 1 ? 'once' : `${limit} times`} in the last 24 hours, the most allowed. Choose another opponent.` : undefined,
   CHALLENGE_INBOX_FULL: ({ limit }) =>
     typeof limit === 'number' ? `This Summoner already has ${limit === 1 ? '1 challenge' : `${limit} challenges`} waiting for an answer, the most allowed. Try again later.` : undefined,
+  CARD_IN_USE: ({ reasons }) =>
+    Array.isArray(reasons)
+      ? reasons.flatMap((reason: unknown) => (typeof reason === 'string' && Object.hasOwn(cardUseReasons, reason) ? [cardUseReasons[reason]] : [])).join(' ') || undefined
+      : undefined,
 }
 
 const fieldMessages: Record<string, string> = {
@@ -74,6 +89,24 @@ const fieldMessages: Record<string, string> = {
   AVATAR_INVALID: 'Choose an avatar from the list.',
   DECK_NAME_ALREADY_USED: 'You already have a deck with this name.',
   DECK_NAME_TOO_LONG: 'Use at most 100 characters.',
+  CARD_NAME_TOO_LONG: 'Use at most 100 characters.',
+  CARD_DESCRIPTION_TOO_LONG: 'Use at most 300 characters.',
+  CARD_ATTACK_TOO_LOW: 'Enter an attack value of at least 1.',
+  CARD_DEFENSE_TOO_LOW: 'Enter a defense value of at least 1.',
+  CARD_POINTS_MISMATCH: 'Attack and defense must add up to the points for this rarity.',
+  CARD_FACTION_RARITY_MISMATCH: 'Choose a rarity allowed for this faction.',
+  CARD_IMAGE_NOT_FOUND: 'Check that all three image sizes exist at this path.',
+  CARD_IMAGE_FACTION_MISMATCH: 'Use the image folder for this faction.',
+  CARD_IMAGE_ALT_TOO_LONG: 'Use at most 255 characters.',
+  FACTION_NOT_FOUND: 'Choose an existing faction.',
+  RARITY_NOT_FOUND: 'Choose an existing rarity.',
+}
+
+/** Maps an API field error code to displayable feedback. */
+export function apiFieldMessage(code: string) {
+  if (Object.hasOwn(fieldMessages, code)) return fieldMessages[code]
+  if (Object.hasOwn(messages, code)) return messages[code]
+  return 'Check this value.'
 }
 
 /** Returns displayable field feedback for structured validation errors. */
@@ -83,8 +116,7 @@ export function apiFieldMessages(error: unknown): Record<string, string> {
     error.fieldErrors.flatMap((item: unknown) => {
       if (!item || typeof item !== 'object' || !('field' in item) || !('code' in item)) return []
       if (typeof item.field !== 'string' || typeof item.code !== 'string') return []
-      const message = Object.hasOwn(fieldMessages, item.code) ? fieldMessages[item.code] : 'Check this value.'
-      return [[item.field, message]]
+      return [[item.field, apiFieldMessage(item.code)]]
     }),
   )
 }

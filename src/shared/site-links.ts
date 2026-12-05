@@ -4,6 +4,12 @@ export interface SiteLink {
   label: string
 }
 
+/** Entry point of the backoffice app, on the same origin as Play. */
+export const backofficeHref = '/admin/'
+
+/** Shared account sign-in page for Play and the backoffice. */
+export const playLoginHref = '/play/login'
+
 /**
  * Links of the static site, in menu order. Single source for both menus:
  * the static pages get them at build time (vite.config.ts, partial "site-links"),

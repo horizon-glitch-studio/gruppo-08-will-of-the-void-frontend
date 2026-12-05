@@ -46,7 +46,7 @@ Every `/play` route needs login, except Account access.
 
 | Route | Data shown | Actions | Endpoints | Notes |
 | --- | --- | --- | --- | --- |
-| `/play/login` | – | log in with username or email | `POST /auth/login` | Errors: `INVALID_CREDENTIALS`. |
+| `/play/login` | – | log in with username or email | `POST /auth/login`, `GET /users/me` | The current profile determines access. Accounts with role `ADMIN` continue to the requested backoffice page or `/admin/`. Errors: `INVALID_CREDENTIALS`. |
 | `/play/register` | – | create account; time zone read from the browser (`UTC` becomes `Etc/UTC`: the backend accepts only names with a region); optional invite code | `POST /auth/register` | Errors: `USERNAME_ALREADY_USED`, `EMAIL_ALREADY_USED`, `INVITE_CODE_INVALID`, `fieldErrors`. Starter deck and registration bonus are given by the server. |
 | `/play/forgot-password` | – | ask for a reset link | `POST /auth/forgot-password` | Always 202: same message whether the email exists or not. |
 | `/play/reset-password?token=` | – | choose a new password | `POST /auth/reset-password` | Email link: `{APP_FRONTEND_URL}/reset-password?token=`, where `APP_FRONTEND_URL` ends with `/play`. |
@@ -74,7 +74,8 @@ Every `/play` route needs login, except Account access.
 | --- | --- | --- | --- | --- |
 | `/play/ship` | menu: Cards, Decks, Trades; trades waiting for an answer as a badge | open a section | `GET /trades?direction=incoming&status=PENDING&size=1` (`totalItems`) | Area menu (`AreaMenu`). |
 | `/play/ship/cards` | collection: card, quantity, `expiresAt` (Wanderer time left); **Archive** tab: departed Wanderers with departure date | search by name, filter by faction and rarity, sort by faction (default), arrival, rarity or copies; switch tab | `GET /users/me/collection` (every page), `GET /users/me/archive`, `GET /game-data` | The Cards tab loads the whole collection once, then searches, filters, sorts and paginates in the browser. Only `availableInDeck` goes to the backend, which decides which cards are playable. Every choice is in the URL (`?q=`, `factionId`, `rarityId`, `sort`, `page`, `tab=archive`) so a view can be linked. The Archive is paginated by the backend. |
-| `/play/ship/cards/{cardId}` | card details, quantity, dates | – | `GET /users/me/collection/{cardId}` | |
+| `/play/ship/cards?tab=catalog` | active card catalog for `ADMIN`, the default Ship card tab for that role | search, filter, sort, open card details | `GET /cards` (every page), `GET /game-data` | `Owned cards` remains available to administrators. |
+| `/play/ship/cards/{cardId}` | card details, with quantity and dates for owned cards | – | `GET /users/me/collection/{cardId}`, `GET /cards/{cardId}` in the admin catalog | `?tab=catalog` selects catalog details for `ADMIN`. |
 | `/play/ship/decks` | decks: name, status, `totalCards`, `isDefenseDeck`, `validationErrors` | set or remove defense deck, delete | `GET /users/me/decks`, `PUT`/`DELETE /users/me/decks/{deckId}/defense`, `DELETE /users/me/decks/{deckId}` | Max 20 decks (`DECK_LIMIT_REACHED`). `DEFENSE_DECK_INVALID` if the deck is not `VALID`. |
 | `/play/ship/decks/new`, `/play/ship/decks/{deckId}` | deck editor: cards in deck, collection to add from, live status | save, validate while editing | `POST /users/me/decks`, `GET`/`PUT /users/me/decks/{deckId}`, `POST /users/me/decks/validate`, `GET /users/me/collection?availableInDeck=true` | Invalid decks can be saved as drafts. `validationErrors` gives code, limit and actual value per rule. |
 | `/play/ship/trades` | trades, pending first in each page: other player with avatar, cards on each side, status, time left before `expiresAt` | accept, reject, cancel | `GET /trades?direction=&status=`, `POST /trades/{id}/accept`, `/reject`, `/cancel` | `TRADE_FAILED`, `TRADE_MIN_COLLECTION`, `TRADE_NOT_PENDING` (status in `details.status`), `EMAIL_NOT_VERIFIED`. |
@@ -109,15 +110,16 @@ Every `/play` route needs login, except Account access.
 
 ## 5. Backoffice `/admin`
 
-The contract has no backoffice routes yet. The backend reserves `/api/v1/backoffice/**` for the `ADMIN` role. The brief requires at least the card catalog.
+The backoffice uses the Play account API and verifies the session through `GET /users/me` before rendering protected routes. The backend reserves `/api/v1/backoffice/**` for the `ADMIN` role. See the [backend backoffice contract](https://github.com/horizon-glitch-studio/gruppo-08-will-of-the-void-backend/blob/main/api-contract-draft/07-backoffice.md).
 
 | Route | Data shown | Actions | Endpoints | Notes |
 | --- | --- | --- | --- | --- |
-| `/admin/login` | – | log in | `POST /auth/login` | Check `player.role === "ADMIN"`. |
-| `/admin/cards` | all cards, active and inactive | search, filter, deactivate | **gap** (G6) | Required by the brief. |
-| `/admin/cards/new`, `/admin/cards/{cardId}` | card form with live checks: ATK and DEF at least 1, ATK + DEF equal to the rarity points, faction balance | create, edit, upload image | **gap** (G6) | Card rules in CARD-08. |
-| `/admin/packs` | pack types, slots, odds | edit | **gap** (G6) | |
-| `/admin/events` | events: dates, event pack, Wanderer cards | create, edit | **gap** (G6) | One active event at a time (PACK-03). |
+| `/admin/login` | – | open the backoffice | `GET /users/me` when a session exists | Legacy URL. The backoffice sends guests to `/play/login`. |
+| `/admin` | active and inactive card counts, links to administration tools | open a section | `GET /backoffice/cards` | Counts come from the API pagination metadata. |
+| `/admin/cards` | all cards, active and inactive; ATK share and faction balance | search, filter, sort, open an editor | `GET /backoffice/cards`, `GET /backoffice/factions/{id}/balance`, `GET /game-data` | |
+| `/admin/cards/new`, `/admin/cards/{cardId}` | live card preview and server validation | create, edit, activate, deactivate | `GET /backoffice/cards/{id}`, `POST /backoffice/cards`, `PUT /backoffice/cards/{id}`, `POST /backoffice/cards/validate`, `PUT`/`DELETE /backoffice/cards/{id}/active` | Artwork comes from existing backend assets. Faction and rarity are fixed after creation. |
+| `/admin/packs` | packs on sale, prices, drop rates, guarantees and event cards | review the current shop | `GET /packs` | Read-only. Event scheduling and editing are covered by G6. |
+| `/admin/shards` | recipient and amount, updated Shard balance | look up a Summoner and confirm a grant | `GET /users/{username}`, `POST /backoffice/players/{username}/shards` | Credits are recorded in the Summoner's transaction history. |
 
 ## 6. Gaps for the API contract
 
@@ -125,7 +127,7 @@ The contract has no backoffice routes yet. The backend reserves `/api/v1/backoff
 - **G3 Pending challenges.** Partly solved: `GET /users/me` has `pendingChallengesReceived` (count). There is still no way to list only the received ones. Proposal: `GET /users/me/battles?status=PENDING&direction=incoming|outgoing`.
 - **G4 Opponent list.** Define the entry fields (opponent id, username, avatar, trophies, Orbit, already attacked), whether `refresh` takes `mode`, and the seconds left before the next refresh.
 - **G5 Avatars.** Solved: `GET /avatars`, public, gives `key` and `imageUrl` of each preset avatar; `PATCH /users/me` sets `avatar` with a key, removes it with `null`, leaves it as it is when the field is missing.
-- **G6 Backoffice.** No routes yet. At least card catalog CRUD with the CARD-08 checks (brief requirement), card image upload, pack types and events.
+- **G6 Event pack management.** Scheduling, editing and cancelling event packs depend on the backend's `/backoffice/event-packs` routes. Artwork is served as backend assets, and the standard pack follows the game rules.
 - **G7 Result and replay.** Define the response of `GET /battles/{id}`, `/result` and `/replay`: participants, decks, every clash and round with cards, ATK, effective ATK, DEF before and after, advantage, Energy gained; final Energy, outcome, Trophy change; the error when a replay is past 90 days.
 - **G8 Leaderboard.** The API returns position, username, avatar, Trophies and Orbit per entry. A dedicated lookup is still needed for the current Summoner’s position outside the loaded page.
 - **G9 Season.** Define the fields of `GET /seasons/current` (number, start, end).
