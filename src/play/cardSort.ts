@@ -1,3 +1,4 @@
+import type { Card } from '@/shared/api/cards'
 import type { CollectionItem } from './api/collection'
 
 /** Orders of the owned cards (Cards and the deck editor). Catalog order when none is chosen. */
@@ -21,7 +22,7 @@ export function toCardSort(value: string | null): CardSort {
  * Catalog order: faction (Lava, Electro, Radio, Ice, Metal, Matte, Gem, Noble Gas: the order of their ids),
  * then from the rarest rarity (higher sortOrder) to the most common, then name.
  */
-function catalogOrder(a: CollectionItem, b: CollectionItem) {
+export function catalogOrder(a: { card: Card }, b: { card: Card }) {
   return a.card.faction.id - b.card.faction.id || b.card.rarity.sortOrder - a.card.rarity.sortOrder || a.card.name.localeCompare(b.card.name)
 }
 
@@ -38,4 +39,10 @@ export function sortCards(items: CollectionItem[], sort: CardSort) {
     copies: (a: CollectionItem, b: CollectionItem) => b.quantity - a.quantity,
   }[sort]
   return [...items].sort((a, b) => order(a, b) || catalogOrder(a, b))
+}
+
+/** Cover of a deck: the chosen card when it is still in the deck, else the rarest card (higher sortOrder), the lowest id on a tie. None for an empty deck. */
+export function deckCover(cards: { card: Card }[], coverCardId: number | null): Card | undefined {
+  const chosen = cards.find(({ card }) => card.id === coverCardId)
+  return (chosen ?? [...cards].sort((a, b) => b.card.rarity.sortOrder - a.card.rarity.sortOrder || a.card.id - b.card.id)[0])?.card
 }

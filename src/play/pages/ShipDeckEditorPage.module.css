@@ -1,11 +1,38 @@
 /*
- * Deck editor: name, then the collection and the deck.
+ * Deck editor: cover, name and cover choice, then the collection and the deck.
  * Wide screens (64rem): collection on the left; Save and the deck panel on the right, sticky under the top bar, as tall as the screen.
  * Small screens: the collection takes the page, the deck opens in a drawer from a bar fixed at the bottom.
  */
 
+/* Cover on the left, in the proportions of a card (2:3): at 7.5rem wide it is as tall as the name and cover fields beside it, and grows with them with large text. Hidden where the fields would get too narrow (rem: earlier with large text) */
 .name {
+  container-type: inline-size;
+  display: flex;
+  gap: var(--space-s);
   max-inline-size: 32rem;
+}
+
+.name > :last-child {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.name > .cover {
+  flex: none;
+  inline-size: 7.5rem;
+  block-size: auto;
+  aspect-ratio: 2 / 3;
+}
+
+/* The skeleton of the cover: the fill of the image placeholders (Loading.module.css) in the same box */
+.name > .cover[data-skeleton] {
+  background: var(--color-skeleton-surface);
+}
+
+@container (width < 24rem) {
+  .name > .cover {
+    display: none;
+  }
 }
 
 .layout {
@@ -78,9 +105,9 @@
   outline-offset: 4px;
 }
 
-/* A card already in the deck: a glow in the Ship color (tight and wide, as the logo glow), and the count under it */
+/* A card already in the deck: a glow in the Ship color (tight, medium and wide), and the count under it */
 .pick[data-in-deck] .pickCard {
-  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--color-ship) 90%, transparent)) drop-shadow(0 0 6px color-mix(in srgb, var(--color-ship) 50%, transparent));
+  filter: drop-shadow(0 0 2px var(--color-ship)) drop-shadow(0 0 4px color-mix(in srgb, var(--color-ship) 60%, transparent)) drop-shadow(0 0 6px color-mix(in srgb, var(--color-ship) 30%, transparent));
 }
 
 /* The art zooms on hover, as in Cards, only where a click adds a copy */

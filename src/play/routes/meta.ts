@@ -53,7 +53,7 @@ export const meta = {
   deckNew: { title: 'New deck', parent: decks, hideNav: true },
   deckEditor: { title: 'Edit deck', parent: decks, hideNav: true },
   trades,
-  tradeNew: { title: 'New trade', parent: trades },
+  tradeNew: { title: 'New trade', parent: trades, hideNav: true },
   trade: { title: 'Trade', parent: trades },
   arena,
   fight,

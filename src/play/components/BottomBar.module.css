@@ -17,6 +17,21 @@
   border-image: linear-gradient(var(--_tone) 0 var(--border-width), var(--color-surface-raised) 0) fill 0 / 0 / 0 100vw var(--space-xs);
 }
 
+/*
+ * Short pages (for example a deck editor search with no results): the bar still sits at the bottom of the screen.
+ * main takes the free height of the layout and is a column: every box between main and the bar grows with it as a column, and the bar goes to the end.
+ * In :where(), with no specificity: a box with its own display (the hidden placeholder of a skeleton, a grid) keeps it.
+ */
+:where(:global(main) :has(.bar)) {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.bar {
+  margin-block-start: auto;
+}
+
 .bar[data-tone='shop'] {
   --_tone: var(--color-shop);
 }

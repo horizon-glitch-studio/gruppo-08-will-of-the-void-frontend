@@ -10,6 +10,8 @@ export interface CardQuantity {
 interface DeckDraft {
   name: string
   cards: CardQuantity[]
+  /** Card of the deck chosen as cover, or null for the default one (see deckCover). */
+  coverCardId: number | null
 }
 
 /** Status of a deck: only a VALID deck can be played. */
@@ -26,6 +28,8 @@ export interface Deck extends Validation {
   name: string
   cards: { card: Card; quantity: number }[]
   isDefenseDeck: boolean
+  /** Card chosen as cover. The server sets it back to null when that card leaves the deck. */
+  coverCardId: number | null
   updatedAt: string
 }
 

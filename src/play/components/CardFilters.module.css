@@ -1,13 +1,12 @@
 /*
  * Sort and filters in one box, as the boxes of the battle screens: surface, thin border, small radius.
- * Wide screens: every field in one wrapping row (the two inner groups add no box: display contents), no Filters button.
- * Phones: the sort and the Filters button on the first line, the rest below when the button opens it.
+ * Collapsed (phones, and always with compact): the sort and the Filters button on the first line, the rest below when the button opens it.
+ * Wide screens without compact: every field in one wrapping row (the two inner groups add no box: display contents), no Filters button.
  */
 
 .box {
   display: flex;
-  flex-wrap: wrap;
-  align-items: end;
+  flex-direction: column;
   gap: var(--space-s) var(--space-m);
   padding: var(--space-s);
   border: 1px solid var(--color-border);
@@ -15,9 +14,13 @@
   background: var(--color-surface);
 }
 
-.top,
-.panel {
-  display: contents;
+/* Sort on the left, Filters on the right; the button goes under the sort when they do not fit */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: var(--space-s);
 }
 
 .box :global(.column) {
@@ -26,7 +29,22 @@
 }
 
 .toggle {
+  display: inline-block;
+}
+
+.panel {
   display: none;
+}
+
+.panel[data-open] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-s) var(--space-m);
+}
+
+.panel :global(.column) {
+  max-inline-size: none;
 }
 
 .switch {
@@ -37,44 +55,29 @@
 }
 
 .clear {
-  align-self: end;
+  align-self: start;
 }
 
-@media (width < 40rem) {
-  .box {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  /* Sort on the left, Filters on the right; the button goes under the sort when they do not fit */
-  .top {
-    display: flex;
+@media (width >= 40rem) {
+  .box:not([data-compact]) {
+    flex-direction: row;
     flex-wrap: wrap;
-    justify-content: space-between;
     align-items: end;
-    gap: var(--space-s);
   }
 
-  .toggle {
-    display: inline-block;
+  .box:not([data-compact]) :is(.top, .panel) {
+    display: contents;
   }
 
-  .panel {
+  .box:not([data-compact]) .toggle {
     display: none;
   }
 
-  .panel[data-open] {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    gap: var(--space-s) var(--space-m);
+  .box:not([data-compact]) .panel :global(.column) {
+    max-inline-size: 16rem;
   }
 
-  .panel :global(.column) {
-    max-inline-size: none;
-  }
-
-  .clear {
-    align-self: start;
+  .box:not([data-compact]) .clear {
+    align-self: end;
   }
 }

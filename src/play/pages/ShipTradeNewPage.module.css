@@ -1,0 +1,171 @@
+/*
+ * New trade: the Summoner name, then the cards of both sides and the summary with Send.
+ * Wide screens (64rem): the cards on the left; Send and the summary on the right, sticky under the top bar, as in the deck editor.
+ * Small screens: the cards take the page, the summary opens in a drawer from a bar fixed at the bottom (no bottom navigation: hideNav).
+ */
+
+/* The Summoner chosen and Change Summoner on one line, the button under the name when they do not fit */
+.recipient {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-s);
+}
+
+/*
+ * Summoner name and Find: the label, input and error of the field are rows of the grid (its box is display: contents), Find sits on the row of the input.
+ * An error under the input adds a row below, so Find does not move.
+ */
+.find {
+  display: grid;
+  grid-template-columns: minmax(0, 20rem) auto;
+  justify-content: start;
+  align-items: center;
+  gap: var(--space-2xs) var(--space-s);
+}
+
+.find > :global(.column) {
+  display: contents;
+}
+
+.find > :global(.column) > * {
+  grid-column: 1;
+}
+
+.find > :last-child {
+  grid-row: 2;
+  grid-column: 2;
+}
+
+.with {
+  margin: 0;
+  font-size: var(--text-h4);
+}
+
+.layout {
+  display: grid;
+  gap: var(--space-l);
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* The two sides open and close as the FAQ items of the static pages (site.css) */
+.section {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+}
+
+.section > summary {
+  padding: var(--space-xs) var(--space-s);
+  min-block-size: 2.75rem;
+  font-size: var(--text-h4);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+/* Title and the badge of the cards chosen, on the line of the open/closed marker */
+.summaryLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.section[open] > summary {
+  border-block-end: 1px solid var(--color-border);
+}
+
+.sectionBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding: var(--space-s);
+}
+
+/* As the switch of the card filters (CardFilters.module.css) */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-block-size: 2.75rem;
+}
+
+.summaryTitle {
+  margin: 0;
+  font-size: var(--text-base);
+}
+
+/* Drawer of the trade on small screens, as wide as the deck drawer of the editor */
+.drawer {
+  width: min(26rem, 100vw - var(--space-l));
+}
+
+/* ---------- Small screens: bar at the bottom, summary in the drawer ---------- */
+
+.side {
+  display: none;
+}
+
+/*
+ * One line: the buttons at the end, the counts centered in the space left of them (auto margins).
+ * Wrapped: each line centered, the counts by their auto margins, the buttons by justify-content. Two classes: BottomBar sets the rest of the bar
+ */
+.page > .bar {
+  justify-content: center;
+}
+
+.barStatus {
+  margin: 0 auto;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* View and Send wrap together; centered when they wrap one under the other too */
+.barActions {
+  justify-content: center;
+}
+
+/* ---------- Wide screens: summary beside the cards ---------- */
+
+@media (width >= 64rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    align-items: start;
+  }
+
+  /* Send and the summary: sticky under the top bar, together at most as tall as the screen below it */
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    position: sticky;
+    inset-block-start: calc(var(--header-height) + var(--space-s));
+    max-block-size: calc(100dvh - var(--header-height) - var(--space-s) - var(--space-m));
+  }
+
+  .side > :global(.button) {
+    align-self: end;
+  }
+
+  /* The summary scrolls inside the panel when it is taller than the space left by Send */
+  .panel {
+    min-block-size: 0;
+  }
+
+  .panel :global(.panel-shape),
+  .panel :global(.panel-content) {
+    max-block-size: 100%;
+  }
+
+  .panel :global(.panel-content) {
+    overflow-y: auto;
+  }
+
+  /* Two classes: more specific than the display of BottomBar, whatever the order of the stylesheets */
+  .page > .bar {
+    display: none;
+  }
+}

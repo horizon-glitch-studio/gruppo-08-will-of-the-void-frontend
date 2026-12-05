@@ -42,6 +42,7 @@
 }
 
 .list > li {
+  container-type: inline-size;
   display: grid;
 }
 
@@ -51,10 +52,57 @@
   display: grid;
 }
 
+/*
+ * Cover on the left, as in the area menu, fading toward the text.
+ * It is placed on the frame (.panel-shape), not on the content, and drawn like the fill of the panel (panel.css, ::before):
+ * inset by the border and clipped by the same outline, so its left side and cut corners stop exactly at the inner edge of the border.
+ * The cut corners on its right side fall where the mask has already faded it out.
+ * --_cover-out: how far the frame is from the content on the left (the cut and the padding, less the border). The text starts --space-s after the cover.
+ */
+.deck {
+  --_cover-width: clamp(3rem, 25cqi, 7rem);
+  --_cover-out: calc(var(--_cut) + var(--_padding) - var(--_border));
+}
+
 .deck > :global(.panel-shape) > :global(.panel-content) {
   display: flex;
+  position: static;
   flex-direction: column;
   gap: var(--space-xs);
+  padding-inline-start: calc(var(--_cover-width) - var(--_cover-out) + var(--space-s));
+}
+
+.cover {
+  position: absolute;
+  inset-block: var(--_border);
+  inset-inline-start: var(--_border);
+  inline-size: var(--_cover-width);
+  overflow: hidden;
+  clip-path: var(--_outline);
+  mask-image: linear-gradient(to right, black 45%, transparent);
+}
+
+/* The skeleton of the cover: the fill of the image placeholders (Loading.module.css), faded as the image */
+.cover[data-skeleton] {
+  background: var(--color-skeleton-surface);
+}
+
+.cover img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* Narrow panels (rem: earlier with large text): no cover, the text takes the whole width */
+@container (width < 20rem) {
+  .cover {
+    display: none;
+  }
+
+  .deck > :global(.panel-shape) > :global(.panel-content) {
+    padding-inline-start: 0;
+  }
 }
 
 .head {

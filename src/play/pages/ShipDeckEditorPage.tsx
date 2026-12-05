@@ -13,11 +13,12 @@ import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { collectionService } from '../api/collection'
 import { decksService, type DeckStatus, type Validation } from '../api/decks'
-import { sortCards } from '../cardSort'
+import { deckCover, sortCards } from '../cardSort'
 import { BottomBar } from '../components/BottomBar'
 import { CardFilters, type CardFilterValues } from '../components/CardFilters'
+import { CardThumb } from '../components/CardThumb'
 import { CopyStepper } from '../components/CopyStepper'
-import { CardRows, DeckPanel, type Counter, type DeckPanelProps, type Row } from '../components/DeckPanel'
+import { CardRows, CoverSelect, DeckPanel, type Counter, type DeckPanelProps, type Row } from '../components/DeckPanel'
 import { DeckStatusIcon } from '../components/DeckStatusIcon'
 import { UnsavedChangesModal } from '../components/UnsavedChangesModal'
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges'
@@ -48,7 +49,7 @@ export function ShipDeckEditorPage() {
 
   return (
     <section>
-      <Skeleton loading={status === 'loading'} label="Loading the deck editor…" fallback={<ShipDeckEditorSkeleton showImages={showImages} />}>
+      <Skeleton loading={status === 'loading'} label="Loading the deck editor…" fallback={<ShipDeckEditorSkeleton showImages={showImages} cover={deckId !== undefined} />}>
         {/* A deck that does not exist gives a "could not be found" message */}
         {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
 
@@ -85,6 +86,9 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
   // Cards in the deck: card id -> copies.
   const initial = useMemo(() => Object.fromEntries((deck?.cards ?? []).map(({ card, quantity }) => [card.id, quantity])), [deck])
   const [quantities, setQuantities] = useState<Record<number, number>>(initial)
+  // Chosen cover. A card that leaves the deck stops being the cover, as on the server
+  const [chosenCover, setChosenCover] = useState(deck?.coverCardId ?? null)
+  const coverCardId = chosenCover !== null && quantities[chosenCover] ? chosenCover : null
   // Sort and filters of the collection, kept in the editor only (the URL keeps the deck)
   const [filters, setFilters] = useState<CardFilterValues>({ sort: 'catalog', rarityId: '', factionId: '', search: '' })
   const [checked, setChecked] = useState<{ cards: { cardId: number; quantity: number }[]; result?: Validation }>()
@@ -108,7 +112,7 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
 
   // Unsaved changes: leaving the page asks first, closing the tab gets the browser warning.
   const sameCards = (a: Record<number, number>, b: Record<number, number>) => Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([id, copies]) => b[Number(id)] === copies)
-  const dirty = name.trim() !== (deck?.name ?? '') || !sameCards(quantities, initial)
+  const dirty = name.trim() !== (deck?.name ?? '') || !sameCards(quantities, initial) || coverCardId !== (deck?.coverCardId ?? null)
   const leave = useUnsavedChanges(dirty)
 
   // Card details by id. Cards of a saved deck that can no longer be played (for example a Wanderer that left)
@@ -196,6 +200,8 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
     filters.sort,
   ).map((item) => rowFor(item.card))
 
+  const cover = deckCover(deckRows, coverCardId)
+
   function setCopies(cardId: number, copies: number) {
     setQuantities((previous) => {
       const next = { ...previous }
@@ -206,7 +212,7 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
   }
 
   const save = useApiAction(async () => {
-    const draft = { name: name.trim(), cards }
+    const draft = { name: name.trim(), cards, coverCardId }
     if (deck) await decksService.update(deck.id, draft)
     else await decksService.create(draft)
     leave.markSaved()
@@ -241,9 +247,13 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
 
   return (
     <form className={`column gap-m ${styles.editor}`} onSubmit={submit}>
-      {/* The API accepts at most 100 characters */}
+      {/* Cover beside the name and its choice, when the deck has cards. The API accepts at most 100 characters for the name */}
       <div className={styles.name}>
-        <Field label="Deck name" name="name" value={name} maxLength={100} onChange={(event) => setName(event.target.value)} required error={save.fieldErrors.name} />
+        {cover && <CardThumb card={cover} className={styles.cover} />}
+        <div className="column gap-s">
+          <Field label="Deck name" name="name" value={name} maxLength={100} onChange={(event) => setName(event.target.value)} required error={save.fieldErrors.name} />
+          <CoverSelect rows={deckRows} value={coverCardId} onChange={setChosenCover} />
+        </div>
       </div>
       {save.errorMessage && <ErrorBox message={save.errorMessage} />}
 
@@ -254,7 +264,7 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
             Add from collection
           </h2>
           {/* Only playable cards are listed here, so no "Only cards I can play" switch */}
-          <CardFilters values={filters} onChange={(changes) => setFilters((previous) => ({ ...previous, ...changes }))} factions={gameData.factions} rarities={gameData.rarities} />
+          <CardFilters values={filters} onChange={(changes) => setFilters((previous) => ({ ...previous, ...changes }))} factions={gameData.factions} rarities={gameData.rarities} compact />
           <fieldset className={styles.view}>
             <legend className="visually-hidden">Show the collection as</legend>
             <Button tone="ship" variant={showImages ? 'primary' : 'secondary'} aria-pressed={showImages} onClick={() => changeView(true)} icon={<CardsIcon size={18} weight="bold" />}>

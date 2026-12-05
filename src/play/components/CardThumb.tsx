@@ -2,8 +2,8 @@ import { cardImage } from '@/shared/api/card-images'
 import type { Card } from '@/shared/api/cards'
 import styles from './CardThumb.module.css'
 
-/** Small square crop of the card art, for rows of cards. Decorative: the name is always written next to it. */
-export function CardThumb({ card }: { card: Card }) {
+/** Crop of the card art: small and square for rows of cards, or another size given by className. Decorative: the name is always written next to it. */
+export function CardThumb({ card, className }: { card: Card; className?: string }) {
   const image = cardImage(card.imageUrl)
-  return <span className={styles.thumb}>{image && <img src={image.src} srcSet={image.srcSet} sizes="3rem" alt="" loading="lazy" decoding="async" />}</span>
+  return <span className={className ? `${styles.thumb} ${className}` : styles.thumb}>{image && <img src={image.src} srcSet={image.srcSet} sizes="3rem" alt="" loading="lazy" decoding="async" />}</span>
 }

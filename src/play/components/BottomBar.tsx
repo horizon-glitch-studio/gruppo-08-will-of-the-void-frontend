@@ -11,8 +11,9 @@ interface BottomBarProps {
 }
 
 /**
- * Bar at the bottom of the screen for the actions of a screen without bottom navigation (hideNav in routes/meta.ts): deck editor, replay.
- * Sticky: put it last in the page, so it stays in view while the page scrolls and ends with it. Its content is a wrapping row.
+ * Bar at the bottom of the screen for the actions of a screen without bottom navigation (hideNav in routes/meta.ts): deck editor, new trade, replay.
+ * Sticky: put it last in the page, so it stays in view while the page scrolls and ends with it. On a short page it still sits at the bottom of the screen.
+ * Its content is a wrapping row.
  */
 export function BottomBar({ tone, className, children }: BottomBarProps) {
   return (

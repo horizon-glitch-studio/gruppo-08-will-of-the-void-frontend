@@ -1,0 +1,65 @@
+/* Cards of a new trade: the filters of one side and the card rows, as the rows of the deck editor (DeckPanel.module.css) */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s) var(--space-m);
+}
+
+.filters > :global(.column) {
+  flex: 1 1 10rem;
+  max-inline-size: 16rem;
+}
+
+.rows {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-xs);
+  padding-block: var(--space-3xs);
+  border-block-end: 1px solid color-mix(in oklch, var(--color-ship) 25%, transparent);
+}
+
+/* A card chosen for the trade: the light Ship tint of the cards in the deck */
+.row[data-picked] {
+  background: color-mix(in srgb, var(--color-ship) 15%, transparent);
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+  min-inline-size: 0;
+}
+
+.rowName {
+  font-weight: var(--weight-bold);
+  overflow-wrap: break-word;
+}
+
+.rowMeta {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Narrow lists (phones, the drawer): − + under the name, so the name keeps its width */
+@container (width < 22rem) {
+  .row {
+    grid-template-columns: 3rem minmax(0, 1fr);
+    padding-block-end: var(--space-2xs);
+  }
+
+  .row > :last-child {
+    grid-column: 2;
+  }
+}
