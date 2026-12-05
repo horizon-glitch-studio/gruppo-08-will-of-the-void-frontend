@@ -22,7 +22,7 @@ export function toCardSort(value: string | null): CardSort {
  * Catalog order: faction (Lava, Electro, Radio, Ice, Metal, Matte, Gem, Noble Gas: the order of their ids),
  * then from the rarest rarity (higher sortOrder) to the most common, then name.
  */
-function catalogOrder(a: CollectionItem, b: CollectionItem) {
+export function catalogOrder(a: { card: Card }, b: { card: Card }) {
   return a.card.faction.id - b.card.faction.id || b.card.rarity.sortOrder - a.card.rarity.sortOrder || a.card.name.localeCompare(b.card.name)
 }
 
