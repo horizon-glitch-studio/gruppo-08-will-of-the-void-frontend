@@ -77,16 +77,11 @@
   }
 }
 
+/* Avatar placeholder while the replay loads, as large as the avatar */
 .avatar {
-  display: grid;
-  place-items: center;
   flex: none;
   inline-size: 2.5rem;
   aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--color-surface-raised);
-  color: var(--color-text);
-  font-weight: var(--weight-bold);
 }
 
 .info {

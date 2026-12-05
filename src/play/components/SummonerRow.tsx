@@ -1,31 +1,24 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router'
-import { SkeletonBlock, SkeletonList, SkeletonText } from '@/shared/components/Loading'
-import { useBackToHere } from '../hooks/usePageMeta'
-import { paths } from '../routes/paths'
+import { SkeletonBlock, SkeletonList } from '@/shared/components/Loading'
+import { SummonerName, SummonerNameSkeleton } from './SummonerName'
 import styles from './SummonerRow.module.css'
 
 /** Props of {@link SummonerRow}. */
 interface SummonerRowProps {
   username: string
-  /** One line under the name, for example the Trophies or a date. */
+  /** Avatar key, null without one. Left out where the data does not carry it: it comes from the public profile. */
+  avatar?: string | null
+  /** Lines under the name, for example the Trophies or a date. */
   detail?: ReactNode
   /** Buttons on the right, under the name on narrow screens. */
   actions?: ReactNode
 }
 
-/** A Summoner in a list (friends, requests, search results): the name links to the public profile, whose back link returns here. */
-export function SummonerRow({ username, detail, actions }: SummonerRowProps) {
-  const backHere = useBackToHere()
-
+/** A Summoner in a list (friends, requests, search results): avatar, the name linking to the public profile, the detail and the actions. */
+export function SummonerRow({ username, avatar, detail, actions }: SummonerRowProps) {
   return (
     <div className={styles.row}>
-      <div className={styles.text}>
-        <Link to={paths.summoner(username)} state={backHere} className={styles.name}>
-          {username}
-        </Link>
-        {detail && <span className={styles.detail}>{detail}</span>}
-      </div>
+      <SummonerName username={username} avatar={avatar} detail={detail} className={styles.identity} />
       {actions && <div className={styles.actions}>{actions}</div>}
     </div>
   )
@@ -40,15 +33,12 @@ export function SummonerRows({ label, children }: { label?: string; children: Re
   )
 }
 
-/** Placeholder of a list of SummonerRow: name, detail and the real button labels. */
+/** Placeholder of a list of SummonerRow: avatar, name, detail and the real button labels. */
 export function SummonerRowsSkeleton({ count = 3, actions = [] }: { count?: number; actions?: string[] }) {
   return (
     <SkeletonList count={count} className={styles.rows}>
       <div className={styles.row}>
-        <div className={styles.text}>
-          <SkeletonText as="span" className={styles.name} width="8rem" />
-          <SkeletonText as="span" className={styles.detail} width="10rem" />
-        </div>
+        <SummonerNameSkeleton className={styles.identity} />
         {actions.length > 0 && (
           <div className={styles.actions}>
             {actions.map((action) => (

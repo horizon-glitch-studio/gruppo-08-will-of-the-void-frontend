@@ -15,6 +15,7 @@ import { tradesService } from '../api/trades'
 import { catalogOrder } from '../cardSort'
 import { ApiErrorBox } from '../components/ApiErrorBox'
 import { BottomBar } from '../components/BottomBar'
+import { SummonerName } from '../components/SummonerName'
 import { TradeCardRows, TradeFilters, type TradeFilterValues, type TradeRow } from '../components/TradeCards'
 import { UnsavedChangesModal } from '../components/UnsavedChangesModal'
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges'
@@ -128,9 +129,10 @@ export function ShipTradeNewPage() {
     <div className={`column gap-m ${styles.page}`}>
       {recipient ? (
         <div className={styles.recipient}>
-          <p className={styles.with}>
-            Trade with <strong>{recipient.username}</strong>
-          </p>
+          <div className={styles.with}>
+            <span>Trade with</span>
+            <SummonerName username={recipient.username} />
+          </div>
           <Button tone="ship" onClick={changeRecipient}>
             Change Summoner
           </Button>

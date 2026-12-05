@@ -11,6 +11,7 @@ import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { communityService } from '../api/community'
 import { paths } from '../routes/paths'
+import { Avatar } from './Avatar'
 import { Notifications } from './Notifications'
 import styles from './AccountMenu.module.css'
 
@@ -27,7 +28,7 @@ const accountLinks: { to: string; label: string; Icon: Icon; end?: boolean }[] =
 ]
 
 /**
- * Right drawer: account links with icons (Friends with the requests waiting for an answer), notifications and log out.
+ * Right drawer: your avatar and name, account links with icons (Friends with the requests waiting for an answer), notifications and log out.
  * unread: the unread count of the top bar, shown by the Notifications heading. onNotificationsChange: after a notification is read or deleted, so that count follows.
  * What it loads waits for the first opening and reloads at each one, so the drawer sends no request from every page.
  */
@@ -37,7 +38,18 @@ export function AccountMenu({ unread, onNotificationsChange }: { unread?: number
   const logout = useApiAction(authService.logout)
 
   return (
-    <Drawer id={ACCOUNT_MENU_ID} title={user.username} side="right" onToggle={(open) => open && setOpenings((count) => count + 1)}>
+    <Drawer
+      id={ACCOUNT_MENU_ID}
+      title={user.username}
+      side="right"
+      header={
+        <div className={styles.identity} aria-hidden="true">
+          <Avatar avatar={user.avatar} username={user.username} size="3.5rem" />
+          <span className={`h2 drawer-title ${styles.name}`}>{user.username}</span>
+        </div>
+      }
+      onToggle={(open) => open && setOpenings((count) => count + 1)}
+    >
       <div className="column gap-m">
         <nav aria-label="Account">
           <ul className={styles.links}>

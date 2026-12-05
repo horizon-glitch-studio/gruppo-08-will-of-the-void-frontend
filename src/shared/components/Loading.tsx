@@ -116,16 +116,20 @@ export function SkeletonList({ count, className, itemClassName, children }: { co
 }
 
 /**
- * Placeholder of a list panel as the Arena ones (opponents, friends, challenges): name, a detail line, a deck field and the actions.
- * field: the real label of the deck field, when the panel has one. actions: the real button labels, side by side when more than one.
+ * Placeholder of a list panel as the Arena ones (opponents, friends, challenges): the Summoner, a deck field and the actions.
+ * summoner: the placeholder of the Summoner with avatar, where the screen has one (default: a name and a detail line). field: the real label of the deck field, when the panel has one. actions: the real button labels, side by side when more than one.
  */
-export function SkeletonEntry({ field, actions }: { field?: string; actions: string[] }) {
+export function SkeletonEntry({ summoner, field, actions }: { summoner?: ReactNode; field?: string; actions: string[] }) {
   const buttons = actions.map((action) => <SkeletonBlock key={action} shape="button" label={action} />)
   return (
     <SkeletonPanel>
       <div className="column gap-s">
-        <SkeletonText as="h3" className="h4" width="10rem" />
-        <SkeletonText width="12rem" />
+        {summoner ?? (
+          <>
+            <SkeletonText as="h3" className="h4" width="10rem" />
+            <SkeletonText width="12rem" />
+          </>
+        )}
         {field && <SkeletonField label={field} />}
         {buttons.length > 1 ? <div className="row gap-s">{buttons}</div> : buttons}
       </div>

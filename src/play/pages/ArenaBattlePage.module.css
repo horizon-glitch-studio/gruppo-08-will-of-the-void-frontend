@@ -20,8 +20,7 @@
 
 .outcome > p,
 .outcome h2,
-.box > *,
-.player p {
+.box > * {
   margin: 0;
 }
 
@@ -60,58 +59,10 @@
   color: var(--color-draw);
 }
 
-/* You on the left, the opponent on the right */
-.players {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-xs);
-  inline-size: min(100%, 36rem);
-}
-
-.player {
-  display: grid;
-  gap: var(--space-3xs);
-  justify-items: start;
-  text-align: start;
-}
-
-/* The opponent is mirrored: the bar fills from the outer edge */
-.player[data-side='opponent'] {
-  justify-items: end;
-  text-align: end;
-}
-
-.player[data-side='opponent'] .meter {
-  scale: -1 1;
-}
-
-.name {
-  max-inline-size: 100%;
-  font-weight: var(--weight-semibold);
-  overflow-wrap: break-word;
-}
-
-.energy {
-  font-size: clamp(2rem, 8vw, 3.4rem);
-  font-variant-numeric: tabular-nums;
-  font-weight: var(--weight-bold);
-  line-height: 1;
-}
-
-.meter {
-  inline-size: 100%;
-}
-
-.versus,
 .note,
 .facts dt {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
-}
-
-.versus {
-  font-weight: var(--weight-semibold);
 }
 
 /* End reason and reward: one box each, side by side, one under the other when they do not fit */

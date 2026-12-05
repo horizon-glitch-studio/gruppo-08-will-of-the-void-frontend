@@ -32,6 +32,8 @@ export interface CurrentUser extends PublicProfile {
   timezone: string
   inviteCode: string
   invitedBy: string | null
+  /** Avatar key of the Summoner in invitedBy, null when they have none or nobody invited this player. */
+  invitedByAvatar: string | null
   /** Challenges waiting for this player's answer. */
   pendingChallengesReceived: number
 }
@@ -52,7 +54,8 @@ const authenticated = true
 export const usersService = {
   getMe: (signal?: AbortSignal) => apiRequest<CurrentUser>('/users/me', { authenticated, signal }),
   getPublic: (username: string, signal?: AbortSignal) => apiRequest<PublicProfile>(`/users/${encodeURIComponent(username)}`, { signal }),
-  updateMe: (json: { avatar?: string; timezone?: string }) => apiRequest<CurrentUser>('/users/me', { authenticated, method: 'PATCH', json }),
+  /** avatar: a key, or null for no avatar; a field left out does not change. */
+  updateMe: (json: { avatar?: string | null; timezone?: string }) => apiRequest<CurrentUser>('/users/me', { authenticated, method: 'PATCH', json }),
   getSettings: (signal?: AbortSignal) => apiRequest<Settings>('/users/me/settings', { authenticated, signal }),
   updateSettings: (json: Partial<Settings>) => apiRequest<Settings>('/users/me/settings', { authenticated, method: 'PATCH', json }),
   changePassword: (currentPassword: string, newPassword: string) => apiRequest<void>('/users/me/password', { authenticated, method: 'PUT', json: { currentPassword, newPassword } }),

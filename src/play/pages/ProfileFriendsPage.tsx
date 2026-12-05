@@ -58,6 +58,7 @@ export function ProfileFriendsPage() {
                 <li key={request.friendshipId}>
                   <SummonerRow
                     username={request.username}
+                    avatar={request.avatar}
                     detail={`Sent ${formatDate(request.createdAt, user.timezone)}`}
                     actions={
                       <>
@@ -98,7 +99,8 @@ export function ProfileFriendsPage() {
                 <li key={friend.friendshipId}>
                   <SummonerRow
                     username={friend.username}
-                    detail={`${numbers.format(friend.trophies)} trophies · Friends since ${formatDate(friend.since, user.timezone)}`}
+                    avatar={friend.avatar}
+                    detail={`${numbers.format(friend.trophies)} Trophies · Friends since ${formatDate(friend.since, user.timezone)}`}
                     actions={
                       <Button disabled={answer.pending} onClick={() => setRemoving(friend)}>
                         Remove<span className="visually-hidden"> {friend.username}</span>
@@ -121,6 +123,7 @@ export function ProfileFriendsPage() {
                 <li key={request.friendshipId}>
                   <SummonerRow
                     username={request.username}
+                    avatar={request.avatar}
                     detail={`Sent ${formatDate(request.createdAt, user.timezone)}`}
                     actions={
                       <Button disabled={answer.pending} pending={pendingOn(request.friendshipId, 'cancel')} onClick={() => void answer.run(request.friendshipId, 'cancel')}>

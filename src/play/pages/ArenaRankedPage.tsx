@@ -13,6 +13,7 @@ import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { orbitName } from '@/shared/orbits'
 import { ArenaOpponentsSkeleton } from '../components/ArenaOpponentsSkeleton'
+import { SummonerName } from '../components/SummonerName'
 import { DeckSelect, NoValidDeck } from '../components/DeckSelect'
 import { BattleRecord } from '../components/SummonerProfile'
 import { useDeckParam, withDeck } from '../hooks/useDeckParam'
@@ -219,10 +220,7 @@ export function ArenaRankedPage() {
               <li key={entry.opponent.id}>
                 <Panel as="div" tone="arena">
                   <div className="column gap-s">
-                    <h3 className="h4">{entry.opponent.username}</h3>
-                    <p>
-                      {entry.trophies.toLocaleString('en-US')} Trophies · {orbitName(entry.orbit)}
-                    </p>
+                    <SummonerName username={entry.opponent.username} avatar={entry.avatar} heading="h3" detail={`${entry.trophies.toLocaleString('en-US')} Trophies · ${orbitName(entry.orbit)}`} />
                     <Button
                       tone="arena"
                       pending={attack.pendingArgs?.[0] === entry.opponent.id}

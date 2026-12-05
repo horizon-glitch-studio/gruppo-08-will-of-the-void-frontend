@@ -1,3 +1,15 @@
+/* Header: avatar and name. The name is the heading of the drawer for screen readers (Drawer title), so this copy is hidden from them */
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  min-inline-size: 0;
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
 /* Account links: icon, label and an optional badge, in rows as tall as a touch target */
 
 .links {

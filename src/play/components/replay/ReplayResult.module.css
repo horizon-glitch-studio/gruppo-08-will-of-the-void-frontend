@@ -1,5 +1,6 @@
 /* In the middle of the Arena, in place of the faction advantage: it fades in, growing a little */
 .result {
+  inline-size: min(100%, 28rem);
   padding: var(--space-s) var(--space-m);
   display: flex;
   flex-direction: column;
@@ -50,8 +51,4 @@
 .reason {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
-}
-
-.energy {
-  font-variant-numeric: tabular-nums;
 }

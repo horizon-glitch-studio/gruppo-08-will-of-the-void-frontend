@@ -1,6 +1,6 @@
 import { TrophyIcon } from '@phosphor-icons/react'
 import { useCallback, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { cardsService, type Economy } from '@/shared/api/cards'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Skeleton, SkeletonBlock, SkeletonPanel, SkeletonText } from '@/shared/components/Loading'
@@ -12,8 +12,7 @@ import { orbitName, type Orbit } from '@/shared/orbits'
 import { arenaService, type Season } from '../api/arena'
 import { mockArenaEnabled, mockLeaderboard, mockPage, mockSeason } from '../api/mock/arena'
 import { Pagination } from '../components/Pagination'
-import { useBackToHere } from '../hooks/usePageMeta'
-import { paths } from '../routes/paths'
+import { SummonerName, SummonerNameSkeleton } from '../components/SummonerName'
 import styles from './ArenaLeaderboardPage.module.css'
 
 /** Trophy range of each Orbit (backend season/Orbit.java) and its season reward in the economy block of /game-data. */
@@ -96,7 +95,6 @@ function seasonDates({ startsAt, endsAt }: Season) {
 }
 
 function Standings({ orbit, user }: { orbit?: Orbit; user: ReturnType<typeof useCurrentUser>['user'] }) {
-  const backHere = useBackToHere()
   const [page, setPage] = useState(0)
   const mockEntries = mockArenaEnabled ? mockLeaderboard(user, orbit) : undefined
   const load = useCallback(
@@ -122,17 +120,11 @@ function Standings({ orbit, user }: { orbit?: Orbit; user: ReturnType<typeof use
                 <table aria-labelledby="standings-title">
                   <StandingsHeader />
                   <tbody>
-                    {data.items.map(({ id, position, username, trophies, orbit: entryOrbit }) => (
+                    {data.items.map(({ id, position, username, avatar, trophies, orbit: entryOrbit }) => (
                       <tr key={id} data-current={id === user.id || undefined}>
                         <td className={styles.rank}>{numbers.format(position)}</td>
                         <th scope="row">
-                          <Link to={id === user.id ? paths.profile : paths.summoner(username)} state={id === user.id ? undefined : backHere}>
-                            {username}
-                          </Link>
-                          <small>
-                            {orbitName(entryOrbit)}
-                            {id === user.id && ' · You'}
-                          </small>
+                          <SummonerName username={username} avatar={avatar} detail={`${orbitName(entryOrbit)}${id === user.id ? ' · You' : ''}`} />
                         </th>
                         <td>{numbers.format(trophies)}</td>
                       </tr>
@@ -175,10 +167,7 @@ function StandingsSkeleton() {
                 <SkeletonBlock width="2ch" />
               </td>
               <td>
-                <div className="column gap-3xs">
-                  <SkeletonBlock width="12ch" />
-                  <SkeletonBlock width="7ch" />
-                </div>
+                <SummonerNameSkeleton />
               </td>
               <td>
                 <SkeletonBlock width="4ch" />

@@ -22,7 +22,9 @@
   margin: 0;
 }
 
+/* A container, so the avatar hides when the panel is narrow */
 .battle {
+  container-type: inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas: 'identity action' 'score score';
@@ -30,25 +32,29 @@
   gap: var(--space-xs) var(--space-s);
 }
 
+/* The avatar as tall as the name, the mode and outcome, and the date beside it */
 .identity {
+  --avatar-size: 4.5rem;
   grid-area: identity;
 }
 
-.rival,
+/* Two classes: over the display of the avatar */
+.battle .avatar {
+  display: none;
+}
+
+@container (width >= 24rem) {
+  .battle .avatar {
+    display: grid;
+  }
+}
+
 .summary,
 .score,
 .score dd {
   margin: 0;
 }
 
-.rival a {
-  color: var(--color-text);
-  overflow-wrap: anywhere;
-  text-decoration-color: var(--color-link);
-  text-underline-offset: 0.2em;
-}
-
-.identity time,
 .summary,
 .score dt {
   color: var(--color-text-muted);

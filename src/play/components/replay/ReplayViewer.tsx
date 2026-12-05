@@ -1,6 +1,6 @@
 import { useId, useMemo, useState, type CSSProperties } from 'react'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
-import { describeEvent, playbackEvents, playerName, stateAt, type BattleViewer, type PlaybackEvent, type Side, type SideState } from '../../replay'
+import { describeEvent, playbackEvents, playerAvatar, playerName, stateAt, type BattleViewer, type PlaybackEvent, type Side, type SideState } from '../../replay'
 import { EventText } from './EventText'
 import { ReplayAdvantage } from './ReplayAdvantage'
 import { ReplayControls } from './ReplayControls'
@@ -28,8 +28,8 @@ export function ReplayViewer({ doc, catalog, battleId }: { doc: BattleViewer; ca
   const { shown, stepEvents, announced } = playback
   const state = stateAt(doc, events.slice(0, shown))
   const deckSize = (side: Side) => doc.players.find((player) => player.side === side)?.deckSnapshot.cards.length ?? 0
-  const you = { name: playerName(doc, mine), energy: state.sides[mine].energy }
-  const opponent = { name: playerName(doc, theirs), energy: state.sides[theirs].energy }
+  const you = { name: playerName(doc, mine), avatar: playerAvatar(doc, mine), energy: state.sides[mine].energy }
+  const opponent = { name: playerName(doc, theirs), avatar: playerAvatar(doc, theirs), energy: state.sides[theirs].energy }
   const finished = state.finished
   const outcome = finished ? (finished.winnerSide === 'DRAW' ? 'DRAW' : finished.winnerSide === mine ? 'WIN' : 'LOSS') : undefined
   // A card just drawn shows its back for a third of a step, then turns: the turn ends before the next step at every speed
@@ -64,7 +64,7 @@ export function ReplayViewer({ doc, catalog, battleId }: { doc: BattleViewer; ca
             {/* Between the two creatures: their faction advantage, and the result at the end */}
             <div className={styles.center}>
               {finished && outcome ? (
-                <ReplayResult outcome={outcome} endReason={finished.endReason} you={you} opponent={opponent} battleId={battleId} />
+                <ReplayResult outcome={outcome} endReason={finished.endReason} threshold={doc.rules.energyWinThreshold} you={you} opponent={opponent} battleId={battleId} />
               ) : (
                 <ReplayAdvantage opponent={state.sides[theirs].arena} you={state.sides[mine].arena} opponentName={opponent.name} catalog={catalog} />
               )}

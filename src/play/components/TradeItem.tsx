@@ -1,6 +1,5 @@
 import { ArrowsLeftRightIcon, CheckCircleIcon, ClockCountdownIcon, HourglassMediumIcon, ProhibitIcon, WarningCircleIcon, XCircleIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
-import { Link } from 'react-router'
 import { Button } from '@/shared/components/Button'
 import { Modal } from '@/shared/components/Modal'
 import { SkeletonBlock, SkeletonPanel, SkeletonText } from '@/shared/components/Loading'
@@ -9,11 +8,11 @@ import { CardFace } from '@/shared/components/card/CardFace'
 import { formatDateTime } from '@/shared/dates'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import type { Trade, TradeStatus } from '../api/trades'
-import { useBackToHere } from '../hooks/usePageMeta'
 import { tradeStatusLabel } from '../labels'
 import { paths } from '../routes/paths'
 import { timeUntil } from '../timeLeft'
 import { CardThumb } from './CardThumb'
+import { SummonerName, SummonerNameSkeleton } from './SummonerName'
 import styles from './TradeItem.module.css'
 
 export type TradeAction = 'accept' | 'reject' | 'cancel'
@@ -78,13 +77,12 @@ function TradeSide({ title, cards, variant }: { title: string; cards: Trade['off
 }
 
 /**
- * One trade, from the point of view of the Summoner: the other player, the cards on each side, the status and its date,
+ * One trade, from the point of view of the Summoner: the other player with the date, the status, the cards on each side,
  * and the answers while it is pending. Used by the trade list and by the trade screen.
  * In the API the offered cards always come from the proposer. Accepting and rejecting ask for confirmation: a trade cannot be undone.
  */
 export function TradeItem({ trade, onRespond, pending = false, pendingAction, variant = 'list' }: TradeItemProps) {
   const { user } = useCurrentUser()
-  const backHere = useBackToHere()
   // Answer to confirm in the dialog. Kept after closing, so the text does not change while the dialog fades out
   const [confirming, setConfirming] = useState(false)
   const [answer, setAnswer] = useState<'accept' | 'reject'>('accept')
@@ -109,35 +107,44 @@ export function TradeItem({ trade, onRespond, pending = false, pendingAction, va
   return (
     <Panel as="article" tone="ship" className={styles.trade} data-variant={variant} aria-labelledby={headingId}>
       <div className={styles.head}>
-        {/* On the trade screen the page title already names the other Summoner */}
-        <h2 id={headingId} className={variant === 'list' ? styles.name : 'visually-hidden'}>
-          {variant === 'list' ? <Link to={paths.trade(trade.id)}>{label}</Link> : label}
-        </h2>
+        {/* List: the name leads to the trade screen. Trade screen: to the profile of the other Summoner */}
+        <SummonerName
+          username={other.username}
+          avatar={other.avatar}
+          heading="h2"
+          className={styles.summoner}
+          to={variant === 'list' ? paths.trade(trade.id) : undefined}
+          label={
+            variant === 'list' ? (
+              <span id={headingId}>{label}</span>
+            ) : (
+              <span id={headingId}>
+                <span className="visually-hidden">{sent ? 'To' : 'From'} </span>
+                {other.username}
+              </span>
+            )
+          }
+          detail={
+            /* Pending: how long until it expires, the exact time on hover. Closed: when it closed */
+            closed ? (
+              <>
+                {tradeStatusLabel(trade.status)} on <time dateTime={closed}>{formatDateTime(closed, user.timezone)}</time>
+              </>
+            ) : (
+              <>
+                Expires{' '}
+                <time dateTime={trade.expiresAt} title={formatDateTime(trade.expiresAt, user.timezone)}>
+                  {timeUntil(trade.expiresAt, now)}
+                </time>
+              </>
+            )
+          }
+        />
         <p className={styles.status} data-status={trade.status}>
           <StatusIcon size={20} weight="bold" aria-hidden="true" />
           {tradeStatusLabel(trade.status)}
         </p>
       </div>
-
-      <p className={styles.meta}>
-        {/* Pending: how long until it expires, the exact time on hover. Closed: when it closed */}
-        {closed ? (
-          <>
-            {tradeStatusLabel(trade.status)} on <time dateTime={closed}>{formatDateTime(closed, user.timezone)}</time>
-          </>
-        ) : (
-          <>
-            Expires{' '}
-            <time dateTime={trade.expiresAt} title={formatDateTime(trade.expiresAt, user.timezone)}>
-              {timeUntil(trade.expiresAt, now)}
-            </time>
-          </>
-        )}
-        {' · '}
-        <Link to={paths.summoner(other.username)} state={backHere}>
-          Profile<span className="visually-hidden"> of {other.username}</span>
-        </Link>
-      </p>
 
       <div className={styles.sides}>
         {offer}
@@ -198,15 +205,14 @@ export function TradeItem({ trade, onRespond, pending = false, pendingAction, va
   )
 }
 
-/** Placeholder of a trade, in the real elements: the arrows are drawn, the texts that depend on the trade are pills. detail: the trade screen, with cards. */
+/** Placeholder of a trade, in the real elements: the arrows are drawn, the Summoner and the texts that depend on the trade are placeholders. detail: the trade screen, with cards. */
 export function TradeSkeleton({ detail = false }: { detail?: boolean }) {
   return (
     <SkeletonPanel className={styles.trade}>
       <div className={styles.head}>
-        {!detail && <SkeletonText as="h2" className={styles.name} width="12rem" />}
+        <SummonerNameSkeleton heading="h2" className={styles.summoner} />
         <SkeletonText className={styles.status} width="6rem" />
       </div>
-      <SkeletonText className={styles.meta} width="12rem" />
       <div className={styles.sides}>
         <TradeSideSkeleton detail={detail} />
         <ArrowsLeftRightIcon className={styles.arrows} size={24} weight="bold" aria-hidden="true" />

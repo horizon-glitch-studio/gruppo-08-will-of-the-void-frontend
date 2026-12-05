@@ -16,6 +16,7 @@ import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { applyPreferences } from '@/shared/preferences'
 import type { Battle } from '../api/arena'
 import { DeckSelect } from '../components/DeckSelect'
+import { SummonerName, SummonerNameSkeleton } from '../components/SummonerName'
 import { battleModeLabel } from '../labels'
 import { paths } from '../routes/paths'
 import { timeUntil } from '../timeLeft'
@@ -188,8 +189,7 @@ export function ArenaChallengesPage() {
                 <li key={battle.id}>
                   <Panel as="div" tone="arena">
                     <div className="column gap-s">
-                      <h3 className="h4">{battle.challenger.username}</h3>
-                      {meta(battle)}
+                      <SummonerName username={battle.challenger.username} avatar={battle.challenger.avatar} heading="h3" detail={meta(battle)} />
 
                       {/* Not having a valid deck is not an alarm: a normal text with a link, like in Ranked and Quick. */}
                       {deckId === undefined ? (
@@ -231,8 +231,7 @@ export function ArenaChallengesPage() {
               <li key={battle.id}>
                 <Panel as="div" tone="arena">
                   <div className="column gap-s">
-                    <h3 className="h4">{battle.opponent.username}</h3>
-                    {meta(battle)}
+                    <SummonerName username={battle.opponent.username} avatar={battle.opponent.avatar} heading="h3" detail={meta(battle)} />
                     <Button tone="arena" disabled={busy} onClick={() => void answer.run('cancel', battle.id)}>
                       Cancel<span className="visually-hidden"> challenge to {battle.opponent.username}</span>
                     </Button>
@@ -260,7 +259,7 @@ function ChallengesSkeleton() {
           label="Loading challenges…"
           fallback={
             <SkeletonList count={1} className="list-plain column gap-s">
-              <SkeletonEntry field="Your deck" actions={['Accept', 'Reject']} />
+              <SkeletonEntry summoner={<SummonerNameSkeleton heading="h3" />} field="Your deck" actions={['Accept', 'Reject']} />
             </SkeletonList>
           }
         />
@@ -271,7 +270,7 @@ function ChallengesSkeleton() {
           loading
           fallback={
             <SkeletonList count={1} className="list-plain column gap-s">
-              <SkeletonEntry actions={['Cancel']} />
+              <SkeletonEntry summoner={<SummonerNameSkeleton heading="h3" />} actions={['Cancel']} />
             </SkeletonList>
           }
         />

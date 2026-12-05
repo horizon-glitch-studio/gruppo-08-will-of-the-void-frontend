@@ -1,0 +1,30 @@
+/* Round avatar: the square image cropped to a circle, or the initial on the accent gradient. --avatar-size comes from the size prop or from a parent (default 2.5rem) */
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--avatar-size, 2.5rem);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-end));
+  color: var(--color-text);
+  font-size: calc(var(--avatar-size, 2.5rem) * 0.45);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+}
+
+.avatar > img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* Loading: the placeholder color, the image hidden until it is complete */
+.avatar[data-loading] {
+  background: var(--color-skeleton);
+}
+
+.avatar[data-loading] > img {
+  opacity: 0;
+}

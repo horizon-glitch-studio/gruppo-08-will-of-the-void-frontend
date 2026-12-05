@@ -1,0 +1,43 @@
+.fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Square cells of at least 7rem, as many as fit (two on a phone); the placeholder grid uses the same class */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: var(--space-s);
+  margin: 0;
+  padding: var(--space-3xs);
+  list-style: none;
+}
+
+/* One avatar: a ring when chosen, the focus ring from the keyboard. A container, so the avatar and the initial of the one without an image take its width (100cqi) */
+.option {
+  container-type: inline-size;
+  display: grid;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: box-shadow var(--duration-base) var(--ease-out);
+}
+
+.option:has(:checked) {
+  box-shadow:
+    0 0 0 3px var(--color-surface),
+    0 0 0 6px var(--color-link);
+}
+
+.option:has(:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 8px;
+}
+
+@media (hover: hover) {
+  .option:not(:has(:checked)):hover {
+    box-shadow:
+      0 0 0 3px var(--color-surface),
+      0 0 0 5px var(--color-border-strong);
+  }
+}

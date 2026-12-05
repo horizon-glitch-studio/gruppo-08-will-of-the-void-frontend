@@ -1,4 +1,4 @@
-/* Summoners in rows: name and detail on the left, actions on the right; actions wrap under the name when the row is narrow */
+/* Summoners in rows: avatar, name and detail on the left, actions on the right; actions wrap under the name when the row is narrow */
 
 .rows {
   display: flex;
@@ -17,24 +17,8 @@
   border-block-end: 1px solid var(--color-border);
 }
 
-.text {
-  display: flex;
-  flex: 1 1 10em;
-  flex-direction: column;
-  gap: var(--space-3xs);
-  min-inline-size: 0;
-}
-
-.name {
-  display: block;
-  font-weight: var(--weight-bold);
-  overflow-wrap: anywhere;
-}
-
-.detail {
-  display: block;
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
+.identity {
+  flex: 1 1 12em;
 }
 
 .actions {

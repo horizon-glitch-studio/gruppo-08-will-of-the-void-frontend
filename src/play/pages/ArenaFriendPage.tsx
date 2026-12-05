@@ -11,6 +11,7 @@ import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { ArenaOpponentsSkeleton } from '../components/ArenaOpponentsSkeleton'
 import { DeckSelect, NoValidDeck } from '../components/DeckSelect'
+import { SummonerName } from '../components/SummonerName'
 import { useDeckParam } from '../hooks/useDeckParam'
 import { paths } from '../routes/paths'
 
@@ -64,8 +65,7 @@ export function ArenaFriendPage() {
                 <li key={friend.friendshipId}>
                   <Panel as="div" tone="arena">
                     <div className="column gap-s">
-                      <h3 className="h4">{friend.username}</h3>
-                      <p>{numbers.format(friend.trophies)} trophies</p>
+                      <SummonerName username={friend.username} avatar={friend.avatar} heading="h3" detail={`${numbers.format(friend.trophies)} Trophies`} />
                       <Button
                         tone="arena"
                         pending={challenge.pending && challenged === friend.username}

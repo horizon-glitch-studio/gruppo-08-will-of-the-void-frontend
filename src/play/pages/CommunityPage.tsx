@@ -71,7 +71,11 @@ function Results({ username }: { username: string }) {
           <SummonerRows label="Results">
             {data.map((player) => (
               <li key={player.id}>
-                <SummonerRow username={player.username} detail={`${orbitName(player.league)} · ${numbers.format(player.trophies)} trophies${player.id === user.id ? ' · You' : ''}`} />
+                <SummonerRow
+                  username={player.username}
+                  avatar={player.avatar}
+                  detail={`${numbers.format(player.trophies)} Trophies · ${orbitName(player.league)}${player.id === user.id ? ' · You' : ''}`}
+                />
               </li>
             ))}
           </SummonerRows>

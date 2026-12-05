@@ -1,6 +1,5 @@
 import { ArrowRightIcon, ClockCounterClockwiseIcon } from '@phosphor-icons/react'
 import { useCallback, useState } from 'react'
-import { Link } from 'react-router'
 import { Button, ButtonLink } from '@/shared/components/Button'
 import { Skeleton, SkeletonBlock, SkeletonPanel, SkeletonText, SkeletonList } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
@@ -12,8 +11,8 @@ import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { arenaService, type Battle, type BattleMode } from '../api/arena'
 import { mockArenaEnabled, mockBattleHistory, mockPage } from '../api/mock/arena'
 import { Pagination } from '../components/Pagination'
+import { SummonerName, SummonerNameSkeleton } from '../components/SummonerName'
 import { battleOutcome, formatTrophyDelta } from '../content/battles'
-import { useBackToHere } from '../hooks/usePageMeta'
 import { useUrlParams } from '../hooks/useUrlParams'
 import { battleModeLabel, battleOutcomeLabel } from '../labels'
 import { paths } from '../routes/paths'
@@ -90,7 +89,6 @@ function BattleList({ mode, result }: { mode?: BattleMode; result?: Outcome }) {
     [mode, result, page, user],
   )
   const { status, data, errorMessage, reload } = useApiQuery(load)
-  const backHere = useBackToHere()
 
   return (
     <Skeleton loading={status === 'loading'} label="Loading battles…" className="column gap-m" fallback={<BattleListSkeleton />}>
@@ -117,7 +115,7 @@ function BattleList({ mode, result }: { mode?: BattleMode; result?: Outcome }) {
       <>
         <ul className={`list-plain ${styles.battles}`} aria-label="Completed battles">
           {data.items.map((battle) => (
-            <BattleCard key={battle.id} battle={battle} playerId={user.id} timeZone={user.timezone} backHere={backHere} />
+            <BattleCard key={battle.id} battle={battle} playerId={user.id} timeZone={user.timezone} />
           ))}
         </ul>
         <Pagination page={page} totalPages={data.totalPages} tone="arena" onChange={setPage} />
@@ -126,7 +124,7 @@ function BattleList({ mode, result }: { mode?: BattleMode; result?: Outcome }) {
   }
 }
 
-function BattleCard({ battle, playerId, timeZone, backHere }: { battle: Battle; playerId: number; timeZone: string; backHere: ReturnType<typeof useBackToHere> }) {
+function BattleCard({ battle, playerId, timeZone }: { battle: Battle; playerId: number; timeZone: string }) {
   const summary = battleSummary(battle, playerId)
   const { outcome, rival, energy, rivalEnergy, trophies } = summary
   const playedAt = battle.playedAt ?? battle.createdAt
@@ -137,20 +135,24 @@ function BattleCard({ battle, playerId, timeZone, backHere }: { battle: Battle; 
     <li>
       <Panel as="article" tone="arena">
         <div className={styles.battle}>
-          <div className={`column gap-3xs ${styles.identity}`}>
-            <h2 className={`h4 ${styles.rival}`}>
-              <Link to={paths.summoner(rival.username)} state={backHere}>
-                {rival.username}
-              </Link>
-            </h2>
-            <p className={styles.summary}>
-              <span>{modeLabel}</span>
-              <span className={styles.outcome} data-outcome={outcome}>
-                {title}
-              </span>
-            </p>
-            <time dateTime={playedAt}>{date}</time>
-          </div>
+          <SummonerName
+            username={rival.username}
+            avatar={rival.avatar}
+            heading="h2"
+            className={styles.identity}
+            avatarClassName={styles.avatar}
+            detail={
+              <>
+                <p className={styles.summary}>
+                  <span>{modeLabel}</span>
+                  <span className={styles.outcome} data-outcome={outcome}>
+                    {title}
+                  </span>
+                </p>
+                <time dateTime={playedAt}>{date}</time>
+              </>
+            }
+          />
           <dl className={styles.score}>
             <div>
               <dt>Final Energy</dt>
@@ -206,13 +208,7 @@ function BattleListSkeleton() {
     <SkeletonList count={4} className={`list-plain ${styles.battles}`}>
       <SkeletonPanel>
         <div className={styles.battle}>
-          <div className={`column gap-3xs ${styles.identity}`}>
-            <h2 className={`h4 ${styles.rival}`}>
-              <SkeletonBlock width="10rem" />
-            </h2>
-            <SkeletonText className={styles.summary} width="9rem" />
-            <SkeletonBlock width="8rem" />
-          </div>
+          <SummonerNameSkeleton heading="h2" lines={2} className={styles.identity} avatarClassName={styles.avatar} />
           <dl className={styles.score}>
             <div>
               <dt>Final Energy</dt>
