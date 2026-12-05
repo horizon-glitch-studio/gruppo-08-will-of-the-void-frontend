@@ -69,9 +69,24 @@ export interface Economy {
   inviteRequiredOpponents: number
 }
 
+const list = (filters: CardFilters = {}, signal?: AbortSignal) => apiRequest<PageResponse<Card>>(`/cards${queryString(filters)}`, { signal })
+
+/** Reads the active catalog, including cards on every page of the API. */
+async function listAll(signal?: AbortSignal) {
+  const cards: Card[] = []
+  let totalPages = 1
+  for (let page = 0; page < totalPages; page++) {
+    const result = await list({ page, size: 100 }, signal)
+    cards.push(...result.items)
+    totalPages = result.totalPages
+  }
+  return cards
+}
+
 /** Public card catalog and game rules. */
 export const cardsService = {
-  list: (filters: CardFilters = {}, signal?: AbortSignal) => apiRequest<PageResponse<Card>>(`/cards${queryString(filters)}`, { signal }),
+  list,
+  listAll,
   get: (id: ApiId, signal?: AbortSignal) => apiRequest<Card>(`/cards/${encodeURIComponent(id)}`, { signal }),
   getGameData: (signal?: AbortSignal) => apiRequest<GameData>('/game-data', { signal }),
 }

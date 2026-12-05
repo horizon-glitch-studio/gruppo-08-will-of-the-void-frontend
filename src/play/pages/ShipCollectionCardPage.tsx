@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { useParams } from 'react-router'
+import { useParams, useSearchParams } from 'react-router'
 import { cardsService } from '@/shared/api/cards'
 import { formatDate, formatDateTime } from '@/shared/dates'
 import { Skeleton, SkeletonBlock, SkeletonText } from '@/shared/components/Loading'
@@ -12,13 +12,19 @@ import { usePageTitle } from '../hooks/usePageTitle'
 import styles from './ShipCollectionCardPage.module.css'
 
 /**
- * Card screen: one owned card in detail, with its copies and the factions it prevails over or is overpowered by.
+ * Card details and faction matchups, with ownership data for cards opened from the collection.
  * The card shows without its description, so more of the art is visible: the description has its own section beside it, under the matchups.
  */
 export function ShipCollectionCardPage() {
   const { cardId = '' } = useParams()
   const { user } = useCurrentUser()
-  const load = useCallback((signal: AbortSignal) => collectionService.get(cardId, signal), [cardId])
+  const [params] = useSearchParams()
+  const catalog = user.role === 'ADMIN' && params.get('tab') === 'catalog'
+  const load = useCallback(
+    async (signal: AbortSignal) =>
+      catalog ? { kind: 'catalog' as const, card: await cardsService.get(cardId, signal) } : { kind: 'owned' as const, ...(await collectionService.get(cardId, signal)) },
+    [cardId, catalog],
+  )
   const { status, data, errorMessage, reload } = useApiQuery(load)
   usePageTitle(status === 'success' ? data.card.name : undefined)
 
@@ -35,7 +41,8 @@ export function ShipCollectionCardPage() {
   const prevailsOver = card ? advantages.filter((item) => item.dominantFactionId === card.faction.id).map((item) => nameOf(item.dominatedFactionId)) : []
   const overpoweredBy = card ? advantages.filter((item) => item.dominatedFactionId === card.faction.id).map((item) => nameOf(item.dominantFactionId)) : []
   const [now] = useState(Date.now)
-  const left = data?.expiresAt && new Date(data.expiresAt).getTime() < now
+  const owned = data?.kind === 'owned' ? data : undefined
+  const left = owned?.expiresAt && new Date(owned.expiresAt).getTime() < now
 
   return (
     <Skeleton
@@ -46,16 +53,18 @@ export function ShipCollectionCardPage() {
           <div className={styles.card}>
             <SkeletonBlock shape="card" />
           </div>
-          <div className={styles.info}>
-            <dl className={styles.facts}>
-              {['Copies', 'Arrived'].map((label) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <SkeletonText as="dd" width="6rem" />
-                </div>
-              ))}
-            </dl>
-          </div>
+          {!catalog && (
+            <div className={styles.info}>
+              <dl className={styles.facts}>
+                {['Copies', 'Arrived'].map((label) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <SkeletonText as="dd" width="6rem" />
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
         </div>
       }
     >
@@ -70,27 +79,29 @@ export function ShipCollectionCardPage() {
               </div>
 
               <div className={styles.info}>
-                <dl className={styles.facts}>
-                  <div>
-                    <dt>Copies</dt>
-                    <dd>{data.quantity}</dd>
-                  </div>
-                  <div>
-                    <dt>Arrived</dt>
-                    <dd>
-                      <time dateTime={data.acquiredAt}>{formatDate(data.acquiredAt, user.timezone)}</time>
-                    </dd>
-                  </div>
-                  {/* Wanderer time left: expiresAt is null for every other rarity. The rules say it must always be visible. */}
-                  {data.expiresAt && (
+                {owned && (
+                  <dl className={styles.facts}>
                     <div>
-                      <dt>{left ? 'Left' : 'Leaves'}</dt>
+                      <dt>Copies</dt>
+                      <dd>{owned.quantity}</dd>
+                    </div>
+                    <div>
+                      <dt>Arrived</dt>
                       <dd>
-                        <time dateTime={data.expiresAt}>{formatDateTime(data.expiresAt, user.timezone)}</time>
+                        <time dateTime={owned.acquiredAt}>{formatDate(owned.acquiredAt, user.timezone)}</time>
                       </dd>
                     </div>
-                  )}
-                </dl>
+                    {/* Wanderer time left: expiresAt is null for every other rarity. The rules say it must always be visible. */}
+                    {owned.expiresAt && (
+                      <div>
+                        <dt>{left ? 'Left' : 'Leaves'}</dt>
+                        <dd>
+                          <time dateTime={owned.expiresAt}>{formatDateTime(owned.expiresAt, user.timezone)}</time>
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
+                )}
 
                 {/* Faction matchups, with the terms of the rules. Only elemental factions have them. */}
                 {(prevailsOver.length > 0 || overpoweredBy.length > 0) && (

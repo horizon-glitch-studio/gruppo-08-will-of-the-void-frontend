@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
-import { cardsService } from '@/shared/api/cards'
+import { cardsService, type Card } from '@/shared/api/cards'
 import { Skeleton, SkeletonCards, SkeletonText } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { CardFace } from '@/shared/components/card/CardFace'
@@ -8,10 +8,11 @@ import { formatDate, formatDateTime } from '@/shared/dates'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { collectionService } from '../api/collection'
-import { sortCards, toCardSort } from '../cardSort'
+import { sortCards, sortCatalog, toCardSort } from '../cardSort'
 import { CardFilters } from '../components/CardFilters'
 import { LinkTabs } from '../components/LinkTabs'
 import { Pagination } from '../components/Pagination'
+import { useBackToHere } from '../hooks/usePageMeta'
 import { toInt, useUrlParams } from '../hooks/useUrlParams'
 import { plural } from '../labels'
 import { paths } from '../routes/paths'
@@ -19,6 +20,7 @@ import { timeUntil } from '../timeLeft'
 import styles from './ShipCollectionPage.module.css'
 
 const PAGE_SIZE = 20
+type CardEntry = { card: Card; quantity?: number; expiresAt?: string | null }
 
 /**
  * Largest width of a grid column, about 23.75rem with --card-min: 15.5rem (two columns just before a third fits). Two columns below 40rem.
@@ -27,7 +29,7 @@ const PAGE_SIZE = 20
 const CARD_SIZES = '(min-width: 40rem) 24rem, calc(50vw - 1.5rem)'
 
 /**
- * Collection screen: owned cards with filters, and the Archive tab with the Wanderers that left.
+ * Collection screen: the active catalog for administrators, owned cards with filters, and the Wanderer Archive.
  * The Cards tab loads the whole collection once and filters, searches, sorts and paginates it in the browser:
  * a filter shows at once, without a request. Only "Only cards I can play" asks the backend again, because the backend decides
  * which cards can go in a deck. The Archive stays paginated by the backend.
@@ -37,15 +39,18 @@ export function ShipCollectionPage() {
   const { user } = useCurrentUser()
   const timeZone = user?.timezone
   const [now] = useState(Date.now)
+  const backToCollection = useBackToHere()
 
   // Everything the user chooses lives in the URL (?tab=archive&q=fire&factionId=2&rarityId=3&sort=rarest&page=1),
   // so a filtered view can be linked and reloaded. Changes replace the history entry: Back leaves the page instead of undoing a filter.
-  const archive = params.get('tab') === 'archive'
+  const tab = params.get('tab')
+  const archive = tab === 'archive'
+  const catalog = user.role === 'ADMIN' && !archive && tab !== 'owned'
   const search = params.get('q') ?? ''
   const factionId = toInt(params.get('factionId'))
   const rarityId = toInt(params.get('rarityId'))
-  const availableInDeck = params.get('availableInDeck') === 'true'
-  const sort = toCardSort(params.get('sort'))
+  const availableInDeck = !catalog && params.get('availableInDeck') === 'true'
+  const sort = toCardSort(params.get('sort'), catalog)
   const page = toInt(params.get('page'))
   const hasFilters = search.trim() !== '' || factionId !== undefined || rarityId !== undefined || availableInDeck
 
@@ -60,28 +65,27 @@ export function ShipCollectionPage() {
         const result = await collectionService.archive({ page: archivePage, size: PAGE_SIZE }, signal)
         return { kind: 'archive' as const, result }
       }
+      if (catalog) {
+        const cards = await cardsService.listAll(signal)
+        return { kind: 'catalog' as const, items: cards.map((card) => ({ card })) }
+      }
       const items = await collectionService.listAll({ availableInDeck: availableInDeck || undefined }, signal)
       return { kind: 'collection' as const, items }
     },
-    [archive, archivePage, availableInDeck],
+    [archive, archivePage, catalog, availableInDeck],
   )
   const { status, data, errorMessage, refreshing, reload } = useApiQuery(load)
 
-  // Cards tab: filter, search and sort the loaded collection, then cut the current page
-  const owned = status === 'success' && data.kind === 'collection' ? data.items : []
+  // Filter and sort before taking the current page, including cards loaded from later API pages.
+  const entries: CardEntry[] = status === 'success' && data.kind !== 'archive' ? data.items : []
   const query = search.trim().toLowerCase()
-  const visible = sortCards(
-    owned.filter(
-      (item) =>
-        (query === '' || item.card.name.toLowerCase().includes(query)) &&
-        (factionId === undefined || item.card.faction.id === factionId) &&
-        (rarityId === undefined || item.card.rarity.id === rarityId),
-    ),
-    sort,
-  )
+  const matches = ({ card }: { card: Card }) =>
+    (query === '' || card.name.toLowerCase().includes(query)) && (factionId === undefined || card.faction.id === factionId) && (rarityId === undefined || card.rarity.id === rarityId)
+  const visible = data?.kind === 'collection' ? sortCards(data.items.filter(matches), sort) : sortCatalog(entries.filter(matches), sort)
   const cardPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE))
   const cardPage = Math.min(page ?? 0, cardPages - 1)
   const shown = visible.slice(cardPage * PAGE_SIZE, (cardPage + 1) * PAGE_SIZE)
+  const emptyMessage = catalog ? 'The catalog has no active cards.' : 'You have no cards yet. Open a pack in the Shop.'
 
   return (
     <div className={`column gap-m ${styles.page}`}>
@@ -89,13 +93,12 @@ export function ShipCollectionPage() {
         label="Collection sections"
         tone="ship"
         tabs={[
-          { label: 'Cards', to: { search: '' }, current: !archive },
+          ...(user.role === 'ADMIN' ? [{ label: 'Catalog', to: { search: '?tab=catalog' }, current: catalog }] : []),
+          { label: user.role === 'ADMIN' ? 'Owned cards' : 'Cards', to: { search: user.role === 'ADMIN' ? '?tab=owned' : '' }, current: !archive && !catalog },
           { label: 'Archive', to: { search: '?tab=archive' }, current: archive },
         ]}
       />
 
-      {/* Filters: only on the Cards tab, the Archive endpoint has none */}
-      {/* Sort and filters: only on the Cards tab, the Archive endpoint has none */}
       {!archive && (
         <CardFilters
           values={{ sort, rarityId: rarityId === undefined ? '' : String(rarityId), factionId: factionId === undefined ? '' : String(factionId), search, playable: availableInDeck }}
@@ -111,7 +114,8 @@ export function ShipCollectionPage() {
           }
           factions={gameData.status === 'success' ? gameData.data.factions : []}
           rarities={gameData.status === 'success' ? gameData.data.rarities : []}
-          showPlayable
+          showPlayable={!catalog}
+          catalog={catalog}
           error={gameData.status === 'error' ? 'Filters could not be loaded.' : undefined}
         />
       )}
@@ -128,38 +132,39 @@ export function ShipCollectionPage() {
       >
         {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
 
-        {status === 'success' && data.kind === 'collection' && (
+        {status === 'success' && data.kind !== 'archive' && (
           <>
             {/* Distinct cards, not copies. A live region: the count changes as the filters change, with no page load */}
             <p className={styles.count} aria-live="polite" aria-busy={refreshing || undefined}>
               {visible.length} {plural(visible.length, 'card')}
             </p>
 
-            {visible.length === 0 && <p className={styles.empty}>{owned.length === 0 && !hasFilters ? 'You have no cards yet. Open a pack in the Shop.' : 'No cards match these filters.'}</p>}
+            {visible.length === 0 && <p className={styles.empty}>{entries.length === 0 && !hasFilters ? emptyMessage : 'No cards match these filters.'}</p>}
 
             {shown.length > 0 && (
               <ul className={styles.grid} aria-busy={refreshing || undefined} data-refreshing={refreshing || undefined}>
-                {shown.map((item) => {
-                  const left = item.expiresAt !== null && new Date(item.expiresAt).getTime() < now
+                {shown.map(({ card, quantity, expiresAt }) => {
+                  const multiple = quantity !== undefined && quantity > 1
+                  const left = Boolean(expiresAt && new Date(expiresAt).getTime() < now)
                   return (
-                    <li key={item.card.id} className={styles.item} data-left={left || undefined}>
-                      <Link to={paths.card(item.card.id)} className={styles.cardLink}>
-                        <CardFace card={item.card} headingLevel={2} sizes={CARD_SIZES} />
+                    <li key={card.id} className={styles.item} data-left={left || undefined}>
+                      <Link to={{ pathname: paths.card(card.id), search: catalog ? '?tab=catalog' : '' }} state={backToCollection} className={styles.cardLink}>
+                        <CardFace card={card} headingLevel={2} sizes={CARD_SIZES} />
                       </Link>
-                      {(item.quantity > 1 || item.expiresAt) && (
+                      {(multiple || expiresAt) && (
                         <p className={styles.caption}>
-                          {item.quantity > 1 && <span>×{item.quantity} copies</span>}
+                          {multiple && <span>×{quantity} copies</span>}
                           {/* Wanderer time left: the rules say it must always be visible */}
-                          {item.expiresAt &&
+                          {expiresAt &&
                             (left ? (
                               <span>
-                                Left on <time dateTime={item.expiresAt}>{formatDate(item.expiresAt, timeZone)}</time>
+                                Left on <time dateTime={expiresAt}>{formatDate(expiresAt, timeZone)}</time>
                               </span>
                             ) : (
                               <span className={styles.leaving}>
                                 Leaves{' '}
-                                <time dateTime={item.expiresAt} title={formatDateTime(item.expiresAt, timeZone)}>
-                                  {timeUntil(item.expiresAt, now)}
+                                <time dateTime={expiresAt} title={formatDateTime(expiresAt, timeZone)}>
+                                  {timeUntil(expiresAt, now)}
                                 </time>
                               </span>
                             ))}
