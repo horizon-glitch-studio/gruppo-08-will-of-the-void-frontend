@@ -36,7 +36,7 @@ const battleHistory: PageMeta = { title: 'Battle history', path: paths.battleHis
 // A battle result goes back to the battle history, wherever it was opened from
 const battle: PageMeta = { title: 'Battle', path: (params) => paths.battle(params.battleId ?? ''), parent: battleHistory, narrow: true }
 const profile: PageMeta = { title: 'Profile', path: paths.profile, parent: hub, narrow: true }
-const community: PageMeta = { title: 'Community', path: paths.community, parent: hub }
+const community: PageMeta = { title: 'Community', path: paths.community, parent: hub, narrow: true }
 
 /** Every screen of the platform, in the order of the router. */
 export const meta = {
@@ -66,7 +66,7 @@ export const meta = {
   battleHistory,
   leaderboard,
   profile,
-  friends: { title: 'Friends', parent: profile },
+  friends: { title: 'Friends', parent: profile, narrow: true },
   community,
   summoner: { title: 'Summoner', parent: leaderboard, narrow: true },
   settings: { title: 'Settings', parent: hub, narrow: true },
