@@ -53,21 +53,21 @@ export function AccountMenu({ unread, onNotificationsChange }: { unread?: number
     >
       <div className="column gap-m">
         <nav aria-label="Account">
-          <ul className={styles.links}>
+          <ul className="drawer-links">
             {accountLinks.map(({ to, label, Icon, end }) => (
               <li key={to}>
-                <NavLink to={to} end={end} className={styles.link}>
+                <NavLink to={to} end={end} className="drawer-link">
                   <Icon size={24} weight="bold" aria-hidden="true" />
-                  <span className={styles.label}>{label}</span>
+                  <span className="drawer-link-label">{label}</span>
                   {to === paths.friends && openings > 0 && <FriendRequestsBadge openings={openings} />}
                 </NavLink>
               </li>
             ))}
             {user.role === 'ADMIN' && (
               <li>
-                <a href={backofficeHref} className={styles.link}>
+                <a href={backofficeHref} className="drawer-link">
                   <ShieldCheckIcon size={24} weight="bold" aria-hidden="true" />
-                  <span className={styles.label}>Backoffice</span>
+                  <span className="drawer-link-label">Backoffice</span>
                 </a>
               </li>
             )}

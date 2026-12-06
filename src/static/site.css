@@ -60,18 +60,22 @@
 }
 
 .site-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
   color: var(--color-text-muted);
   font-weight: var(--weight-semibold);
   text-decoration: none;
 }
 
-.site-nav a:hover {
-  color: var(--color-text);
+@media (hover: hover) {
+  .site-nav a:hover {
+    color: var(--color-text);
+  }
 }
 
 /* Current page: full text color and underline, so it is not told by color alone */
-.site-nav a[aria-current='page'],
-.site-menu-nav a[aria-current='page'] {
+.site-nav a[aria-current='page'] {
   color: var(--color-text);
   text-decoration: underline;
   text-decoration-thickness: 2px;
@@ -93,15 +97,21 @@
   }
 }
 
-.site-menu-nav ul {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  padding: 0;
-  list-style: none;
+/* ---------- Page ---------- */
+
+/* Link to another page of the site inside a text, with the icon of its menu link */
+.icon-link {
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
 }
 
-/* ---------- Page ---------- */
+.icon-link svg {
+  display: inline;
+  inline-size: 1.1em;
+  block-size: 1.1em;
+  margin-inline-end: var(--space-3xs);
+  vertical-align: -0.2em;
+}
 
 .site-main {
   padding-block: var(--space-2xl) var(--space-3xl);
@@ -171,6 +181,21 @@
   display: grid;
   gap: var(--space-l);
   padding-block: var(--space-xl);
+}
+
+/* Links underlined only on hover and focus, as in the header */
+.site-footer a {
+  text-decoration: none;
+}
+
+.site-footer a:focus-visible {
+  text-decoration: underline;
+}
+
+@media (hover: hover) {
+  .site-footer a:hover {
+    text-decoration: underline;
+  }
 }
 
 .site-footer-nav {
@@ -783,12 +808,19 @@
   background: none;
   color: var(--color-link);
   font: inherit;
-  text-decoration: underline;
+  text-decoration: none;
   cursor: pointer;
 }
 
-.link-button:hover {
-  color: var(--color-link-hover);
+.link-button:focus-visible {
+  text-decoration: underline;
+}
+
+@media (hover: hover) {
+  .link-button:hover {
+    color: var(--color-link-hover);
+    text-decoration: underline;
+  }
 }
 
 /* ---------- Factions ---------- */

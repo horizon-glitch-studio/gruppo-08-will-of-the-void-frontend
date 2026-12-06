@@ -1,8 +1,10 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { createServer, defineConfig, type Plugin, type ViteDevServer } from 'vite'
-import { siteLinks } from './src/shared/site-links.ts'
+import { siteLinks, type SiteLink } from './src/shared/site-links.ts'
 
 const root = import.meta.dirname
 const SKIP = new Set(['node_modules', 'dist', 'public', 'src', 'docs', '.git', '.vscode', 'card-prototype'])
@@ -62,9 +64,24 @@ function notFoundPage(): Plugin {
   }
 }
 
+/** SVG of a Phosphor icon, bold, hidden from screen readers (the link label names it). */
+const iconMarkup = (Icon: SiteLink['Icon'], size: number) => renderToStaticMarkup(createElement(Icon, { size, weight: 'bold', 'aria-hidden': true }))
+
 /** Partials generated from data instead of read from src/partials. */
 const generatedPartials: Record<string, () => string> = {
-  'site-links': () => `<ul>\n${siteLinks.map(({ href, label }) => `  <li><a href="${href}">${label}</a></li>`).join('\n')}\n</ul>`,
+  // Header bar: icon and label, without the nested pages
+  'site-links': () =>
+    `<ul>\n${siteLinks
+      .filter(({ nested }) => !nested)
+      .map(({ href, label, Icon }) => `  <li><a href="${href}">${iconMarkup(Icon, 20)}${label}</a></li>`)
+      .join('\n')}\n</ul>`,
+  // Side menu: icon and label, as the /play side menu (src/play/components/SiteMenu.tsx)
+  'site-menu-links': () =>
+    `<ul class="drawer-links">\n${siteLinks
+      .map(
+        ({ href, label, Icon, nested }) => `  <li><a href="${href}" class="drawer-link"${nested ? ' data-nested' : ''}>${iconMarkup(Icon, 24)}<span class="drawer-link-label">${label}</span></a></li>`,
+      )
+      .join('\n')}\n</ul>`,
 }
 
 /** Replaces every `<!-- partial:name -->` in the HTML, partials inside partials included. */
@@ -85,7 +102,7 @@ function htmlPartials(): Plugin {
     name: 'html-partials',
     transformIndexHtml(html, ctx) {
       const page = ctx.path.replace(/index\.html$/, '')
-      return insertPartials(html).replaceAll(`<li><a href="${page}">`, `<li><a href="${page}" aria-current="page">`)
+      return insertPartials(html).replaceAll(`<li><a href="${page}"`, `<li><a href="${page}" aria-current="page"`)
     },
   }
 }
