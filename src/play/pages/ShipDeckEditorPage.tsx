@@ -249,7 +249,7 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
     <form className={`column gap-m ${styles.editor}`} onSubmit={submit}>
       {/* Cover beside the name and its choice, when the deck has cards. The API accepts at most 100 characters for the name */}
       <div className={styles.name}>
-        {cover && <CardThumb card={cover} className={styles.cover} />}
+        {cover && <CardThumb card={cover} className={styles.cover} sizes="7.5rem" />}
         <div className="column gap-s">
           <Field label="Deck name" name="name" value={name} maxLength={100} onChange={(event) => setName(event.target.value)} required error={save.fieldErrors.name} />
           <CoverSelect rows={deckRows} value={coverCardId} onChange={setChosenCover} />
