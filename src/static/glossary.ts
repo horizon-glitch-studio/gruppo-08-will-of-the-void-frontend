@@ -1,6 +1,11 @@
 /**
  * Glossary page: filters the terms while typing. Without JavaScript the search field stays hidden and every term is shown.
+ * The contents close on small screens after a link is chosen and mark the group on screen (toc.ts).
  */
+
+import { setupToc } from './toc'
+
+setupToc()
 
 const search = document.querySelector<HTMLElement>('.glossary-search')
 const input = document.querySelector<HTMLInputElement>('#glossary-search')

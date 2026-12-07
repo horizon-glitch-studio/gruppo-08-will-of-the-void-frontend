@@ -298,7 +298,7 @@
   font-size: var(--text-sm);
 }
 
-/* ---------- Rulebook ---------- */
+/* ---------- Rulebook and Glossary: contents beside the text ---------- */
 
 .rulebook {
   display: grid;
@@ -631,9 +631,11 @@
   max-inline-size: 26rem;
 }
 
+/* Groups start under the sticky header, where the contents (toc.ts) take them as current */
 .glossary-group h2 {
   margin-block-end: var(--space-xs);
   font-size: var(--text-h3);
+  scroll-margin-block-start: calc(var(--header-height) + var(--space-xl));
 }
 
 .glossary dl {

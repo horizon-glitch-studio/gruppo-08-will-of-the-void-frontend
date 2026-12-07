@@ -25,8 +25,9 @@ export function setupToc() {
     frame = 0
     let current = -1
     headings.forEach((heading, index) => {
-      // A heading reached by a contents link stops exactly at its scroll margin: a little room for rounding
-      if (heading && heading.getBoundingClientRect().top <= parseFloat(getComputedStyle(heading).scrollMarginBlockStart) + 2) current = index
+      // A heading reached by a contents link stops exactly at its scroll margin: a little room for rounding.
+      // A heading not displayed (a glossary group hidden by the search) has no box and is never current.
+      if (heading?.getClientRects().length && heading.getBoundingClientRect().top <= parseFloat(getComputedStyle(heading).scrollMarginBlockStart) + 2) current = index
     })
     links.forEach((link, index) => (index === current ? link.setAttribute('aria-current', 'location') : link.removeAttribute('aria-current')))
   }
