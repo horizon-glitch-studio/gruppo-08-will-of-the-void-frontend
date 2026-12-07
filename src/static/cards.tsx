@@ -31,7 +31,7 @@ function ringSlots() {
       {ring.map((card, index) => (
         <li key={card.id} className="ring-slot" style={{ '--_i': index } as React.CSSProperties}>
           <div className="ring-face ring-front">
-            <CardFace card={card} headingLevel={4} sizes="10rem" />
+            <CardFace card={card} headingLevel={4} sizes="15.5rem" />
           </div>
           <div className="ring-face ring-back" aria-hidden="true">
             <CardBack />
@@ -109,5 +109,6 @@ const blocks: Record<string, () => React.ReactNode> = { ring: ringSlots, anatomy
 export function renderCards(block: string) {
   const render = blocks[block]
   if (!render) throw new Error(`Unknown cards block "${block}"`)
-  return renderToStaticMarkup(render(), { identifierPrefix: `${block}-` })
+  // React adds a preload <link> for images it renders without loading="lazy" (the card back): not allowed inside the ring list, and not needed
+  return renderToStaticMarkup(render(), { identifierPrefix: `${block}-` }).replace(/<link rel="preload"[^>]*>/g, '')
 }

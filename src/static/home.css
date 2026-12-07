@@ -7,12 +7,13 @@
 
 /* ---------- Hero ---------- */
 
+/* It starts under the header (negative margin) and fills the screen, up to a limit: on very tall screens the content would leave empty space above it */
 .hero {
   position: relative;
   display: grid;
-  min-block-size: calc(100svh - var(--header-height) - var(--space-s));
+  min-block-size: min(100svh, 60rem);
   margin-block-start: calc(-1 * (var(--header-height) + var(--space-s)));
-  padding-block: calc(var(--header-height) + var(--space-2xl)) var(--space-2xl);
+  padding-block: calc(var(--header-height) + var(--space-l)) var(--space-l);
   overflow: hidden;
   isolation: isolate;
 }
@@ -44,7 +45,16 @@
   text-align: center;
 }
 
+/* The h1: the game name (hidden, the logo shows it) and the line under the logo, the same spacing as the rest of the hero */
 .hero-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+/* The logo with its glow: only the logo, not the line under it */
+.hero-brand {
   filter: drop-shadow(0 0 2px color-mix(in srgb, var(--color-logo-glow) 90%, transparent)) drop-shadow(0 0 12px color-mix(in srgb, var(--color-logo-glow) 60%, transparent));
 }
 
@@ -52,9 +62,17 @@
   height: clamp(8rem, 22vw, 13rem);
 }
 
+/* Lowercase in the text, so the h1 reads as one sentence after the game name; capitalized on screen */
 .hero-kicker {
+  font-family: var(--font-sans);
   font-size: var(--text-h3);
   font-weight: var(--weight-semibold);
+  line-height: var(--leading-normal);
+  text-transform: none;
+}
+
+.hero-kicker::first-letter {
+  text-transform: uppercase;
 }
 
 .hero-lead {
@@ -74,8 +92,9 @@
 
 /* ---------- Sections ---------- */
 
+/* Sections separated by a line, with the same space above and below it */
 .home-section {
-  padding-block: var(--space-3xl) 0;
+  padding-block: var(--space-l);
 }
 
 .home-section > .container {
@@ -93,9 +112,9 @@
 
 /*
  * Three steps on a line. While the section scrolls through the screen, a light runs along the line:
- * each step it reaches lights up its card (accent for 1 and 2, the Void for 3) and lifts it, the steps behind stay lit.
- * Hover and focus do the same to any card. Without scroll-driven animations, or with reduced motion, everything is lit from the start.
- * --_how-lit, --_how-lift, --_how-line and --_how-hover are numbers from 0 to 1, registered so they can be animated.
+ * each step it reaches lights up its card border (accent for 1 and 2, the Void for 3) and turns on its glow while it is the active step, the steps behind stay lit.
+ * Hover and focus turn on the glow of any card. Without scroll-driven animations, or with reduced motion, every border is lit from the start.
+ * --_how-lit, --_how-glow, --_how-line and --_how-hover are numbers from 0 to 1, registered so they can be animated.
  * @property names are global for the whole page: these carry the how- prefix so they never clash with the Panel variables (--_fill is its fill color).
  */
 @property --_how-lit {
@@ -104,7 +123,7 @@
   initial-value: 1;
 }
 
-@property --_how-lift {
+@property --_how-glow {
   syntax: '<number>';
   inherits: true;
   initial-value: 0;
@@ -150,7 +169,7 @@
 
 .how-item {
   --_on: max(var(--_how-lit), var(--_how-hover));
-  --_up: max(var(--_how-lift), var(--_how-hover));
+  --_glow-on: max(var(--_how-glow), var(--_how-hover));
 
   position: relative;
   display: flex;
@@ -162,6 +181,13 @@
 
 .how-item:focus-within {
   --_how-hover: 1;
+}
+
+/* Reduced motion: the glow turns on at once */
+@media (prefers-reduced-motion: reduce) {
+  .how-item {
+    transition: none;
+  }
 }
 
 /* Only with a mouse or trackpad: on touch screens :hover stays on the last step tapped */
@@ -211,11 +237,30 @@
   background: linear-gradient(to bottom, var(--color-accent), var(--color-void-warm) calc(var(--_how-line) * 100%), var(--color-border-strong) calc(var(--_how-line) * 100%));
 }
 
-/* The card: muted border until lit, then its tone and glow; lifted while its step is active */
+/*
+ * The card: muted border until lit, then its tone. The glow is a layer behind the card with the panel glow at fixed values,
+ * shown by its opacity while the step is active, hovered or focused: Safari repaints a changing drop-shadow badly.
+ */
 .how-card {
-  translate: 0 calc(var(--_up) * -0.5rem);
-  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--_color) calc(var(--_on) * 90%), transparent))
-    drop-shadow(0 0 var(--_glow) color-mix(in srgb, var(--_color-end) calc(var(--_on) * 35%), transparent));
+  position: relative;
+  isolation: isolate;
+  filter: none;
+}
+
+.how-glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: var(--_glow-on);
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--_color) 90%, transparent)) drop-shadow(0 0 var(--_glow) color-mix(in srgb, var(--_color-end) 35%, transparent));
+}
+
+.how-glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, var(--_color), var(--_color-end));
+  clip-path: var(--_outline);
 }
 
 .how-card > .panel-shape {
@@ -280,7 +325,7 @@
     .how-item {
       animation: var(--_steps) linear both;
       animation-timeline: --how;
-      animation-range: cover 15% cover 60%;
+      animation-range: contain 0% contain 80%;
     }
 
     .how-item[data-step='1'] {
@@ -300,13 +345,13 @@
 @keyframes how-step-1 {
   0% {
     --_how-lit: 0;
-    --_how-lift: 0;
+    --_how-glow: 0;
     --_how-line: 0;
   }
 
   8% {
     --_how-lit: 1;
-    --_how-lift: 1;
+    --_how-glow: 1;
   }
 
   20% {
@@ -314,14 +359,14 @@
   }
 
   33% {
-    --_how-lift: 1;
+    --_how-glow: 1;
     --_how-line: 1;
   }
 
   40%,
   100% {
     --_how-lit: 1;
-    --_how-lift: 0;
+    --_how-glow: 0;
     --_how-line: 1;
   }
 }
@@ -330,13 +375,13 @@
   0%,
   33% {
     --_how-lit: 0;
-    --_how-lift: 0;
+    --_how-glow: 0;
     --_how-line: 0;
   }
 
   40% {
     --_how-lit: 1;
-    --_how-lift: 1;
+    --_how-glow: 1;
   }
 
   53% {
@@ -344,14 +389,14 @@
   }
 
   66% {
-    --_how-lift: 1;
+    --_how-glow: 1;
     --_how-line: 1;
   }
 
   73%,
   100% {
     --_how-lit: 1;
-    --_how-lift: 0;
+    --_how-glow: 0;
     --_how-line: 1;
   }
 }
@@ -360,106 +405,22 @@
   0%,
   66% {
     --_how-lit: 0;
-    --_how-lift: 0;
+    --_how-glow: 0;
   }
 
   73%,
   100% {
     --_how-lit: 1;
-    --_how-lift: 1;
+    --_how-glow: 1;
   }
 }
 
-.step-visual {
-  display: grid;
-  place-items: center;
-  min-block-size: 8rem;
-  border-radius: var(--radius-m);
-  background: var(--color-bg);
-}
-
-.fan {
-  position: relative;
-  inline-size: 10rem;
-  block-size: 6rem;
-}
-
-.fan span {
-  position: absolute;
-  inset-inline-start: 50%;
-  inset-block-end: 0;
-  inline-size: 3rem;
-  block-size: 4.5rem;
-  border: 1px solid var(--color-accent);
-  border-radius: var(--radius-m);
-  background: var(--color-surface-raised);
-  transform-origin: 50% 120%;
-  translate: -50% 0;
-}
-
-.fan span:nth-child(1) {
-  rotate: -24deg;
-}
-
-.fan span:nth-child(2) {
-  rotate: -12deg;
-}
-
-.fan span:nth-child(4) {
-  rotate: 12deg;
-}
-
-.fan span:nth-child(5) {
-  rotate: 24deg;
-}
-
-.deck-count {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-2xs);
-}
-
-.deck-count b {
-  font-size: var(--text-h3);
-  font-variant-numeric: tabular-nums;
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-3xs);
-}
-
-.chips span {
-  padding: 0 var(--space-2xs);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-full);
-  font-size: var(--text-xs);
-}
-
-.clash {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: var(--space-2xs);
+.step-visual img {
+  display: block;
   inline-size: 100%;
-  max-inline-size: 15rem;
-  font-size: var(--text-sm);
-  text-align: center;
-}
-
-.mini-card {
-  display: grid;
-  padding: var(--space-2xs);
-  border: 1px solid var(--color-border-strong);
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
   border-radius: var(--radius-m);
-  background: var(--color-surface-raised);
-}
-
-.clash-result {
-  grid-column: 1 / -1;
-  color: var(--color-text-muted);
 }
 
 /* ---------- World ---------- */
@@ -487,14 +448,16 @@
 /* ---------- Card anatomy ---------- */
 
 .anatomy {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-l);
-  align-items: center;
 }
 
 @media (min-width: 48rem) {
   .anatomy {
+    display: grid;
     grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
     gap: var(--space-2xl);
   }
 }
@@ -503,14 +466,58 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-xs);
+  gap: var(--space-s);
 }
 
 .anatomy-figure figcaption {
   max-inline-size: 16rem;
+  padding-inline: var(--space-s);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
   text-align: center;
+  text-wrap: balance;
+}
+
+/*
+ * Phones: the card stays under the header until the last part of the legend has passed, the caption scrolls away with the page.
+ * The figure lets its card and caption take part in the .anatomy flex column (display: contents), so the card is sticky inside .anatomy:
+ * a grid would hold it in its own row. The card is smaller with the screen height, so the legend keeps room under it.
+ * A background behind the card, fading in above it and out below it, hides the items that pass behind it.
+ * --_anat-below: where the fade ends under the card. The lit item is the one just below it (see the scroll animations further down).
+ * Very short screens (landscape phones, 568px and less): no room for both, the card scrolls with the page.
+ */
+@media (width < 48rem) and (height >= 36rem) {
+  .anatomy {
+    --_anat-card: min(15rem, max(12.5rem, 26svh));
+    --_anat-below: calc(var(--header-height) + var(--space-s) + var(--_anat-card) * 1.5 + var(--space-xl));
+  }
+
+  .anatomy-figure {
+    display: contents;
+  }
+
+  .anatomy .anatomy-frame {
+    position: sticky;
+    inset-block-start: calc(var(--header-height) + var(--space-s));
+    z-index: 1;
+    align-self: center;
+    inline-size: var(--_anat-card);
+    /* The figure has no box here: the 3D view of the card moves to the card itself */
+    perspective: 56rem;
+  }
+
+  .anatomy-frame::before {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * (var(--space-s) + var(--space-xl))) calc(50% - 50vw) calc(-1 * var(--space-xl));
+    z-index: -1;
+    background: linear-gradient(to bottom, transparent, var(--color-bg) var(--space-xl), var(--color-bg) calc(100% - var(--space-xl)), transparent);
+  }
+
+  .anatomy-figure figcaption {
+    align-self: center;
+    margin-block-start: calc(var(--space-s) - var(--space-l));
+  }
 }
 
 /*
@@ -547,6 +554,8 @@
 
 .anatomy-name {
   --_from: color-mix(in oklch, var(--color-text) calc(var(--_hl) * 100%), var(--color-accent));
+  /* Lit: a lighter fill, as the art */
+  --_glass: color-mix(in oklch, var(--color-text) calc(var(--_hl) * 12%), var(--color-surface));
 
   position: absolute;
   inset-block-start: 0;
@@ -555,11 +564,15 @@
   white-space: nowrap;
 }
 
-/* Description box with placeholder lines, at the bottom like in the card */
+/* Description box with placeholder lines, at the bottom like in the card. The lines at the top of the box, where the description starts */
 .anatomy-panel {
   position: absolute;
   inset: auto var(--_pad) var(--_pad);
   block-size: 50cqi;
+}
+
+.anatomy-card > .game-card-panel.anatomy-panel {
+  justify-content: flex-start;
 }
 
 .anatomy-text {
@@ -607,11 +620,12 @@
   display: flex;
   align-items: center;
   gap: 0.4em;
-  /* End padding: room for the part number in the corner */
-  padding: 0.2em 0.9rem 0.2em 0.4em;
+  /* End padding: room for the part number in the corner, smaller on the smaller card of phones */
+  padding: 0.2em min(0.9rem, 6cqi) 0.2em 0.4em;
   border-radius: var(--radius-s);
   outline: calc(var(--_hl) * 2px) solid var(--color-text);
-  font-size: clamp(0.625rem, 0.375rem + 1.7cqi, 0.875rem);
+  /* Scales with the card down to 0.5rem: faction and rarity stay side by side on the smaller card of phones */
+  font-size: clamp(0.5rem, 4.2cqi, 0.875rem);
   font-weight: var(--weight-bold);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -634,6 +648,11 @@
   background: var(--color-text);
 }
 
+/* Parts above the border, so the border never covers their numbers. The art stays behind everything, as in the card */
+.anatomy-card > [data-part]:not([data-part='art']) {
+  z-index: 2;
+}
+
 /* Number of the legend item, in the corner of each part */
 .part-number {
   position: absolute;
@@ -648,6 +667,13 @@
   color: var(--color-bg);
   font-size: var(--text-xs);
   font-weight: var(--weight-bold);
+}
+
+/* The art fills the whole card and is clipped to its shape: its number goes inside, at the center of the card */
+.anatomy-art .part-number {
+  inset-block-start: 50%;
+  inset-inline-end: 50%;
+  translate: 50% -50%;
 }
 
 .anatomy-list {
@@ -704,7 +730,7 @@
 
 /*
  * Card anatomy in 3D: the card tilts a little and splits into thin layers, each part of the legend lights up with its layer, one after the other.
- * Wide screens: card and legend stay in place (sticky) for a short stretch of scroll; the split starts while the section is still entering.
+ * Wide screens: title, card and legend stay in place (sticky) for a short stretch of scroll; the split starts while the section is still entering.
  * Phones: nothing stays in place; the card splits as it comes into view, and each legend item lights up (with its layer) when it crosses the middle of the screen.
  * Reduced motion or no scroll-driven animations: the card is shown already split, the legend works by click and keyboard.
  * --_anat-p (0 to 1) is how far the card is split; --_anat-on (0 to 1) lights a legend item and its layer.
@@ -739,7 +765,8 @@
   --_z: 18;
 }
 
-.anatomy-card > [data-part='art'] {
+.anatomy-card > [data-part='art'],
+.anatomy-card > .game-card-frame {
   --_z: 8;
 }
 
@@ -848,16 +875,16 @@
     }
   }
 
-  @media (prefers-reduced-motion: no-preference) and (min-width: 48rem) and (min-height: 40rem) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 48rem) and (min-height: 48rem) {
     /* Wide screens: a short stretch where card and legend stay in place; everything follows that stretch */
     .anatomy-track {
       block-size: 170vh;
       view-timeline: --anatomy block;
     }
 
-    .anatomy {
+    .anatomy-pin {
       position: sticky;
-      inset-block-start: calc(var(--header-height) + var(--space-xl));
+      inset-block-start: calc(var(--header-height) + var(--space-l));
     }
 
     .anatomy-card {
@@ -907,6 +934,69 @@
       animation-timeline: --anatomy;
       animation-range: entry 40% contain 100%;
     }
+  }
+}
+
+/*
+ * Phones with the sticky card: the lit item is the first one fully visible under the card.
+ * Each item timeline sees only the screen below the fade under the card (view-timeline-inset), so an item "exits" while it slides under the fade:
+ * item k is lit while item k - 1 exits, the first one until it starts to exit itself. Its part of the card follows it.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (width < 48rem) and (height >= 36rem) {
+    /* :nth-child(n): the view-timeline shorthand of each item (above) would reset the inset */
+    .anatomy-list li:nth-child(n) {
+      view-timeline-inset: var(--_anat-below) 0;
+    }
+
+    .anatomy-list li:nth-child(1) .anatomy-item,
+    .anatomy-card > [data-part='name'] {
+      animation: anat-band linear none;
+      animation-timeline: --anat-1;
+      animation-range: cover 0% exit 0%;
+    }
+
+    .anatomy-list li:nth-child(2) .anatomy-item,
+    .anatomy-card > [data-part='art'] {
+      animation: anat-band linear none;
+      animation-timeline: --anat-1;
+      animation-range: exit 0% exit 100%;
+    }
+
+    .anatomy-list li:nth-child(3) .anatomy-item,
+    .anatomy-card > [data-part='atk'] {
+      animation: anat-band linear none;
+      animation-timeline: --anat-2;
+      animation-range: exit 0% exit 100%;
+    }
+
+    .anatomy-list li:nth-child(4) .anatomy-item,
+    .anatomy-card > [data-part='def'] {
+      animation: anat-band linear none;
+      animation-timeline: --anat-3;
+      animation-range: exit 0% exit 100%;
+    }
+
+    .anatomy-list li:nth-child(5) .anatomy-item,
+    .anatomy-card > [data-part='faction'] {
+      animation: anat-band linear none;
+      animation-timeline: --anat-4;
+      animation-range: exit 0% exit 100%;
+    }
+
+    .anatomy-list li:nth-child(6) .anatomy-item,
+    .anatomy-card > [data-part='rarity'] {
+      animation: anat-band linear none;
+      animation-timeline: --anat-5;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+@keyframes anat-band {
+  from,
+  to {
+    --_anat-on: 1;
   }
 }
 
@@ -1053,7 +1143,7 @@
       opacity: 0;
     }
 
-    .logo-fly .hero-title {
+    .logo-fly .hero-brand {
       animation: logo-fly linear both;
       animation-timeline: scroll(root);
       animation-range: 0 var(--_fly-end);
@@ -1092,7 +1182,9 @@
 /* ---------- Ring of cards ---------- */
 
 /*
- * Twelve sample cards on a ring, full width: the side cards leave the screen. It turns with the scroll, with drag and with the arrows.
+ * Twelve sample cards on a ring, full width: the side cards leave the screen. It turns with drag and with the arrows,
+ * and a little with the scroll, from when it enters the screen until it leaves it, so it is never seen starting or stopping.
+ * The front card is centered when the ring is in the middle of the screen.
  * Ring and slots carry the 3D (preserve-3d): no clip-path, filter, overflow, opacity or mask on them, or the 3D flattens.
  * The back of each card shows the logo. Reduced motion: a plain row that scrolls sideways, fronts only.
  */
@@ -1113,7 +1205,8 @@
 }
 
 .ring-stage {
-  --_card: 10rem;
+  /* As wide as the cards of the card grids, so the description stays readable */
+  --_card: var(--card-min);
 
   /* Wide enough to fit the cards, and at least close to half the screen, so the side cards leave it */
   --_radius: max(var(--_n, 12) * var(--_card) * 1.18 / 6.283, 42vw);
@@ -1125,7 +1218,8 @@
   display: grid;
   place-items: center;
   gap: var(--space-2xl);
-  padding-block: var(--space-xl) 0;
+  /* Closer to the text above: the 3D view already leaves room above the front card */
+  margin-block-start: calc(-1 * var(--space-xl));
   margin-inline: calc(50% - 50vw);
   perspective: calc(var(--_radius) * 2.6);
   perspective-origin: 50% 40%;
@@ -1169,6 +1263,10 @@
 }
 
 .ring-controls {
+  /* Filled arrows, so the cards behind do not show through them */
+  --round-fill: var(--color-surface);
+  --round-hover-fill: var(--color-surface-raised);
+
   /*
    * Above the cards. z-index: the ring has a transform, so it is painted like a positioned element and would cover them.
    * translateZ: Safari can sort the arrows by depth with the cards; the front card sits at z 0 and its lower edge comes forward (rotateX), so the arrows go 1rem nearer.
@@ -1190,20 +1288,21 @@
   }
 }
 
+/* A third of a card (360deg / 12 / 3) each way */
 @keyframes ring-turn {
   from {
-    --_ring-scroll: 60deg;
+    --_ring-scroll: 10deg;
   }
 
   to {
-    --_ring-scroll: -60deg;
+    --_ring-scroll: -10deg;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ring-stage {
     display: block;
-    padding-block: 0;
+    margin-block-start: 0;
     margin-inline: 0;
     perspective: none;
   }
@@ -1323,7 +1422,7 @@
     .orbits {
       animation: orbits-flatten linear both;
       animation-timeline: view();
-      animation-range: entry 0% contain 70%;
+      animation-range: contain 0% contain 60%;
     }
   }
 }
