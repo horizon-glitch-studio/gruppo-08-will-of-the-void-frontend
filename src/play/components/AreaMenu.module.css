@@ -241,8 +241,8 @@
 @media (hover: hover) {
   .card:hover,
   .smallCard:hover {
-    --_glow: 22px;
-    --_glow-strength: 65%;
+    --_glow: 16px;
+    --_glow-strength: 70%;
   }
 
   /* 4% larger, 2% past each edge: inset in % follows the height for top and bottom and the width for the sides, so it stays centered */
