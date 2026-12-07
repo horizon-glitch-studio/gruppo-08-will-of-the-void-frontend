@@ -3,8 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Rulebook – Will of the Void</title>
-    <meta name="description" content="The full rules of Will of the Void: cards, factions, decks, matches, game modes, ranking, packs, Shards and trades." />
+    <title>Will of the Void Rules: How to Play, Decks, Matches and Ranking</title>
+    <meta name="description" content="Full rules of Will of the Void, the free browser card game: cards and rarities, factions, deck building, matches, game modes, ranking, packs and Shards." />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "%SITE_URL%/" },
+          { "@type": "ListItem", "position": 2, "name": "Rulebook", "item": "%SITE_URL%/rulebook/" }
+        ]
+      }
+    </script>
     <!-- partial:head-icons -->
   </head>
   <body>
@@ -12,7 +22,7 @@
     <main id="main" class="site-main">
       <div class="container">
         <header class="page-head">
-          <h1>Rulebook</h1>
+          <h1>Will of the Void rulebook</h1>
           <p class="lead">
             Everything that decides a match, a deck, a pack or a trade. Words with a special meaning are in the
             <a class="icon-link" href="/rulebook/glossary/"
@@ -46,11 +56,11 @@
           </nav>
           <div class="prose rulebook-text">
             <section aria-labelledby="overview">
-              <h2 id="overview">The game in five lines</h2>
+              <h2 id="overview">The game in five lines (quick start)</h2>
               <ol>
                 <li>You collect cards. Every card is a creature.</li>
                 <li>You build a deck of 30 cards.</li>
-                <li>You challenge another Summoner. The server plays the match: you make no moves, only your deck counts.</li>
+                <li>You challenge another Summoner. The battle plays out automatically: only your deck counts.</li>
                 <li>Winning Ranked matches earns Trophies and moves you up the leaderboard.</li>
                 <li>With Shards you open packs and find new cards.</li>
               </ol>
@@ -109,7 +119,7 @@
                 <li>A Wanderer stays on board for 7 days from the moment you find it. The time left is always visible on the card.</li>
                 <li>You can own one copy of each Wanderer.</li>
                 <li>If you find a Wanderer that is still on board, it stays 7 more days. If it had already left, it comes back for 7 days.</li>
-                <li>When its time ends, the card moves to the memory archive with the date it left: you can still see it, you cannot play it.</li>
+                <li>When its time ends, the card moves to the <a href="/rulebook/glossary/#memory-archive">memory archive</a> with the date it left: you can still see it, you cannot play it.</li>
                 <li>Decks that hold it are not valid until you fix them. Matches already played are not affected.</li>
                 <li>Wanderer cards cannot be traded.</li>
               </ul>
@@ -403,7 +413,7 @@
             <hr />
 
             <section aria-labelledby="decks">
-              <h2 id="decks">Decks</h2>
+              <h2 id="decks">Deck building rules</h2>
               <ul>
                 <li>A deck has exactly 30 cards.</li>
                 <li>At most 15 cards of the same elemental faction, so every deck mixes at least two factions.</li>
@@ -458,7 +468,60 @@
               </div>
               <p>Only valid decks can be played. A deck can stop being valid when you trade one of its cards or when a Wanderer in it leaves.</p>
               <h3>Starter deck</h3>
-              <p>At registration every Summoner receives the same starter deck, with cards of all six elemental factions and no Wanderer card. Card list: <span class="soon">Coming soon</span></p>
+              <p>At registration every Summoner receives the same starter deck of 30 cards: 5 for each of the six elemental factions, and no Wanderer card.</p>
+              <div class="table-wrap">
+                <table>
+                  <caption>
+                    Starter deck cards
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Faction</th>
+                      <th scope="col">Captive, 2 copies</th>
+                      <th scope="col">Conscript, 2 copies</th>
+                      <th scope="col">Soldier, 1 copy</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">Lava</th>
+                      <td>Scorpyro</td>
+                      <td>Embervix</td>
+                      <td>Plumewyrm</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Electro</th>
+                      <td>Sparkit</td>
+                      <td>Teslon</td>
+                      <td>Movolth</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Radio</th>
+                      <td>Uranura</td>
+                      <td>Beatler</td>
+                      <td>Cnidion</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Ice</th>
+                      <td>Sleetseal</td>
+                      <td>Carapax</td>
+                      <td>Wolfrost</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Metal</th>
+                      <td>Antomator</td>
+                      <td>Vaultbug</td>
+                      <td>Hydrargus</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Matte</th>
+                      <td>Lumivora</td>
+                      <td>Hurcrick</td>
+                      <td>Murkpard</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
               <h3>Defense deck</h3>
               <p>
                 You can choose one of your decks as defense deck, and change it at any moment. The game uses it when another Summoner attacks you in Ranked. Without a valid defense deck you can
@@ -469,11 +532,11 @@
             <hr />
 
             <section aria-labelledby="match">
-              <h2 id="match">Match</h2>
-              <p>The server plays the whole match: you make no choices during it, the strategy is all in your deck.</p>
+              <h2 id="match">How a match works</h2>
+              <p>Summoners make no choices during a match: the strategy is all in the deck they build.</p>
               <ol>
                 <li>Both Summoners start with 0 Energy.</li>
-                <li>The server shuffles both decks. Nobody can influence the order.</li>
+                <li>Both decks are shuffled. Nobody can influence the order.</li>
                 <li>Each Summoner deploys the first card of their deck in the Arena.</li>
                 <li>The two creatures clash in rounds. In every round they hit at the same time: each loses DEF equal to the effective ATK of the other, the ATK after the faction advantage.</li>
                 <li>Lost DEF never comes back. ATK never changes. A creature with DEF 0 or less is defeated.</li>
@@ -525,10 +588,32 @@
                         <span class="example-energy">Energy 0 / 30</span><span class="meter-bar" style="--meter-value: 0%" aria-hidden="true"></span>
                       </div>
                     </div>
-                    <ul class="example-log">
-                      <li>A deploys Lava 8/8. B deploys Metal 4/8.</li>
-                      <li>Lava prevails over Metal: its ATK is 8 + 3 = 11 for this clash.</li>
-                    </ul>
+                    <ol class="list-plain example-log">
+                      <li>
+                        <span class="example-mark" aria-hidden="true"
+                          ><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                            <path
+                              d="M180,72H36A20,20,0,0,0,16,92V204a20,20,0,0,0,20,20H180a20,20,0,0,0,20-20V92A20,20,0,0,0,180,72Zm-4,128H40V96H176ZM240,52V176a12,12,0,0,1-24,0V56H64a12,12,0,0,1,0-24H220A20,20,0,0,1,240,52Z"
+                            ></path></svg></span
+                        ><span><strong>Summoner A</strong> sends Lava.</span>
+                      </li>
+                      <li>
+                        <span class="example-mark" aria-hidden="true"
+                          ><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                            <path
+                              d="M180,72H36A20,20,0,0,0,16,92V204a20,20,0,0,0,20,20H180a20,20,0,0,0,20-20V92A20,20,0,0,0,180,72Zm-4,128H40V96H176ZM240,52V176a12,12,0,0,1-24,0V56H64a12,12,0,0,1,0-24H220A20,20,0,0,1,240,52Z"
+                            ></path></svg></span
+                        ><span><strong>Summoner B</strong> sends Metal.</span>
+                      </li>
+                      <li>
+                        <span class="example-mark" aria-hidden="true"
+                          ><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                            <path
+                              d="M243.14,131.54l-32-80h0a12,12,0,0,0-13.73-7.25L140,57V40a12,12,0,0,0-24,0V62.37L53.4,76.29a12,12,0,0,0-8.54,7.25h0l0,0v0l-32,79.92A12,12,0,0,0,12,168c0,12.13,6.2,22.43,17.45,29A55,55,0,0,0,56,204a55,55,0,0,0,26.55-7C93.8,190.43,100,180.13,100,168a12,12,0,0,0-.86-4.46L72.38,96.65,116,87V204H104a12,12,0,0,0,0,24h48a12,12,0,0,0,0-24H140V81.63l40.42-9-23.56,58.9A12,12,0,0,0,156,136c0,12.13,6.2,22.43,17.45,29a53.78,53.78,0,0,0,53.1,0C237.8,158.43,244,148.13,244,136A12,12,0,0,0,243.14,131.54ZM56,180c-3.71,0-18-1.87-19.81-10.18L56,120.31l19.81,49.51C74,178.13,59.71,180,56,180Zm144-32c-3.71,0-18-1.87-19.81-10.18L200,88.31l19.81,49.51C218,146.13,203.71,148,200,148Z"
+                            ></path></svg></span
+                        ><span><strong>Summoner A</strong>'s Lava prevails over <strong>Summoner B</strong>'s Metal: +3 ATK.</span>
+                      </li>
+                    </ol>
                   </li>
                   <li class="example-step">
                     <h4 class="example-title">Step 2 of 7</h4>
@@ -551,15 +636,28 @@
                             <path
                               d="M209.84,47.44A91.42,91.42,0,0,0,144.62,20h-.35A91.44,91.44,0,0,0,79.15,47L17.76,109.17a20,20,0,0,0,.08,28.21L46.5,166a19.89,19.89,0,0,0,14.15,5.86h.11a19.86,19.86,0,0,0,14.2-6l60.87-62.39a12.07,12.07,0,0,1,16.77-.12,11.63,11.63,0,0,1,3.5,8.35,12.85,12.85,0,0,1-3.66,9.11L90.19,181a20,20,0,0,0-.21,28.5l28.66,28.66a20.08,20.08,0,0,0,28.15.14l61.76-60.44.09-.09C244.65,141.78,245.18,83.31,209.84,47.44ZM60.62,146.21l-23-23L55.81,104.8l22.88,22.88Zm72.2,72.18-23-23,18.61-18,22.88,22.87Zm58.89-57.62L168.48,183.5,145.7,160.73,169.21,138l.15-.14a37,37,0,0,0,10.74-26.37,35.44,35.44,0,0,0-10.85-25.41,36.2,36.2,0,0,0-50.44.48l-.1.11L95.46,110.49,72.68,87.72l23.5-23.8A67.55,67.55,0,0,1,144.27,44h.26a67.62,67.62,0,0,1,48.21,20.29C218.85,90.78,218.38,134.05,191.71,160.77Z"
                             ></path></svg
-                          ><span>Metal</span><b>4 / −3</b><small>ATK / DEF · defeated</small>
+                          ><span>Metal</span><b>4 / −3</b><small>ATK / DEF</small>
                         </div>
                         <span class="example-energy">Energy 0 / 30</span><span class="meter-bar" style="--meter-value: 0%" aria-hidden="true"></span>
                       </div>
                     </div>
-                    <ul class="example-log">
-                      <li>Lava takes 4: DEF 8 → 4. Metal takes 11: DEF 8 → −3.</li>
-                      <li>Metal is defeated: 3 below zero → A gains 3 Energy.</li>
-                    </ul>
+                    <ol class="list-plain example-log">
+                      <li>
+                        <span class="example-mark" aria-hidden="true">1</span
+                        ><span
+                          ><span class="visually-hidden">Round 1: </span><strong>Summoner A</strong>'s Lava deals 11 and is left with DEF 4. <strong>Summoner B</strong>'s Metal deals 4 and is left
+                          with DEF −3.</span
+                        >
+                      </li>
+                      <li>
+                        <span class="example-mark" aria-hidden="true"
+                          ><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                            <path
+                              d="M116,132a24,24,0,1,1-24-24A24,24,0,0,1,116,132Zm48-24a24,24,0,1,0,24,24A24,24,0,0,0,164,108Zm72,8c0,29.85-13.05,57.78-36,77.52V216a20,20,0,0,1-20,20H76a20,20,0,0,1-20-20V193.52c-23-19.74-36-47.67-36-77.52C20,58.65,68.45,12,128,12S236,58.65,236,116Zm-24,0c0-44.11-37.68-80-84-80S44,71.89,44,116c0,24.31,11.41,47,31.31,62.3A12,12,0,0,1,80,187.82V212H96V192a12,12,0,0,1,24,0v20h16V192a12,12,0,0,1,24,0v20h16V187.82a12,12,0,0,1,4.69-9.51C200.59,163,212,140.31,212,116Z"
+                            ></path></svg></span
+                        ><span><strong>Summoner B</strong>'s Metal is defeated. <strong>Summoner A</strong> gains 3 Energy.</span>
+                      </li>
+                    </ol>
                   </li>
                   <li class="example-step">
                     <h4 class="example-title">Step 3 of 7</h4>
@@ -587,10 +685,24 @@
                         <span class="example-energy">Energy 0 / 30</span><span class="meter-bar" style="--meter-value: 0%" aria-hidden="true"></span>
                       </div>
                     </div>
-                    <ul class="example-log">
-                      <li>Lava stays in the Arena with DEF 4. B deploys Electro 7/13.</li>
-                      <li>Electro prevails over Lava: its ATK is 7 + 3 = 10 for this clash.</li>
-                    </ul>
+                    <ol class="list-plain example-log">
+                      <li>
+                        <span class="example-mark" aria-hidden="true"
+                          ><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                            <path
+                              d="M180,72H36A20,20,0,0,0,16,92V204a20,20,0,0,0,20,20H180a20,20,0,0,0,20-20V92A20,20,0,0,0,180,72Zm-4,128H40V96H176ZM240,52V176a12,12,0,0,1-24,0V56H64a12,12,0,0,1,0-24H220A20,20,0,0,1,240,52Z"
+                            ></path></svg></span
+                        ><span><strong>Summoner B</strong> sends Electro.</span>
+                      </li>
+                      <li>
+                        <span class="example-mark" aria-hidden="true"
+                          ><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                            <path
+                              d="M243.14,131.54l-32-80h0a12,12,0,0,0-13.73-7.25L140,57V40a12,12,0,0,0-24,0V62.37L53.4,76.29a12,12,0,0,0-8.54,7.25h0l0,0v0l-32,79.92A12,12,0,0,0,12,168c0,12.13,6.2,22.43,17.45,29A55,55,0,0,0,56,204a55,55,0,0,0,26.55-7C93.8,190.43,100,180.13,100,168a12,12,0,0,0-.86-4.46L72.38,96.65,116,87V204H104a12,12,0,0,0,0,24h48a12,12,0,0,0,0-24H140V81.63l40.42-9-23.56,58.9A12,12,0,0,0,156,136c0,12.13,6.2,22.43,17.45,29a53.78,53.78,0,0,0,53.1,0C237.8,158.43,244,148.13,244,136A12,12,0,0,0,243.14,131.54ZM56,180c-3.71,0-18-1.87-19.81-10.18L56,120.31l19.81,49.51C74,178.13,59.71,180,56,180Zm144-32c-3.71,0-18-1.87-19.81-10.18L200,88.31l19.81,49.51C218,146.13,203.71,148,200,148Z"
+                            ></path></svg></span
+                        ><span><strong>Summoner B</strong>'s Electro prevails over <strong>Summoner A</strong>'s Lava: +3 ATK.</span>
+                      </li>
+                    </ol>
                   </li>
                   <li class="example-step">
                     <h4 class="example-title">Step 4 of 7</h4>
@@ -602,7 +714,7 @@
                             <path
                               d="M177.62,159.6a52,52,0,0,1-34,34,12.2,12.2,0,0,1-3.6.55,12,12,0,0,1-3.6-23.45,28,28,0,0,0,18.32-18.32,12,12,0,0,1,22.9,7.2ZM220,144a92,92,0,0,1-184,0c0-28.81,11.27-58.18,33.48-87.28a12,12,0,0,1,17.9-1.33L107.07,74.5,127,19.89a12,12,0,0,1,18.94-5.12C168.2,33.25,220,82.85,220,144Zm-24,0c0-41.71-30.61-78.39-52.52-99.29l-20.21,55.4a12,12,0,0,1-19.63,4.5L80.71,82.36C67,103.38,60,124.06,60,144a68,68,0,0,0,136,0Z"
                             ></path></svg
-                          ><span>Lava</span><b>8 / −6</b><small>ATK / DEF · defeated</small>
+                          ><span>Lava</span><b>8 / −6</b><small>ATK / DEF</small>
                         </div>
                         <span class="example-energy">Energy 3 / 30</span><span class="meter-bar" style="--meter-value: 10%" aria-hidden="true"></span>
                       </div>
@@ -618,10 +730,23 @@
                         <span class="example-energy">Energy 6 / 30</span><span class="meter-bar" style="--meter-value: 20%" aria-hidden="true"></span>
                       </div>
                     </div>
-                    <ul class="example-log">
-                      <li>Electro takes 8: DEF 13 → 5. Lava takes 10: DEF 4 → −6.</li>
-                      <li>Lava is defeated: 6 below zero → B gains 6 Energy.</li>
-                    </ul>
+                    <ol class="list-plain example-log">
+                      <li>
+                        <span class="example-mark" aria-hidden="true">1</span
+                        ><span
+                          ><span class="visually-hidden">Round 1: </span><strong>Summoner A</strong>'s Lava deals 8 and is left with DEF −6. <strong>Summoner B</strong>'s Electro deals 10 and is left
+                          with DEF 5.</span
+                        >
+                      </li>
+                      <li>
+                        <span class="example-mark" aria-hidden="true"
+                          ><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                            <path
+                              d="M116,132a24,24,0,1,1-24-24A24,24,0,0,1,116,132Zm48-24a24,24,0,1,0,24,24A24,24,0,0,0,164,108Zm72,8c0,29.85-13.05,57.78-36,77.52V216a20,20,0,0,1-20,20H76a20,20,0,0,1-20-20V193.52c-23-19.74-36-47.67-36-77.52C20,58.65,68.45,12,128,12S236,58.65,236,116Zm-24,0c0-44.11-37.68-80-84-80S44,71.89,44,116c0,24.31,11.41,47,31.31,62.3A12,12,0,0,1,80,187.82V212H96V192a12,12,0,0,1,24,0v20h16V192a12,12,0,0,1,24,0v20h16V187.82a12,12,0,0,1,4.69-9.51C200.59,163,212,140.31,212,116Z"
+                            ></path></svg></span
+                        ><span><strong>Summoner A</strong>'s Lava is defeated. <strong>Summoner B</strong> gains 6 Energy.</span>
+                      </li>
+                    </ol>
                   </li>
                   <li class="example-step">
                     <h4 class="example-title">Step 5 of 7</h4>
@@ -649,10 +774,24 @@
                         <span class="example-energy">Energy 6 / 30</span><span class="meter-bar" style="--meter-value: 20%" aria-hidden="true"></span>
                       </div>
                     </div>
-                    <ul class="example-log">
-                      <li>Electro stays in the Arena with DEF 5. A deploys Radio 6/6.</li>
-                      <li>Radio and Electro are even: no bonus.</li>
-                    </ul>
+                    <ol class="list-plain example-log">
+                      <li>
+                        <span class="example-mark" aria-hidden="true"
+                          ><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                            <path
+                              d="M180,72H36A20,20,0,0,0,16,92V204a20,20,0,0,0,20,20H180a20,20,0,0,0,20-20V92A20,20,0,0,0,180,72Zm-4,128H40V96H176ZM240,52V176a12,12,0,0,1-24,0V56H64a12,12,0,0,1,0-24H220A20,20,0,0,1,240,52Z"
+                            ></path></svg></span
+                        ><span><strong>Summoner A</strong> sends Radio.</span>
+                      </li>
+                      <li>
+                        <span class="example-mark" aria-hidden="true"
+                          ><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                            <path
+                              d="M243.14,131.54l-32-80h0a12,12,0,0,0-13.73-7.25L140,57V40a12,12,0,0,0-24,0V62.37L53.4,76.29a12,12,0,0,0-8.54,7.25h0l0,0v0l-32,79.92A12,12,0,0,0,12,168c0,12.13,6.2,22.43,17.45,29A55,55,0,0,0,56,204a55,55,0,0,0,26.55-7C93.8,190.43,100,180.13,100,168a12,12,0,0,0-.86-4.46L72.38,96.65,116,87V204H104a12,12,0,0,0,0,24h48a12,12,0,0,0,0-24H140V81.63l40.42-9-23.56,58.9A12,12,0,0,0,156,136c0,12.13,6.2,22.43,17.45,29a53.78,53.78,0,0,0,53.1,0C237.8,158.43,244,148.13,244,136A12,12,0,0,0,243.14,131.54ZM56,180c-3.71,0-18-1.87-19.81-10.18L56,120.31l19.81,49.51C74,178.13,59.71,180,56,180Zm144-32c-3.71,0-18-1.87-19.81-10.18L200,88.31l19.81,49.51C218,146.13,203.71,148,200,148Z"
+                            ></path></svg></span
+                        ><span>No faction advantage between <strong>Summoner A</strong>'s Radio and <strong>Summoner B</strong>'s Electro.</span>
+                      </li>
+                    </ol>
                   </li>
                   <li class="example-step">
                     <h4 class="example-title">Step 6 of 7</h4>
@@ -664,7 +803,7 @@
                             <path
                               d="M128,112a16,16,0,1,1-16,16A16,16,0,0,1,128,112ZM96,128a12,12,0,0,0-12-12H44.47a83.88,83.88,0,0,1,31.2-54.11L95.38,96a12,12,0,1,0,20.78-12l-22-38a20,20,0,0,0-28.87-6.34,107.85,107.85,0,0,0-45.26,78.4,20.22,20.22,0,0,0,5.21,15.43A20,20,0,0,0,40,140H84A12,12,0,0,0,96,128Zm139.92-9.94a107.81,107.81,0,0,0-45.26-78.39A20,20,0,0,0,161.79,46L139.84,84a12,12,0,0,0,20.78,12l19.71-34.13A83.88,83.88,0,0,1,211.53,116H172a12,12,0,0,0,0,24h44a20,20,0,0,0,14.71-6.51A20.22,20.22,0,0,0,235.92,118.06ZM160.4,160.11a12,12,0,0,0-20.79,12L159.19,206a84.33,84.33,0,0,1-62.38,0l19.58-33.91a12,12,0,0,0-20.79-12l-21.82,37.8a20,20,0,0,0,8.91,28.15,108.24,108.24,0,0,0,90.62,0,20,20,0,0,0,8.91-28.15Z"
                             ></path></svg
-                          ><span>Radio</span><b>6 / −1</b><small>ATK / DEF · defeated</small>
+                          ><span>Radio</span><b>6 / −1</b><small>ATK / DEF</small>
                         </div>
                         <span class="example-energy">Energy 3 / 30</span><span class="meter-bar" style="--meter-value: 10%" aria-hidden="true"></span>
                       </div>
@@ -675,15 +814,28 @@
                             <path
                               d="M219.71,117.38a12,12,0,0,0-7.25-8.52L161.28,88.39l10.59-70.61a12,12,0,0,0-20.64-10l-112,120a12,12,0,0,0,4.31,19.33l51.18,20.47L84.13,238.22a12,12,0,0,0,20.64,10l112-120A12,12,0,0,0,219.71,117.38ZM113.6,203.55l6.27-41.77a12,12,0,0,0-7.41-12.92L68.74,131.37,142.4,52.45l-6.27,41.77a12,12,0,0,0,7.41,12.92l43.72,17.49Z"
                             ></path></svg
-                          ><span>Electro</span><b>7 / −1</b><small>ATK / DEF · defeated</small>
+                          ><span>Electro</span><b>7 / −1</b><small>ATK / DEF</small>
                         </div>
                         <span class="example-energy">Energy 6 / 30</span><span class="meter-bar" style="--meter-value: 20%" aria-hidden="true"></span>
                       </div>
                     </div>
-                    <ul class="example-log">
-                      <li>Radio takes 7: DEF 6 → −1. Electro takes 6: DEF 5 → −1.</li>
-                      <li>Both are defeated: nobody gains Energy.</li>
-                    </ul>
+                    <ol class="list-plain example-log">
+                      <li>
+                        <span class="example-mark" aria-hidden="true">1</span
+                        ><span
+                          ><span class="visually-hidden">Round 1: </span><strong>Summoner A</strong>'s Radio deals 6 and is left with DEF −1. <strong>Summoner B</strong>'s Electro deals 7 and is left
+                          with DEF −1.</span
+                        >
+                      </li>
+                      <li>
+                        <span class="example-mark" aria-hidden="true"
+                          ><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                            <path
+                              d="M116,132a24,24,0,1,1-24-24A24,24,0,0,1,116,132Zm48-24a24,24,0,1,0,24,24A24,24,0,0,0,164,108Zm72,8c0,29.85-13.05,57.78-36,77.52V216a20,20,0,0,1-20,20H76a20,20,0,0,1-20-20V193.52c-23-19.74-36-47.67-36-77.52C20,58.65,68.45,12,128,12S236,58.65,236,116Zm-24,0c0-44.11-37.68-80-84-80S44,71.89,44,116c0,24.31,11.41,47,31.31,62.3A12,12,0,0,1,80,187.82V212H96V192a12,12,0,0,1,24,0v20h16V192a12,12,0,0,1,24,0v20h16V187.82a12,12,0,0,1,4.69-9.51C200.59,163,212,140.31,212,116Z"
+                            ></path></svg></span
+                        ><span><strong>Summoner A</strong>'s Radio and <strong>Summoner B</strong>'s Electro are both defeated. Nobody gains Energy.</span>
+                      </li>
+                    </ol>
                   </li>
                   <li class="example-step">
                     <h4 class="example-title">Step 7 of 7</h4>
@@ -699,10 +851,24 @@
                         <span class="example-energy">Energy 6 / 30</span><span class="meter-bar" style="--meter-value: 20%" aria-hidden="true"></span>
                       </div>
                     </div>
-                    <ul class="example-log">
-                      <li>Both Summoners deploy their next card.</li>
-                      <li>The match goes on until a Summoner reaches 30 Energy, or a deck runs out.</li>
-                    </ul>
+                    <ol class="list-plain example-log">
+                      <li>
+                        <span class="example-mark" aria-hidden="true"
+                          ><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                            <path
+                              d="M180,72H36A20,20,0,0,0,16,92V204a20,20,0,0,0,20,20H180a20,20,0,0,0,20-20V92A20,20,0,0,0,180,72Zm-4,128H40V96H176ZM240,52V176a12,12,0,0,1-24,0V56H64a12,12,0,0,1,0-24H220A20,20,0,0,1,240,52Z"
+                            ></path></svg></span
+                        ><span>Both Summoners send their next card.</span>
+                      </li>
+                      <li>
+                        <span class="example-mark" aria-hidden="true"
+                          ><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true">
+                            <path
+                              d="M229,45a12,12,0,0,0-12.85,1.84c-24.71,21.41-44.53,13.31-74.82-1.68C113.19,31.27,78.17,13.94,40.14,46.88A12,12,0,0,0,36,56V224a12,12,0,0,0,24,0V181.71c22.84-17.13,42.1-9.11,70.68,5,16.23,8,34.74,17.2,54.8,17.2,14.72,0,30.28-4.94,46.38-18.88A12,12,0,0,0,236,176V56A12,12,0,0,0,229,45ZM185.48,83.91A63,63,0,0,0,212,78.08v32.15c-11,8.26-21.2,10.67-32,9.37V83.66C181.81,83.81,183.64,83.91,185.48,83.91ZM156,78.08v34.09c-4.64-2-9.5-4.4-14.68-7A255.21,255.21,0,0,0,116,93.83V59.75c4.64,2,9.5,4.4,14.68,7A252.91,252.91,0,0,0,156,78.08ZM92,52.32V88.24a63.33,63.33,0,0,0-32,5.61V61.68C71,53.42,81.2,51,92,52.32ZM86.52,148A63,63,0,0,0,60,153.86V121.7c11-8.25,21.2-10.66,32-9.36v35.94C90.19,148.13,88.36,148,86.52,148ZM116,153.86V119.77c4.64,2,9.5,4.4,14.68,7A252.91,252.91,0,0,0,156,138.1v34.09c-4.64-2.05-9.5-4.4-14.68-7A250.66,250.66,0,0,0,116,153.86Zm64,25.76V143.68c1.81.14,3.64.24,5.48.24A62.85,62.85,0,0,0,212,138.07v32.19C201,178.52,190.8,180.92,180,179.62Z"
+                            ></path></svg></span
+                        ><span>The match goes on until a Summoner reaches 30 Energy, or a deck runs out.</span>
+                      </li>
+                    </ol>
                   </li>
                 </ol>
                 <nav class="example-pager" aria-label="Example steps" hidden>
@@ -765,13 +931,13 @@
                 </table>
               </div>
               <ul>
-                <li>Matches are not played in real time: the server plays them at once.</li>
+                <li>Matches are not played live: the battle plays out automatically. Then you see the result and can watch the replay, round by round.</li>
                 <li>Friend and Quick matches give no Trophies and no rewards.</li>
                 <li>
-                  In Friend and Quick, if the opponent has a valid defense deck, the match is played at once against it. Otherwise it becomes a challenge: the opponent can accept, choosing a deck, or
-                  reject. A challenge expires after 48 hours.
+                  In Friend and Quick, if the opponent has automatic defense on and a valid defense deck, the match is played right away. Otherwise it becomes a challenge: the opponent can accept,
+                  choosing a deck, or reject. A challenge expires after 48 hours.
                 </li>
-                <li>Ranked matches are always played at once.</li>
+                <li>Ranked matches are always played right away.</li>
                 <li>In Quick and Ranked the game offers 5 opponents. You can attack each of them once per list.</li>
                 <li>You can attack the same Summoner once every 24 hours in Ranked, 3 times in Quick.</li>
                 <li>Shield: after 5 Ranked attacks received in 24 hours, nobody can attack you in Ranked for 12 hours. If you attack in Ranked, the shield ends.</li>
@@ -804,27 +970,27 @@
                   <tbody>
                     <tr>
                       <th scope="row">1</th>
-                      <td><span class="soon">Coming soon</span></td>
+                      <td>Brink Orbit</td>
                       <td>0–199</td>
-                      <td>1 × daily bonus</td>
+                      <td>100 Shards</td>
                     </tr>
                     <tr>
                       <th scope="row">2</th>
-                      <td><span class="soon">Coming soon</span></td>
+                      <td>Drift Orbit</td>
                       <td>200–499</td>
-                      <td>3 × daily bonus</td>
+                      <td>300 Shards</td>
                     </tr>
                     <tr>
                       <th scope="row">3</th>
-                      <td><span class="soon">Coming soon</span></td>
+                      <td>Halo Orbit</td>
                       <td>500–999</td>
-                      <td>6 × daily bonus</td>
+                      <td>600 Shards</td>
                     </tr>
                     <tr>
                       <th scope="row">4</th>
-                      <td><span class="soon">Coming soon</span></td>
+                      <td>Zenith Orbit</td>
                       <td>1000 and more</td>
-                      <td>10 × daily bonus</td>
+                      <td>1000 Shards</td>
                     </tr>
                   </tbody>
                 </table>
@@ -902,37 +1068,37 @@
                     <tr>
                       <th scope="row">Daily bonus</th>
                       <td>First login of the day, in your time zone</td>
-                      <td><span class="soon">Coming soon</span></td>
+                      <td>100</td>
                     </tr>
                     <tr>
                       <th scope="row">Registration bonus</th>
                       <td>Once, at registration</td>
-                      <td><span class="soon">Coming soon</span></td>
+                      <td>600</td>
                     </tr>
                     <tr>
                       <th scope="row">Email bonus</th>
                       <td>Once, when you verify your email</td>
-                      <td><span class="soon">Coming soon</span></td>
+                      <td>300</td>
                     </tr>
                     <tr>
                       <th scope="row">Comeback bonus</th>
                       <td>After 7 days without playing, at most once every 30 days</td>
-                      <td>3 × daily bonus</td>
+                      <td>300</td>
                     </tr>
                     <tr>
                       <th scope="row">Invite bonus</th>
                       <td>When a Summoner you invited has verified their email and played 10 matches against different opponents</td>
-                      <td><span class="soon">Coming soon</span></td>
+                      <td>500</td>
                     </tr>
                     <tr>
                       <th scope="row">Season reward</th>
                       <td>End of season, if you played Ranked</td>
-                      <td>1 to 10 × daily bonus</td>
+                      <td>100 to 1000</td>
                     </tr>
                     <tr>
                       <th scope="row">Orbit reward</th>
                       <td>First time in a season you reach a higher Orbit</td>
-                      <td><span class="soon">Coming soon</span></td>
+                      <td>200</td>
                     </tr>
                   </tbody>
                 </table>
@@ -950,9 +1116,8 @@
                 <li>Each side can hold any number of cards. One side can be empty: that is a gift.</li>
                 <li>The receiver can accept or reject. The sender can cancel. A proposal expires after 48 hours.</li>
                 <li>Cards are checked when the trade is accepted. If a card is no longer there, the trade fails.</li>
-                <li>All the cards move together or none does.</li>
                 <li>After a trade each Summoner must own at least 30 cards, not counting Wanderer cards.</li>
-                <li>After a trade your decks are checked again.</li>
+                <li>If you trade away a card used in one of your decks, that deck becomes invalid until you update it.</li>
               </ul>
             </section>
 

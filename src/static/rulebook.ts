@@ -1,27 +1,17 @@
 /**
  * Rulebook page. Without JavaScript the page shows everything: the contents open, every step of the example, the faction matrix.
- * With it, the contents close on small screens after a link is chosen, the example shows one step at a time, and two selects compare factions.
+ * With it, the contents close on small screens after a link is chosen and mark the section on screen, the example shows one step at a time, and two selects compare factions.
  */
 
+import { setupToc } from './toc'
 import { showResult } from './versus'
-
-const narrow = window.matchMedia('(max-width: 63.99rem)')
-
-/** Contents: closed by default on small screens, closed again after jumping to a section. */
-function setupContents() {
-  const details = document.querySelector<HTMLDetailsElement>('.toc details')
-  if (!details) return
-  if (narrow.matches) details.open = false
-  details.addEventListener('click', (event) => {
-    if (narrow.matches && event.target instanceof HTMLAnchorElement) details.open = false
-  })
-}
 
 /**
  * Match example: one step at a time inside its box, with previous and next arrows and the step count.
  * On the last step the next arrow gives way to Play now. The step count is announced when it changes.
+ * The steps are stacked and only the current one is visible (site.css), so the box keeps the height of the longest one.
  * A step starts from the one shown before it: its Energy bars fill from the previous values (meter-bar.css),
- * and only the cards whose result changed lift or dim (site.css).
+ * only the cards whose result changed lift or dim, and its events appear one after the other (site.css).
  */
 function setupExample() {
   const example = document.querySelector<HTMLElement>('[data-example]')
@@ -44,7 +34,7 @@ function setupExample() {
     })
     current = index
     const last = index === steps.length - 1
-    steps.forEach((step, i) => (step.hidden = i !== index))
+    steps.forEach((step, i) => step.toggleAttribute('data-current', i === index))
     count.textContent = `${index + 1}/${steps.length}`
     back.disabled = index === 0
     next.hidden = last
@@ -92,6 +82,6 @@ function setupVersus() {
   update()
 }
 
-setupContents()
+setupToc()
 setupExample()
 setupVersus()
