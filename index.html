@@ -3,11 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Will of the Void – Digital collectible card game</title>
-    <meta
-      name="description"
-      content="Will of the Void is a free digital collectible card game in the browser: collect creatures of eight factions, build a deck of 30 cards and send it into the Arena."
-    />
+    <title>Will of the Void – Free Collectible Card Game in Your Browser</title>
+    <meta name="description" content="Free collectible card game you play in your browser. Collect creatures from 8 factions, build a 30-card deck and send it into the Arena. No download." />
     <!-- Structured data: WebSite gives Google the site name (home page only), VideoGame describes the game. %SITE_URL% is set by vite.config.ts -->
     <script type="application/ld+json">
       {
@@ -24,9 +21,11 @@
             "url": "%SITE_URL%/",
             "description": "A free digital collectible card game in the browser: collect creatures of eight factions, build a deck of 30 cards and send it into the Arena.",
             "image": "%SITE_URL%/og-image.jpg",
-            "genre": "Collectible card game",
+            "genre": ["Collectible card game", "Auto battler"],
             "gamePlatform": "Web browser",
-            "applicationCategory": "Game",
+            "applicationCategory": "GameApplication",
+            "operatingSystem": "Any",
+            "offers": { "@type": "Offer", "price": 0, "priceCurrency": "EUR" },
             "inLanguage": "en",
             "isAccessibleForFree": true,
             "author": { "@type": "Organization", "name": "Horizon Glitch Studio", "url": "%SITE_URL%/about/" }
@@ -78,9 +77,13 @@
           />
         </picture>
         <div class="container hero-content">
-          <h1 id="hero-title" class="hero-title"><span class="visually-hidden">Will of the Void</span><span class="logo logo-stacked hero-logo" aria-hidden="true"></span></h1>
-          <p class="hero-kicker">A digital collectible card game</p>
-          <p class="hero-lead">Collect creatures from eight factions, build a deck of 30 cards and send it into the Arena. The server plays the match: your strategy is the deck.</p>
+          <h1 id="hero-title" class="hero-title">
+            <span class="visually-hidden">Will of the Void, </span><span class="hero-brand" aria-hidden="true"><span class="logo logo-stacked hero-logo"></span></span
+            ><span class="hero-kicker">a free collectible card game in your browser</span>
+          </h1>
+          <p class="hero-lead">
+            Collect creatures from eight elemental factions, build a 30-card deck and send it into the Arena. Every match plays out automatically, round by round: your strategy is the deck you build.
+          </p>
           <div class="row gap-s hero-actions">
             <a class="panel button" data-size="lg" data-shape="pointed" data-tone="accent" data-variant="primary" href="/play/"
               ><span class="panel-shape"
@@ -92,35 +95,49 @@
             <a class="panel button" data-size="lg" data-shape="pointed" data-tone="accent" data-variant="secondary" href="#how-to-play"
               ><span class="panel-shape"
                 ><span class="panel-content"
-                  ><span class="button-label"><span class="button-text">Discover the game</span></span></span
+                  ><span class="button-label"><span class="button-text">How to play</span></span></span
                 ></span
               ></a
             >
           </div>
-          <p class="hero-note">Free in your browser, on phone or computer. Nothing to download.</p>
+          <p class="hero-note">Free to play in your browser, on mobile and desktop. Nothing to download.</p>
         </div>
       </section>
-
+      <div class="container"><hr /></div>
       <section class="home-section" id="how-to-play" aria-labelledby="how-title">
         <div class="container column gap-l">
           <div class="section-head">
-            <h2 id="how-title">How to play</h2>
+            <h2 id="how-title">How to play Will of the Void</h2>
             <p class="lead">Three steps. You make every choice before the match starts.</p>
           </div>
           <div class="how">
             <div class="how-phases">
               <p class="how-phase">Before the match, you decide</p>
-              <p class="how-phase">During the match, the server plays</p>
+              <p class="how-phase">Matches are not played live: the battle plays out automatically.</p>
             </div>
             <ol class="list-plain how-steps">
               <li class="how-item" data-step="1">
                 <p class="how-phase how-phase-inline">Before the match, you decide</p>
                 <span class="how-dot" aria-hidden="true">1</span>
                 <div class="panel how-card" data-shape="chamfered" data-tone="accent">
+                  <span class="how-glow" aria-hidden="true"></span>
                   <div class="panel-shape">
                     <div class="panel-content how-card-content">
                       <div class="step-visual" aria-hidden="true">
-                        <div class="fan"><span></span><span></span><span></span><span></span><span></span></div>
+                        <img
+                          src="/src/assets/images/areas/shop-packs-square-768w.webp"
+                          srcset="
+                            /src/assets/images/areas/shop-packs-square-480w.webp   480w,
+                            /src/assets/images/areas/shop-packs-square-768w.webp   768w,
+                            /src/assets/images/areas/shop-packs-square-1024w.webp 1024w
+                          "
+                          sizes="(min-width: 48rem) 22rem, 100vw"
+                          width="1024"
+                          height="1024"
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                        />
                       </div>
                       <h3 class="h4">Open packs</h3>
                       <p>Every pack holds 5 creatures. Every pack can be opened with Shards you earn by playing.</p>
@@ -131,12 +148,24 @@
               <li class="how-item" data-step="2">
                 <span class="how-dot" aria-hidden="true">2</span>
                 <div class="panel how-card" data-shape="chamfered" data-tone="accent">
+                  <span class="how-glow" aria-hidden="true"></span>
                   <div class="panel-shape">
                     <div class="panel-content how-card-content">
                       <div class="step-visual" aria-hidden="true">
-                        <div class="deck-count">
-                          <b>30 / 30</b><span class="chips"><span>2 factions</span><span>3 Champion</span><span>Valid</span></span>
-                        </div>
+                        <img
+                          src="/src/assets/images/areas/ship-decks-square-768w.webp"
+                          srcset="
+                            /src/assets/images/areas/ship-decks-square-480w.webp   480w,
+                            /src/assets/images/areas/ship-decks-square-768w.webp   768w,
+                            /src/assets/images/areas/ship-decks-square-1024w.webp 1024w
+                          "
+                          sizes="(min-width: 48rem) 22rem, 100vw"
+                          width="1024"
+                          height="1024"
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                        />
                       </div>
                       <h3 class="h4">Build your deck</h3>
                       <p>30 cards, at most 15 of the same faction, few rare ones. Which factions you mix is your strategy.</p>
@@ -145,20 +174,30 @@
                 </div>
               </li>
               <li class="how-item" data-step="3">
-                <p class="how-phase how-phase-inline">During the match, the server plays</p>
+                <p class="how-phase how-phase-inline">Matches are not played live: the battle plays out automatically.</p>
                 <span class="how-dot" aria-hidden="true">3</span>
                 <div class="panel how-card" data-shape="chamfered" data-tone="void">
+                  <span class="how-glow" aria-hidden="true"></span>
                   <div class="panel-shape">
                     <div class="panel-content how-card-content">
                       <div class="step-visual" aria-hidden="true">
-                        <div class="clash">
-                          <span class="mini-card">Lava<b>8 / 8</b></span
-                          ><span>vs</span><span class="mini-card">Metal<b>4 / 8</b></span
-                          ><span class="clash-result">Metal defeated, +3 Energy</span>
-                        </div>
+                        <img
+                          src="/src/assets/images/lore/lore-03-landscape-768w.webp"
+                          srcset="
+                            /src/assets/images/lore/lore-03-landscape-768w.webp   768w,
+                            /src/assets/images/lore/lore-03-landscape-1024w.webp 1024w,
+                            /src/assets/images/lore/lore-03-landscape-1536w.webp 1536w
+                          "
+                          sizes="(min-width: 48rem) 22rem, 100vw"
+                          width="2048"
+                          height="1536"
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                        />
                       </div>
                       <h3 class="h4">Challenge</h3>
-                      <p>Pick an opponent. The server shuffles both decks and plays the match round by round. Then you watch the replay and improve your deck.</p>
+                      <p>Pick an opponent. Both decks are shuffled and the match plays out automatically. Then you watch the replay and improve your deck.</p>
                     </div>
                   </div>
                 </div>
@@ -183,7 +222,7 @@
           </div>
         </div>
       </section>
-
+      <div class="container"><hr /></div>
       <section class="home-section world" aria-labelledby="world-title">
         <div class="container world-layout">
           <picture class="world-image">
@@ -204,7 +243,7 @@
             />
           </picture>
           <div class="column gap-s">
-            <h2 id="world-title">The world</h2>
+            <h2 id="world-title">The world of Umbra and the Void</h2>
             <p class="lead">At the center of the galaxy of Umbra there is a black hole older than the stars. It thinks, it remembers, and it feeds on the Energy of battles.</p>
             <p>Summoners command Ships in orbit around the Void. The creatures they call board the Ship and fight in the Arena, inside the Void. As long as they fight, their worlds stay whole.</p>
             <div class="row">
@@ -219,11 +258,11 @@
           </div>
         </div>
       </section>
-
+      <div class="container"><hr /></div>
       <section class="home-section" id="factions" aria-labelledby="factions-title">
         <div class="container column gap-l">
           <div class="section-head">
-            <h2 id="factions-title">Eight factions</h2>
+            <h2 id="factions-title">Eight factions of creatures</h2>
             <p class="lead">Every creature is made of an element. A creature facing a faction it prevails over gets +3 ATK for the whole clash. Choose your faction and an opponent.</p>
           </div>
           <div class="versus" data-versus>
@@ -378,56 +417,58 @@
           </div>
         </div>
       </section>
-
+      <div class="container"><hr /></div>
       <section class="home-section" id="cards" aria-labelledby="cards-title">
         <div class="container column gap-l">
-          <div class="section-head">
-            <h2 id="cards-title">Anatomy of a card</h2>
-            <p class="lead">Every card is a creature. Its rarity sets how strong it is, its faction sets whom it is worth playing against.</p>
-          </div>
           <div class="anatomy-track">
-            <div class="anatomy">
-              <figure class="anatomy-figure">
-                <!-- cards:anatomy -->
-                <figcaption>Example card: every part of the card, without the art.</figcaption>
-              </figure>
-              <ol class="list-plain anatomy-list">
-                <li>
-                  <button type="button" class="anatomy-item" data-part="name" aria-pressed="false">
-                    <span class="anatomy-number" aria-hidden="true">1</span><span><b>Name</b><span>Every creature has its own.</span></span>
-                  </button>
-                </li>
-                <li>
-                  <button type="button" class="anatomy-item" data-part="art" aria-pressed="false">
-                    <span class="anatomy-number" aria-hidden="true">2</span><span><b>Art</b><span>The creature and the world it comes from.</span></span>
-                  </button>
-                </li>
-                <li>
-                  <button type="button" class="anatomy-item" data-part="atk" aria-pressed="false">
-                    <span class="anatomy-number" aria-hidden="true">3</span><span><b>ATK</b><span>Damage dealt in every round. It never changes.</span></span>
-                  </button>
-                </li>
-                <li>
-                  <button type="button" class="anatomy-item" data-part="def" aria-pressed="false">
-                    <span class="anatomy-number" aria-hidden="true">4</span><span><b>DEF</b><span>Damage it can take. It goes down and never comes back during a match.</span></span>
-                  </button>
-                </li>
-                <li>
-                  <button type="button" class="anatomy-item" data-part="faction" aria-pressed="false">
-                    <span class="anatomy-number" aria-hidden="true">5</span><span><b>Faction</b><span>Whom it prevails over, and who prevails over it.</span></span>
-                  </button>
-                </li>
-                <li>
-                  <button type="button" class="anatomy-item" data-part="rarity" aria-pressed="false">
-                    <span class="anatomy-number" aria-hidden="true">6</span><span><b>Rarity</b><span>How strong it is, from Captive to Wanderer.</span></span>
-                  </button>
-                </li>
-              </ol>
+            <div class="column gap-l anatomy-pin">
+              <div class="section-head">
+                <h2 id="cards-title">Anatomy of a card</h2>
+                <p class="lead">Every card is a creature. Its rarity sets how strong it is, its faction sets whom it is worth playing against.</p>
+              </div>
+              <div class="anatomy">
+                <figure class="anatomy-figure">
+                  <!-- cards:anatomy -->
+                  <figcaption>Example card: every part of the card, without the art.</figcaption>
+                </figure>
+                <ol class="list-plain anatomy-list">
+                  <li>
+                    <button type="button" class="anatomy-item" data-part="name" aria-pressed="false">
+                      <span class="anatomy-number" aria-hidden="true">1</span><span><b>Name</b><span>Every creature has its own.</span></span>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="anatomy-item" data-part="art" aria-pressed="false">
+                      <span class="anatomy-number" aria-hidden="true">2</span><span><b>Art</b><span>The creature and the world it comes from.</span></span>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="anatomy-item" data-part="atk" aria-pressed="false">
+                      <span class="anatomy-number" aria-hidden="true">3</span><span><b>ATK</b><span>Damage dealt in every round. It never changes.</span></span>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="anatomy-item" data-part="def" aria-pressed="false">
+                      <span class="anatomy-number" aria-hidden="true">4</span><span><b>DEF</b><span>Damage it can take. It goes down and never comes back during a match.</span></span>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="anatomy-item" data-part="faction" aria-pressed="false">
+                      <span class="anatomy-number" aria-hidden="true">5</span><span><b>Faction</b><span>Whom it prevails over, and who prevails over it.</span></span>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="anatomy-item" data-part="rarity" aria-pressed="false">
+                      <span class="anatomy-number" aria-hidden="true">6</span><span><b>Rarity</b><span>How strong it is, from Captive to Wanderer.</span></span>
+                    </button>
+                  </li>
+                </ol>
+              </div>
             </div>
           </div>
           <div class="column gap-2xs ring-head">
             <h3>From the first set</h3>
-            <p class="lead">Scroll, drag or use the arrows to turn the ring.</p>
+            <p class="lead">Drag or use the arrows to turn the ring.</p>
           </div>
           <div class="ring-stage" data-ring>
             <ul class="list-plain ring" aria-label="Cards from the first set" style="--_n: 12">
@@ -464,7 +505,7 @@
           </div>
         </div>
       </section>
-
+      <div class="container"><hr /></div>
       <section class="home-section ranking" aria-labelledby="ranking-title">
         <div class="container ranking-layout">
           <ol class="list-plain orbits" aria-label="Orbits, from the farthest to the closest to the Void">
@@ -507,22 +548,26 @@
           </div>
         </div>
       </section>
-
+      <div class="container"><hr /></div>
       <section class="home-section" aria-labelledby="faq-title">
         <div class="container column gap-l">
-          <h2 id="faq-title">Questions</h2>
+          <h2 id="faq-title">Frequently asked questions</h2>
           <div class="faq">
             <details class="faq-item">
               <summary>Do I make choices during a match?</summary>
-              <p>No. The server plays the whole match from your deck, round by round. You choose the deck, and you can watch the replay.</p>
+              <p>No. The whole match plays out automatically from your deck, round by round. You choose the deck, and you can watch the replay.</p>
             </details>
             <details class="faq-item">
-              <summary>Do I need to pay to play?</summary>
-              <p>Every pack can be opened with Shards you earn by playing. For the first year Shards can only be earned.</p>
+              <summary>Is Will of the Void free to play?</summary>
+              <p>Yes. Every pack can be opened with Shards you earn by playing, and for the first year Shards can only be earned.</p>
+            </details>
+            <details class="faq-item">
+              <summary>What kind of card game is it?</summary>
+              <p>A collectible card game with automatic battles: you build the deck, the match plays out round by round, then you watch the replay.</p>
             </details>
             <details class="faq-item">
               <summary>Where do I play?</summary>
-              <p>In the browser, on phone or computer, after signing in. There is nothing to download.</p>
+              <p>Right in your browser, on phone or computer. Just sign in, nothing to download.</p>
             </details>
           </div>
           <div class="row gap-s actions-center">

@@ -41,7 +41,7 @@ function setupVersus() {
   update()
 }
 
-/** Card anatomy: pressing a legend item highlights its part of the card. Pressing it again clears it. */
+/** Card anatomy: pressing a legend item highlights its part of the card. Pressing it again, or clicking anywhere else, clears it. */
 function setupAnatomy() {
   const items = Array.from(document.querySelectorAll<HTMLButtonElement>('.anatomy-item'))
   const parts = Array.from(document.querySelectorAll<HTMLElement>('.anatomy-card [data-part]'))
@@ -52,6 +52,10 @@ function setupAnatomy() {
   for (const item of items) {
     item.addEventListener('click', () => highlight(item.getAttribute('aria-pressed') === 'true' ? null : (item.dataset.part ?? null)))
   }
+  // A click or tap anywhere else clears the manual selection
+  document.addEventListener('click', (event) => {
+    if (!(event.target as Element).closest('.anatomy-item') && items.some((item) => item.getAttribute('aria-pressed') === 'true')) highlight(null)
+  })
 }
 
 /**
@@ -63,7 +67,7 @@ function setupRing() {
   const ring = stage?.querySelector<HTMLElement>('.ring')
   const controls = stage?.querySelector<HTMLElement>('.ring-controls')
   if (!stage || !ring || !controls) return
-  const step = 360 / ring.children.length
+  const step = 360 / ring.querySelectorAll('.ring-slot').length
   let offset = 0
   const set = () => ring.style.setProperty('--_ring-offset', `${offset}deg`)
 
@@ -104,7 +108,7 @@ function setupRing() {
  * The flight lasts as much scroll as the logo height. Measured again when the page has loaded and when the window changes size.
  */
 function setupLogoFlight() {
-  const hero = document.querySelector<HTMLElement>('.hero-title')
+  const hero = document.querySelector<HTMLElement>('.hero-brand')
   const target = document.querySelector<HTMLElement>('.site-logo .logo')
   if (!hero || !target) return
   const root = document.documentElement

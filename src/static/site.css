@@ -60,18 +60,22 @@
 }
 
 .site-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
   color: var(--color-text-muted);
   font-weight: var(--weight-semibold);
   text-decoration: none;
 }
 
-.site-nav a:hover {
-  color: var(--color-text);
+@media (hover: hover) {
+  .site-nav a:hover {
+    color: var(--color-text);
+  }
 }
 
 /* Current page: full text color and underline, so it is not told by color alone */
-.site-nav a[aria-current='page'],
-.site-menu-nav a[aria-current='page'] {
+.site-nav a[aria-current='page'] {
   color: var(--color-text);
   text-decoration: underline;
   text-decoration-thickness: 2px;
@@ -93,15 +97,21 @@
   }
 }
 
-.site-menu-nav ul {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  padding: 0;
-  list-style: none;
+/* ---------- Page ---------- */
+
+/* Link to another page of the site inside a text, with the icon of its menu link */
+.icon-link {
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
 }
 
-/* ---------- Page ---------- */
+.icon-link svg {
+  display: inline;
+  inline-size: 1.1em;
+  block-size: 1.1em;
+  margin-inline-end: var(--space-3xs);
+  vertical-align: -0.2em;
+}
 
 .site-main {
   padding-block: var(--space-2xl) var(--space-3xl);
@@ -171,6 +181,21 @@
   display: grid;
   gap: var(--space-l);
   padding-block: var(--space-xl);
+}
+
+/* Links underlined only on hover and focus, as in the header */
+.site-footer a {
+  text-decoration: none;
+}
+
+.site-footer a:focus-visible {
+  text-decoration: underline;
+}
+
+@media (hover: hover) {
+  .site-footer a:hover {
+    text-decoration: underline;
+  }
 }
 
 .site-footer-nav {
@@ -257,23 +282,12 @@
   color: var(--color-text-muted);
 }
 
-/* Value not decided yet: a dashed pill, readable without color */
-.soon {
-  display: inline-block;
-  padding: 0 var(--space-2xs);
-  border: 1px dashed var(--color-border-strong);
-  border-radius: var(--radius-full);
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  white-space: nowrap;
-}
-
 .legend {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
 
-/* ---------- Rulebook ---------- */
+/* ---------- Rulebook, Glossary and Support: contents beside the text ---------- */
 
 .rulebook {
   display: grid;
@@ -329,9 +343,19 @@
   text-decoration: none;
 }
 
-.toc a:hover {
+/* The section on screen (toc.ts): underlined, so it is not told by color alone */
+.toc a[aria-current] {
   color: var(--color-text);
   text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+@media (hover: hover) {
+  .toc a:hover {
+    color: var(--color-text);
+    text-decoration: underline;
+  }
 }
 
 @media (min-width: 64rem) {
@@ -363,14 +387,20 @@
 
 /*
  * Match example. Without JavaScript every step is its own box, one under the other.
- * With it, one box shows one step at a time, with the pager at the bottom.
+ * With it, one box shows one step at a time, with the pager at the bottom: the steps are stacked, so the box is as tall as the longest one and the pager stays still.
  * Cards use the faction look: icon and border in the faction color; the one with the advantage lifted with a glow,
  * the one at a disadvantage faded, even ones the same, defeated ones faded and dashed.
  */
-.example-steps {
+.example {
+  text-wrap: balance;
+}
+
+/* Inside .example to win over the indent of .prose lists */
+.example .example-steps {
   display: flex;
   flex-direction: column;
   gap: var(--space-m);
+  padding: 0;
 }
 
 .example-step {
@@ -394,10 +424,25 @@
   background: var(--color-surface);
 }
 
+[data-example][data-enhanced] .example-steps {
+  display: grid;
+}
+
 [data-example][data-enhanced] .example-step {
+  grid-area: 1 / 1;
   padding: 0;
   border: 0;
   background: none;
+}
+
+/* Steps other than the current one (rulebook.ts) keep their room but are not shown, focused or read */
+[data-example][data-enhanced] .example-step:not([data-current]) {
+  visibility: hidden;
+}
+
+/* The fill of their Energy bars is not drawn, so it starts again from --meter-from when the step is shown (meter-bar.css) */
+[data-example][data-enhanced] .example-step:not([data-current]) .meter-bar::before {
+  display: none;
 }
 
 [data-example][data-enhanced] .example-title {
@@ -459,18 +504,19 @@
   opacity: 0.6;
 }
 
-/* Defeated: faded and dashed, and the text says it too */
+/* Defeated: faded, without color and dashed */
 .example-card[data-result='out'] {
   border-style: dashed;
   opacity: 0.45;
+  filter: saturate(0.5);
 }
 
 /* One step at a time (rulebook.ts): a card whose result changed from the step before lifts or dims, as in the versus (versus.css) */
-[data-example][data-enhanced] .example-card:not([data-same])[data-result='wins'] {
+[data-example][data-enhanced] [data-current] .example-card:not([data-same])[data-result='wins'] {
   animation: versus-lift var(--duration-slow) var(--ease-out) backwards;
 }
 
-[data-example][data-enhanced] .example-card:not([data-same]):is([data-result='loses'], [data-result='out']) {
+[data-example][data-enhanced] [data-current] .example-card:not([data-same]):is([data-result='loses'], [data-result='out']) {
   animation: versus-dim var(--duration-slow) var(--ease-out) backwards;
 }
 
@@ -484,12 +530,70 @@
   max-inline-size: 10rem;
 }
 
-.example-log {
+/* Log of the step, as the replay log: a mark for each event (its kind, or the round number) on a vertical line. Inside .example to win over the indent of .prose lists */
+.example .example-log {
+  --_mark: 1.75rem;
+
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3xs);
+  gap: var(--space-xs);
   min-block-size: 3lh;
-  padding-inline-start: var(--space-m);
+  margin: 0;
+  padding: 0;
+}
+
+.example-log::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--_mark) / 2 - 1px);
+  inline-size: 2px;
+  background: var(--color-border);
+}
+
+.example-log li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2xs);
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+/* The events of the step shown appear one after the other */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='reduced']) [data-example][data-enhanced] [data-current] .example-log li {
+    animation: example-event var(--duration-slow) var(--ease-out) backwards;
+  }
+
+  :root:not([data-motion='reduced']) [data-example][data-enhanced] [data-current] .example-log li:nth-child(2) {
+    animation-delay: var(--duration-slow);
+  }
+
+  :root:not([data-motion='reduced']) [data-example][data-enhanced] [data-current] .example-log li:nth-child(3) {
+    animation-delay: calc(2 * var(--duration-slow));
+  }
+}
+
+@keyframes example-event {
+  from {
+    opacity: 0;
+  }
+}
+
+.example-mark {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--_mark);
+  aspect-ratio: 1;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  background: var(--color-surface-raised);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Previous, step count, next (or Play now on the last step), as the pager of the story */
@@ -516,9 +620,11 @@
   max-inline-size: 26rem;
 }
 
+/* Groups start under the sticky header, where the contents (toc.ts) take them as current */
 .glossary-group h2 {
   margin-block-end: var(--space-xs);
   font-size: var(--text-h3);
+  scroll-margin-block-start: calc(var(--header-height) + var(--space-xl));
 }
 
 .glossary dl {
@@ -561,18 +667,12 @@
   align-items: center;
 }
 
-/* Square on narrow phones, the 4:3 crop from 40rem (lore.html picks the file with the same threshold): never taller than wide */
+/* The 4:3 landscape image at every width */
 .chapter-image img {
   inline-size: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
   border-radius: var(--radius-m);
-}
-
-@media (min-width: 40rem) {
-  .chapter-image img {
-    aspect-ratio: 4 / 3;
-  }
 }
 
 @media (min-width: 64rem) {
@@ -631,10 +731,27 @@
   }
 }
 
-.faction-card h3 {
+.faction-card h3,
+.faction-card h3 a {
   display: flex;
   align-items: center;
   gap: var(--space-2xs);
+}
+
+/* Faction name linked to the faction rules: heading color, underlined only on hover and focus */
+.faction-card h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.faction-card h3 a:focus-visible {
+  text-decoration: underline;
+}
+
+@media (hover: hover) {
+  .faction-card h3 a:hover {
+    text-decoration: underline;
+  }
 }
 
 .faction-card p {
@@ -783,12 +900,19 @@
   background: none;
   color: var(--color-link);
   font: inherit;
-  text-decoration: underline;
+  text-decoration: none;
   cursor: pointer;
 }
 
-.link-button:hover {
-  color: var(--color-link-hover);
+.link-button:focus-visible {
+  text-decoration: underline;
+}
+
+@media (hover: hover) {
+  .link-button:hover {
+    color: var(--color-link-hover);
+    text-decoration: underline;
+  }
 }
 
 /* ---------- Factions ---------- */

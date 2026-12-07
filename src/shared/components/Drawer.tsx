@@ -10,6 +10,8 @@ interface DrawerProps {
   side?: 'left' | 'right'
   /** Shown at the top in place of the title, next to the close button (the deck editor puts Save there). The title stays for screen readers. */
   header?: ReactNode
+  /** false: no heading, the title names the drawer through aria-label (the site menu, which comes before the h1 of the page). */
+  heading?: boolean
   /** Added to the drawer class, for example a width. */
   className?: string
   /** Called when the drawer opens or closes, for content that loads only while it is open. */
@@ -23,7 +25,7 @@ interface DrawerProps {
  * Closes with its close button, Esc, a click outside, or when the route changes.
  * While open it is modal: the rest of the page is inert (no focus, no screen reader) and does not scroll (drawer.css).
  */
-export function Drawer({ id, title, side = 'left', header, className, onToggle, children }: DrawerProps) {
+export function Drawer({ id, title, side = 'left', header, heading = true, className, onToggle, children }: DrawerProps) {
   const ref = useRef<HTMLElement>(null)
   // The latest callback, read by the toggle listener added once
   const toggled = useRef(onToggle)
@@ -71,11 +73,21 @@ export function Drawer({ id, title, side = 'left', header, className, onToggle, 
   }, [])
 
   return (
-    <section ref={ref} id={id} popover="auto" aria-labelledby={titleId} className={className ? `drawer ${className}` : 'drawer'} data-side={side}>
+    <section
+      ref={ref}
+      id={id}
+      popover="auto"
+      aria-labelledby={heading ? titleId : undefined}
+      aria-label={heading ? undefined : title}
+      className={className ? `drawer ${className}` : 'drawer'}
+      data-side={side}
+    >
       <div className="drawer-header">
-        <h2 id={titleId} className={header ? 'visually-hidden' : 'drawer-title'}>
-          {title}
-        </h2>
+        {heading && (
+          <h2 id={titleId} className={header ? 'visually-hidden' : 'drawer-title'}>
+            {title}
+          </h2>
+        )}
         {header}
         <button type="button" popoverTarget={id} popoverTargetAction="hide" className="drawer-close" aria-label="Close">
           <XIcon size={24} weight="bold" aria-hidden="true" />
