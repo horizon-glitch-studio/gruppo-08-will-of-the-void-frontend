@@ -282,23 +282,12 @@
   color: var(--color-text-muted);
 }
 
-/* Value not decided yet: a dashed pill, readable without color */
-.soon {
-  display: inline-block;
-  padding: 0 var(--space-2xs);
-  border: 1px dashed var(--color-border-strong);
-  border-radius: var(--radius-full);
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  white-space: nowrap;
-}
-
 .legend {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
 
-/* ---------- Rulebook and Glossary: contents beside the text ---------- */
+/* ---------- Rulebook, Glossary and Support: contents beside the text ---------- */
 
 .rulebook {
   display: grid;
