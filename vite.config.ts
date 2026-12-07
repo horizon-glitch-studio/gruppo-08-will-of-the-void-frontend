@@ -180,7 +180,7 @@ const attribute = (text: string) => text.replaceAll('"', '&quot;')
  * og:title and og:description copy <title> and the meta description, so each text is written once.
  * Pages with noindex (404, /play, /admin) get no canonical link and stay out of the sitemap.
  * %SITE_URL% in a page (structured data) becomes the site address.
- * Build only: writes sitemap.xml and robots.txt.
+ * Build only: writes sitemap.xml and robots.txt. robots.txt blocks nothing: search engines must read /play and /admin to see their noindex.
  */
 function seo(): Plugin {
   let site = DEFAULT_SITE_URL
@@ -217,7 +217,7 @@ function seo(): Plugin {
         .map(([key]) => `${site}/${key.replace(/(^|\/)index$/, '$1')}`)
         .sort()
       const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((page) => `  <url><loc>${page}</loc></url>`).join('\n')}\n</urlset>\n`
-      const robots = `User-agent: *\nDisallow: /play/\nDisallow: /admin/\n\nSitemap: ${site}/sitemap.xml\n`
+      const robots = `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap })
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robots })
     },
