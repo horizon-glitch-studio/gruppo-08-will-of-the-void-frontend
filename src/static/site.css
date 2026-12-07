@@ -586,18 +586,12 @@
   align-items: center;
 }
 
-/* Square on narrow phones, the 4:3 crop from 40rem (lore.html picks the file with the same threshold): never taller than wide */
+/* The 4:3 landscape image at every width */
 .chapter-image img {
   inline-size: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
   border-radius: var(--radius-m);
-}
-
-@media (min-width: 40rem) {
-  .chapter-image img {
-    aspect-ratio: 4 / 3;
-  }
 }
 
 @media (min-width: 64rem) {
@@ -656,10 +650,27 @@
   }
 }
 
-.faction-card h3 {
+.faction-card h3,
+.faction-card h3 a {
   display: flex;
   align-items: center;
   gap: var(--space-2xs);
+}
+
+/* Faction name linked to the faction rules: heading color, underlined only on hover and focus */
+.faction-card h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.faction-card h3 a:focus-visible {
+  text-decoration: underline;
+}
+
+@media (hover: hover) {
+  .faction-card h3 a:hover {
+    text-decoration: underline;
+  }
 }
 
 .faction-card p {
