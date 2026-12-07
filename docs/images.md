@@ -23,7 +23,9 @@ All crops stay in the repository; each page uses only the ones it needs:
 | Home hero | portrait, square, landscape | `<picture>`, the crop follows the shape of the window |
 | Lore | square, landscape | `<picture>`: square on narrow phones, landscape from 40rem. Never taller than wide |
 | Story (/play) | square | one `<img>` with `srcset`; the frame changes shape (3:4 to 4:3) and crops it with `object-fit: cover` |
-| Area menus (/play/shop, /play/ship, /play/arena) | square 480, 768, 1024 | one `<img>` with `srcset`, cropped with `object-fit: cover` (`src/play/content/areaImages.ts`). Generate only these: `npm run images -- <folder> src/assets/images/areas --crops=square --widths=480,768,1024` |
+| Area menus (/play/shop, /play/ship, /play/arena) | square 480, 768, 1024 | one `<img>` with `srcset`, cropped with `object-fit: cover` (`src/play/content/areaImages.ts`) |
+
+Area images: `npm run images -- <folder> src/assets/images/areas --crops=square`. The originals (2048 px squares, one per area, named as the area: `shop-packs.jpg`) are kept outside the repository.
 
 File name: `<name>-<crop>-<width>w.webp`, for example `lore-01-portrait-768w.webp`. The originals are 2048 px squares, so a crop never goes past 1536 px on its short side.
 
