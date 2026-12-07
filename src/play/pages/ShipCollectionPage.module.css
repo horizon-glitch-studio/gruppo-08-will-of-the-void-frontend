@@ -32,7 +32,7 @@
 /* A Wanderer that left: still shown, dimmed */
 .item[data-left] :global(.game-card) {
   filter: saturate(0.5);
-  opacity: 0.75;
+  opacity: var(--opacity-departed);
 }
 
 .cardLink {

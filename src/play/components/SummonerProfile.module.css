@@ -26,8 +26,8 @@
 /* Pencil: a round button over the lower corner, with a touch target larger than its look */
 .edit {
   position: absolute;
-  inset-block-end: -0.375rem;
-  inset-inline-end: -0.375rem;
+  inset-block-end: calc(-1 * var(--space-2xs));
+  inset-inline-end: calc(-1 * var(--space-2xs));
   padding: var(--space-3xs);
   border: 2px solid var(--color-surface);
   border-radius: var(--radius-full);
@@ -51,7 +51,7 @@
 .name {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: clamp(1.45rem, 5vw, 2.25rem);
+  font-size: clamp(1.5rem, 5vw, 2.25rem);
   text-transform: none;
   overflow-wrap: anywhere;
 }

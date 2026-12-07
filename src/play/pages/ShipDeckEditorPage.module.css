@@ -119,7 +119,7 @@
 
 /* A card that cannot be added and is not in the deck: dimmed, still readable */
 .pick[data-maxed] .pickCard {
-  opacity: 0.5;
+  opacity: var(--opacity-faded);
 }
 
 .pickControls {

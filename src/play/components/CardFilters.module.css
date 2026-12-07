@@ -51,7 +51,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
-  min-block-size: 2.75rem;
+  min-block-size: var(--target-min);
 }
 
 .clear {

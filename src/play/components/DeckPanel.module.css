@@ -19,7 +19,7 @@
 
 .row {
   display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  grid-template-columns: var(--thumb-size) minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-xs);
   padding-block: var(--space-3xs);
@@ -99,7 +99,7 @@
 }
 
 .row[data-maxed] > :first-child {
-  opacity: 0.5;
+  opacity: var(--opacity-faded);
 }
 
 .notPlayable {
@@ -189,7 +189,7 @@
 /* Narrow lists (the drawer on a phone): − copies + go under the name, so the name keeps its width. Some room under them, off the row line */
 @container (width < 22rem) {
   .row {
-    grid-template-columns: 3rem minmax(0, 1fr);
+    grid-template-columns: var(--thumb-size) minmax(0, 1fr);
     padding-block-end: var(--space-2xs);
   }
 

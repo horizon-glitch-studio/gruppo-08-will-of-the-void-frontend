@@ -501,13 +501,13 @@
 }
 
 .example-card[data-result='loses'] {
-  opacity: 0.6;
+  opacity: var(--opacity-faded);
 }
 
 /* Defeated: faded, without color and dashed */
 .example-card[data-result='out'] {
   border-style: dashed;
-  opacity: 0.45;
+  opacity: var(--opacity-faded);
   filter: saturate(0.5);
 }
 
@@ -783,7 +783,7 @@
 
 .faq-item summary {
   padding: var(--space-xs) var(--space-s);
-  min-block-size: 2.75rem;
+  min-block-size: var(--target-min);
   font-weight: var(--weight-semibold);
   cursor: pointer;
 }

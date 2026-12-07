@@ -3,7 +3,7 @@
  * The final Energy grows with the screen; compact (end of the replay, a narrow box): smaller, so the avatar fits a narrower column.
  */
 .players {
-  --energy-size: clamp(2rem, 8vw, 3.4rem);
+  --energy-size: clamp(2rem, 8vw, 3.5rem);
 
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);

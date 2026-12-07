@@ -13,7 +13,7 @@
 
 .card[data-left] :global(.game-card) {
   filter: saturate(0.5);
-  opacity: 0.75;
+  opacity: var(--opacity-departed);
 }
 
 .info {

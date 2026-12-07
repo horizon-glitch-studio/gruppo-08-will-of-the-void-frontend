@@ -121,7 +121,7 @@
 .step {
   display: grid;
   place-items: center;
-  inline-size: 2.75rem;
+  inline-size: var(--target-min);
   aspect-ratio: 1;
   color: var(--color-link);
 }
@@ -182,7 +182,7 @@
 }
 
 /* Very low screens (phones held sideways): smaller text, so the longest chapter fits beside the image */
-@media (max-height: 25rem) {
+@media (max-height: 27.99rem) {
   .words {
     font-size: var(--text-base);
   }

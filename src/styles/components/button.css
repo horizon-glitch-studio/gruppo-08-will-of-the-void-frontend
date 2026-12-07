@@ -35,7 +35,7 @@
 }
 
 .button:disabled {
-  opacity: 0.5;
+  opacity: var(--opacity-disabled);
   cursor: not-allowed;
 }
 
@@ -76,7 +76,7 @@
 .round-button {
   display: grid;
   place-items: center;
-  inline-size: 2.75rem;
+  inline-size: var(--target-min);
   aspect-ratio: 1;
   padding: 0;
   border: 1px solid var(--round-color, var(--color-text-muted));
@@ -104,7 +104,7 @@
 }
 
 .round-button:disabled {
-  opacity: 0.4;
+  opacity: var(--opacity-disabled);
   cursor: not-allowed;
 }
 
@@ -123,7 +123,7 @@
 }
 
 .icon-button:disabled {
-  opacity: 0.4;
+  opacity: var(--opacity-disabled);
   cursor: not-allowed;
 }
 

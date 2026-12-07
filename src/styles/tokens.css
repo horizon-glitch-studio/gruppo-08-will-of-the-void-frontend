@@ -127,7 +127,12 @@
   --color-danger: hsl(350deg 100% 70%); /* #ff6680 */
   --color-success: hsl(150deg 100% 70%); /* #66ffb3 */
 
+  /* Frosted glass behind text over an image: .glass (utilities.css) and the description box of the cards (card.css). Opaque variant without backdrop blur */
+  --color-glass: color-mix(in srgb, var(--indigo-950) 80%, transparent);
+  --color-glass-opaque: color-mix(in srgb, var(--indigo-950) 90%, transparent);
+
   /* Glow */
+  --glow-victory: 0 0 16px color-mix(in srgb, var(--color-victory) 60%, transparent); /* the Victory verdict of a battle (result screen and end of the replay) */
   --glow-accent: 0 0 8px color-mix(in srgb, var(--color-accent) 75%, transparent), 0 0 16px color-mix(in srgb, var(--color-accent-end) 40%, transparent);
   --glow-focus: 0 0 8px color-mix(in srgb, var(--indigo-50) 60%, transparent);
 
@@ -176,6 +181,13 @@
   --radius-full: 999px;
   --border-width: 2px;
   --border-width-field: 1px; /* form fields (forms.css) */
+  --outline-offset-wide: 8px; /* focus ring around round elements with a glow (Void link, avatar picker): clear of the glow */
+
+  /* ---------- Opacity ---------- */
+
+  --opacity-disabled: 0.5; /* disabled fields and buttons */
+  --opacity-departed: 0.75; /* a Wanderer that left, with half saturation */
+  --opacity-faded: 0.6; /* a card at a disadvantage or defeated (versus, rulebook, replay), or that cannot be added to the deck: faded, its text still readable */
 
   /* ---------- Layout ---------- */
 
@@ -183,6 +195,12 @@
   --measure: 65ch; /* Max line length of running text (lore, rulebook): about 65 characters, within the 45–75 range for comfortable reading. ch = width of the "0" in the current font. */
   --card-min: 15.5rem; /* Smallest card in the card grids on wide screens (Cards, deck editor; pack opening keeps 12rem, five in a row): the longest description (Embervix, 248 px) fits in 4 lines. Phones keep two columns. Also the width of the cards in the home ring. If it changes, update the sizes of those grids and of the ring (src/static/cards.tsx). */
   --header-height: 5.75rem; /* Height of the top bar. Keep it equal to the real header height: :target uses it so anchored sections are not hidden under the sticky header. /play overrides it with the height of its own top bar (src/play/components/TopBar.module.css). */
+  --target-min: 2.75rem; /* Smallest touch target: 44 px at the default text size */
+  --thumb-size: 3rem; /* Card thumbnail in lists (CardThumb, deck, trade rows) */
+  --avatar-size-default: 2.5rem; /* Avatar when the screen sets no --avatar-size */
+  --icon-size-l: 28px; /* Large Phosphor icons (size={28}: top bar, hub buttons). Keep it equal to that prop */
+  --switch-width: 2.75rem; /* Switch track (forms.css) and its skeleton */
+  --switch-height: 1.5rem;
   --void-size-inline: 2rem; /* Void orbit as a spinner (Loading.tsx) inline */
   --void-size-section: 3.5rem; /* … in a section */
   --void-size-screen: clamp(

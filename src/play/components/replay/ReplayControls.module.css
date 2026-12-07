@@ -10,8 +10,8 @@
 
 /* Icon buttons as large as the round ones, for touch */
 .control {
-  min-inline-size: 2.75rem;
-  min-block-size: 2.75rem;
+  min-inline-size: var(--target-min);
+  min-block-size: var(--target-min);
 }
 
 .speed {
