@@ -1,0 +1,5 @@
+/* The whole screen, with the spacing of the platform content */
+.main {
+  min-block-size: 100dvh;
+  padding-block: var(--space-m);
+}

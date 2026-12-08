@@ -1,6 +1,10 @@
-/* Frosted glass box (.glass), plain inside another glass box or a panel */
+/* Frosted glass box (.glass), plain inside another glass box or a panel. The retry button under the message, at its own width */
 .box {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
   align-self: start;
+  gap: var(--space-xs);
   padding: var(--space-xs) var(--space-s);
 }
 

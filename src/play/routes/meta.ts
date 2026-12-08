@@ -75,5 +75,6 @@ export const meta = {
   settings: { title: 'Settings', parent: hub, narrow: true },
   story: { title: 'Story', parent: hub, immersive: true },
   tutorial: { title: 'Tutorial', path: paths.tutorial, parent: hub },
-  notFound: { title: 'Page not found', parent: hub },
+  // The page shows the title in its own box, with the way back to the hub
+  notFound: { title: 'Page not found', hideTitle: true, background: 'void' },
 } satisfies Record<string, PageMeta>

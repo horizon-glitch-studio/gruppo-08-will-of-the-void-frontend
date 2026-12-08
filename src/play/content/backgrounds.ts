@@ -33,6 +33,10 @@ import arenaFightFriend768 from '@/assets/images/areas/arena-fight-friend-square
 import arenaFightFriend1024 from '@/assets/images/areas/arena-fight-friend-square-1024w.webp'
 import arenaFightFriend1536 from '@/assets/images/areas/arena-fight-friend-square-1536w.webp'
 import arenaFightFriend2048 from '@/assets/images/areas/arena-fight-friend-square-2048w.webp'
+import lore02768 from '@/assets/images/lore/lore-02-square-768w.webp'
+import lore021024 from '@/assets/images/lore/lore-02-square-1024w.webp'
+import lore021536 from '@/assets/images/lore/lore-02-square-1536w.webp'
+import lore022048 from '@/assets/images/lore/lore-02-square-2048w.webp'
 import lore03768 from '@/assets/images/lore/lore-03-square-768w.webp'
 import lore031024 from '@/assets/images/lore/lore-03-square-1024w.webp'
 import lore031536 from '@/assets/images/lore/lore-03-square-1536w.webp'
@@ -79,6 +83,8 @@ export const backgrounds = {
   'arena-fight': background({ 768: lore03768, 1024: lore031024, 1536: lore031536, 2048: lore032048 }),
   // Battle, replay and battle history: the Arena
   arena: background({ 768: lore06768, 1024: lore061024, 1536: lore061536, 2048: lore062048 }),
+  // Page not found: the Void swallowing everything
+  void: background({ 768: lore02768, 1024: lore021024, 1536: lore021536, 2048: lore022048 }),
   // Cards and decks: the Ship
   ship: background({ 768: lore08768, 1024: lore081024, 1536: lore081536, 2048: lore082048 }),
 } satisfies Record<string, Background>

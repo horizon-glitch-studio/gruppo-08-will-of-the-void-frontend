@@ -3,8 +3,8 @@ import { BonusNotice } from '../components/BonusNotice'
 import { BottomNav } from '../components/BottomNav'
 import { PageHeader } from '../components/PageHeader'
 import { PreferencesSync } from '../components/PreferencesSync'
+import { ScreenBackground } from '../components/ScreenBackground'
 import { TopBar } from '../components/TopBar'
-import { backgrounds } from '../content/backgrounds'
 import { usePageMeta } from '../hooks/usePageMeta'
 import styles from './PlatformLayout.module.css'
 
@@ -17,16 +17,11 @@ export function PlatformLayout() {
   const [search] = useSearchParams()
   const isHub = meta?.isHub ?? false
   const backgroundName = typeof meta?.background === 'function' ? meta.background(search) : meta?.background
-  const background = backgroundName ? backgrounds[backgroundName] : undefined
 
   return (
     <div className={styles.layout} data-narrow={meta?.narrow || undefined}>
       <PreferencesSync />
-      {/*
-       * Sets the scene only: fixed behind the whole screen, under the text on panels and .glass.
-       * A square image covers the screen, so it follows the larger side of the window. Half of it: at --opacity-background the detail of a larger file does not show, and the file weighs about half
-       */}
-      {background && <img className={styles.background} src={background.src} srcSet={background.srcSet} sizes="max(50vw, 50vh)" alt="" decoding="async" />}
+      {backgroundName && <ScreenBackground name={backgroundName} />}
       <a className="skip-link" href="#main">
         Skip to content
       </a>

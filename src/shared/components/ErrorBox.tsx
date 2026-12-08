@@ -1,4 +1,6 @@
+import { ArrowClockwiseIcon } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
+import { Button } from './Button'
 import styles from './ErrorBox.module.css'
 
 interface ErrorBoxProps {
@@ -16,9 +18,9 @@ export function ErrorBox({ message, onRetry }: ErrorBoxProps) {
         {message}
       </p>
       {onRetry && (
-        <button type="button" onClick={onRetry}>
+        <Button icon={<ArrowClockwiseIcon size={18} weight="bold" />} onClick={onRetry}>
           Try again
-        </button>
+        </Button>
       )}
     </div>
   )
