@@ -4,7 +4,7 @@ import { Button } from '@/shared/components/Button'
 import { Field } from '@/shared/components/Field'
 import { SkeletonBlock, SkeletonField } from '@/shared/components/Loading'
 import { CARD_SORTS, CATALOG_SORTS, type CardSort } from '../cardSort'
-import styles from './CardFilters.module.css'
+import styles from './ShipCardFilters.module.css'
 
 /** What the filters show: search text, faction and rarity ids ('' for all), and "only cards I can play" where it is offered. */
 export interface CardFilterValues {
@@ -15,8 +15,8 @@ export interface CardFilterValues {
   playable?: boolean
 }
 
-/** Props of {@link CardFilters}. */
-interface CardFiltersProps {
+/** Props of {@link ShipCardFilters}. */
+interface ShipCardFiltersProps {
   values: CardFilterValues
   /** Receives only the values that changed. */
   onChange: (changes: Partial<CardFilterValues>) => void
@@ -37,7 +37,7 @@ interface CardFiltersProps {
  * Phones, and every screen with compact: the sort stays in view beside a Filters button (with the count of the active ones) that shows and hides the rest.
  * The sort is not a filter: it is not counted and Clear keeps it.
  */
-export function CardFilters({ values, onChange, factions, rarities, showPlayable = false, catalog = false, error, compact = false }: CardFiltersProps) {
+export function ShipCardFilters({ values, onChange, factions, rarities, showPlayable = false, catalog = false, error, compact = false }: ShipCardFiltersProps) {
   const panelId = useId()
   const [open, setOpen] = useState(false)
   const active = [values.search.trim() !== '', values.rarityId !== '', values.factionId !== '', showPlayable && values.playable === true].filter(Boolean).length
@@ -103,7 +103,7 @@ export function CardFilters({ values, onChange, factions, rarities, showPlayable
 }
 
 /** Placeholder of the compact filters, with the same box: the Sort field and the Filters button. */
-export function CardFiltersSkeleton() {
+export function ShipCardFiltersSkeleton() {
   return (
     <div className={styles.box} data-compact>
       <div className={styles.top}>

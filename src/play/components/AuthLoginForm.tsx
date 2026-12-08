@@ -8,7 +8,7 @@ import { paths } from '../routes/paths'
 import { AuthScreen } from './AuthScreen'
 import styles from './AuthScreen.module.css'
 
-interface PlayerLoginFormProps {
+interface AuthLoginFormProps {
   login: (identifier: string, password: string) => Promise<void>
   pending: boolean
   errorMessage?: string
@@ -16,7 +16,7 @@ interface PlayerLoginFormProps {
 }
 
 /** Renders the player login form and account-access links. */
-export function PlayerLoginForm({ login, pending, errorMessage, fieldErrors }: PlayerLoginFormProps) {
+export function AuthLoginForm({ login, pending, errorMessage, fieldErrors }: AuthLoginFormProps) {
   const { formRef } = useFormErrorFocus({ pending, errorMessage, fieldErrors })
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

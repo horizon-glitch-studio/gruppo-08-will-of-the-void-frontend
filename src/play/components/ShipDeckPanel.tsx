@@ -5,9 +5,9 @@ import type { Card } from '@/shared/api/cards'
 import type { DeckStatus, Validation } from '../api/decks'
 import { deckErrorText, deckStatusLabel } from '../labels'
 import { CardThumb } from './CardThumb'
-import { CopyStepper } from './CopyStepper'
-import styles from './DeckPanel.module.css'
-import { DeckStatusIcon } from './DeckStatusIcon'
+import { ShipCopyStepper } from './ShipCopyStepper'
+import styles from './ShipDeckPanel.module.css'
+import { ShipDeckStatusIcon } from './ShipDeckStatusIcon'
 
 /** Cards of the deck in one faction or rarity, with the limit of the rules (none for inert factions and rarities without a limit). */
 export type Counter = { name: string; count: number; limit?: number }
@@ -40,7 +40,7 @@ function CardRow({ row, collection, onChange }: { row: Row; collection: boolean;
             </span>
           </button>
           <div className={styles.rowStepper}>
-            <CopyStepper name={card.name} copies={row.copies} max={row.max} canAdd={row.canAdd} onChange={onChange} />
+            <ShipCopyStepper name={card.name} copies={row.copies} max={row.max} canAdd={row.canAdd} onChange={onChange} />
           </div>
           <p className={styles.rowCount} aria-hidden="true">
             {row.copies}
@@ -48,7 +48,7 @@ function CardRow({ row, collection, onChange }: { row: Row; collection: boolean;
           </p>
         </>
       ) : (
-        <CopyStepper name={card.name} copies={row.copies} max={row.max} canAdd={row.canAdd} onChange={onChange} />
+        <ShipCopyStepper name={card.name} copies={row.copies} max={row.max} canAdd={row.canAdd} onChange={onChange} />
       )}
     </li>
   )
@@ -79,8 +79,8 @@ export function CoverSelect({ rows, value, onChange }: { rows: Row[]; value: num
   )
 }
 
-/** Props of {@link DeckPanel}. */
-export interface DeckPanelProps {
+/** Props of {@link ShipDeckPanel}. */
+export interface ShipDeckPanelProps {
   total: number
   deckSize: number
   validation?: Validation
@@ -91,7 +91,7 @@ export interface DeckPanelProps {
 }
 
 /** Count, status, limits and cards of the deck. Shown beside the collection on wide screens, in a drawer on small ones. Save is outside: by the name, in the drawer header and in the bottom bar. */
-export function DeckPanel({ total, deckSize, validation, validating, limits, rows, onChange }: DeckPanelProps) {
+export function ShipDeckPanel({ total, deckSize, validation, validating, limits, rows, onChange }: ShipDeckPanelProps) {
   const listId = useId()
   // An empty deck is not checked by the server: it is incomplete.
   const status: DeckStatus = total === 0 ? 'INCOMPLETE' : (validation?.status ?? 'INCOMPLETE')
@@ -105,7 +105,7 @@ export function DeckPanel({ total, deckSize, validation, validating, limits, row
           <LoadingStatus size="inline" label="Checking deck…" />
         ) : (
           <p className={styles.status}>
-            <DeckStatusIcon status={status} />
+            <ShipDeckStatusIcon status={status} />
             {deckStatusLabel(status)}
           </p>
         )}

@@ -1,7 +1,7 @@
 import { authService } from '@/shared/api/auth'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { markNewAccount } from '@/shared/newAccount'
-import { PlayerRegistrationForm } from '../components/PlayerRegistrationForm'
+import { AuthRegistrationForm } from '../components/AuthRegistrationForm'
 
 /** Create account screen. */
 export function AuthRegisterPage() {
@@ -12,5 +12,5 @@ export function AuthRegisterPage() {
     return registered
   })
 
-  return <PlayerRegistrationForm register={run} pending={pending} errorMessage={errorMessage} fieldErrors={fieldErrors} success={success} />
+  return <AuthRegistrationForm register={run} pending={pending} errorMessage={errorMessage} fieldErrors={fieldErrors} success={success} />
 }

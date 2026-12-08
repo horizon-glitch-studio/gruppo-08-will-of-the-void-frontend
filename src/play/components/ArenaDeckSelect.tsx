@@ -2,7 +2,7 @@ import { ButtonLink } from '@/shared/components/Button'
 import { Field } from '@/shared/components/Field'
 import { paths } from '../routes/paths'
 
-interface DeckSelectProps {
+interface ArenaDeckSelectProps {
   label: string
   decks: { id: number; name: string }[]
   value: number
@@ -10,7 +10,7 @@ interface DeckSelectProps {
 }
 
 /** Select for the deck to play with, on the shared Field. */
-export function DeckSelect({ label, decks, value, onChange }: DeckSelectProps) {
+export function ArenaDeckSelect({ label, decks, value, onChange }: ArenaDeckSelectProps) {
   return (
     <Field as="select" label={label} value={value} onChange={(event) => onChange(Number(event.target.value))}>
       {decks.map((deck) => (
@@ -22,7 +22,7 @@ export function DeckSelect({ label, decks, value, onChange }: DeckSelectProps) {
   )
 }
 
-/** Shown by the match screens instead of DeckSelect when the player has no valid deck: the reason and the way to Decks. */
+/** Shown by the match screens instead of ArenaDeckSelect when the player has no valid deck: the reason and the way to Decks. */
 export function NoValidDeck() {
   return (
     <div className="column gap-s">

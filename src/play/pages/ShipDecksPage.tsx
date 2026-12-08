@@ -13,7 +13,7 @@ import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { decksService, type Deck } from '../api/decks'
 import { deckCover } from '../cardSort'
-import { DeckStatusIcon } from '../components/DeckStatusIcon'
+import { ShipDeckStatusIcon } from '../components/ShipDeckStatusIcon'
 import { deckErrorText, deckStatusLabel } from '../labels'
 import { paths } from '../routes/paths'
 import styles from './ShipDecksPage.module.css'
@@ -133,7 +133,7 @@ export function ShipDecksPage() {
                       </div>
 
                       <p className={styles.status} data-status={deck.status}>
-                        <DeckStatusIcon status={deck.status} />
+                        <ShipDeckStatusIcon status={deck.status} />
                         {deckStatusLabel(deck.status)}
                         <span className={styles.size}>
                           {deck.totalCards}

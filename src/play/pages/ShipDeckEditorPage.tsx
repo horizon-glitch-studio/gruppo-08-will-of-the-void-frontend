@@ -15,12 +15,12 @@ import { collectionService } from '../api/collection'
 import { decksService, type DeckStatus, type Validation } from '../api/decks'
 import { deckCover, sortCards } from '../cardSort'
 import { BottomBar } from '../components/BottomBar'
-import { CardFilters, type CardFilterValues } from '../components/CardFilters'
 import { CardThumb } from '../components/CardThumb'
-import { CopyStepper } from '../components/CopyStepper'
-import { DeckHelpHeading } from '../components/DeckHelpHeading'
-import { CardRows, CoverSelect, DeckPanel, type Counter, type DeckPanelProps, type Row } from '../components/DeckPanel'
-import { DeckStatusIcon } from '../components/DeckStatusIcon'
+import { ShipCardFilters, type CardFilterValues } from '../components/ShipCardFilters'
+import { ShipCopyStepper } from '../components/ShipCopyStepper'
+import { ShipDeckHelpHeading } from '../components/ShipDeckHelpHeading'
+import { CardRows, CoverSelect, ShipDeckPanel, type Counter, type ShipDeckPanelProps, type Row } from '../components/ShipDeckPanel'
+import { ShipDeckStatusIcon } from '../components/ShipDeckStatusIcon'
 import { UnsavedChangesModal } from '../components/UnsavedChangesModal'
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges'
 import { deckStatusLabel } from '../labels'
@@ -226,7 +226,7 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
   }
 
   const status: DeckStatus = total === 0 ? 'INCOMPLETE' : (validation?.status ?? 'INCOMPLETE')
-  const panelProps: DeckPanelProps = {
+  const panelProps: ShipDeckPanelProps = {
     total,
     deckSize: deckRules.deckSize,
     validation,
@@ -261,9 +261,9 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
       <div className={styles.layout}>
         {/* The search runs on the cards already loaded */}
         <section className="column gap-s" aria-labelledby={collectionId}>
-          <DeckHelpHeading id={collectionId} />
+          <ShipDeckHelpHeading id={collectionId} />
           {/* Only playable cards are listed here, so no "Only cards I can play" switch */}
-          <CardFilters values={filters} onChange={(changes) => setFilters((previous) => ({ ...previous, ...changes }))} factions={gameData.factions} rarities={gameData.rarities} compact />
+          <ShipCardFilters values={filters} onChange={(changes) => setFilters((previous) => ({ ...previous, ...changes }))} factions={gameData.factions} rarities={gameData.rarities} compact />
           <fieldset className={styles.view}>
             <legend className="visually-hidden">Show the collection as</legend>
             <Button tone="ship" variant={showImages ? 'primary' : 'secondary'} aria-pressed={showImages} onClick={() => changeView(true)} icon={<CardsIcon size={18} weight="bold" />}>
@@ -299,7 +299,7 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
                   {/* Small screens: − copies +, as the deck is in a drawer. Wide screens: the count only, the deck beside has − + */}
                   <div className={styles.pickControls}>
                     <div className={styles.pickStepper}>
-                      <CopyStepper name={row.card.name} copies={row.copies} max={row.max} canAdd={row.canAdd} onChange={(copies) => setCopies(row.card.id, copies)} />
+                      <ShipCopyStepper name={row.card.name} copies={row.copies} max={row.max} canAdd={row.canAdd} onChange={(copies) => setCopies(row.card.id, copies)} />
                     </div>
                     <p className={styles.pickCount} aria-hidden="true">
                       {row.copies}
@@ -317,7 +317,7 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
         <aside className={styles.side} aria-label="Your deck">
           {saveButton}
           <Panel tone="ship" className={styles.panel}>
-            <DeckPanel {...panelProps} />
+            <ShipDeckPanel {...panelProps} />
           </Panel>
         </aside>
       </div>
@@ -325,7 +325,7 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
       {/* Small screens: the deck is in a drawer, count, status and save stay at the bottom of the screen */}
       <BottomBar tone="ship" className={styles.bar}>
         <p className={styles.barStatus}>
-          {validating ? <VoidSpinner /> : <DeckStatusIcon status={status} />}
+          {validating ? <VoidSpinner /> : <ShipDeckStatusIcon status={status} />}
           <span>
             <strong>{total}</strong> / {deckRules.deckSize}
             <span className="visually-hidden"> cards, {validating ? 'checking deck' : deckStatusLabel(status)}</span>
@@ -342,7 +342,7 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
       <Drawer id={drawerId} title="Your deck" side="right" header={saveButton} className={styles.drawer}>
         <div className="column gap-s">
           {save.errorMessage && <ErrorBox message={save.errorMessage} />}
-          <DeckPanel {...panelProps} />
+          <ShipDeckPanel {...panelProps} />
         </div>
       </Drawer>
 

@@ -1,9 +1,9 @@
 import { MinusIcon, PlusIcon } from '@phosphor-icons/react'
 import { RoundButton } from '@/shared/components/RoundButton'
-import styles from './CopyStepper.module.css'
+import styles from './ShipCopyStepper.module.css'
 
-/** Props of {@link CopyStepper}. */
-interface CopyStepperProps {
+/** Props of {@link ShipCopyStepper}. */
+interface ShipCopyStepperProps {
   /** Card name, hidden text of the buttons, so each one says which card it is about. */
   name: string
   copies: number
@@ -16,7 +16,7 @@ interface CopyStepperProps {
 }
 
 /** − copies + for one card of a deck or a trade. Both buttons stay in place, disabled when they cannot act, so the row never shifts. */
-export function CopyStepper({ name, copies, max, canAdd, where = 'in the deck', onChange }: CopyStepperProps) {
+export function ShipCopyStepper({ name, copies, max, canAdd, where = 'in the deck', onChange }: ShipCopyStepperProps) {
   return (
     <div className={styles.stepper}>
       <RoundButton className={styles.step} label={`Remove one ${name}`} disabled={copies === 0} onClick={() => onChange(copies - 1)}>

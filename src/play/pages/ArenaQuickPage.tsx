@@ -9,12 +9,12 @@ import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { orbitName } from '@/shared/orbits'
+import { ArenaDeckSelect, NoValidDeck } from '../components/ArenaDeckSelect'
 import { ArenaOpponentsSkeleton } from '../components/ArenaOpponentsSkeleton'
-import { RefreshOpponents } from '../components/RefreshOpponents'
+import { ArenaRefreshOpponents } from '../components/ArenaRefreshOpponents'
 import { SummonerName } from '../components/SummonerName'
-import { TrophyCount } from '../components/TrophyCount'
-import { DeckSelect, NoValidDeck } from '../components/DeckSelect'
 import { BattleRecord } from '../components/SummonerProfile'
+import { TrophyCount } from '../components/TrophyCount'
 import { useAttackDeck } from '../hooks/useAttackDeck'
 import { useDeckParam } from '../hooks/useDeckParam'
 import { paths } from '../routes/paths'
@@ -87,7 +87,7 @@ export function ArenaQuickPage() {
         <Skeleton loading={loading} fallback={<SkeletonField label="Your deck" />}>
           {data &&
             (deck ? (
-              <DeckSelect
+              <ArenaDeckSelect
                 label="Your deck"
                 decks={validDecks}
                 value={deck.id}
@@ -109,7 +109,7 @@ export function ArenaQuickPage() {
           </h2>
           {/* Not after a failed load: a refresh would replace a list the Summoner has not seen and start the wait */}
           {(loading || data) && (
-            <RefreshOpponents
+            <ArenaRefreshOpponents
               loading={loading}
               pending={refresh.pending || refreshing}
               disabled={busy}

@@ -10,7 +10,7 @@ import { tradesService, type Trade } from '../api/trades'
 import { ApiErrorBox } from '../components/ApiErrorBox'
 import { LinkTabs } from '../components/LinkTabs'
 import { Pagination } from '../components/Pagination'
-import { TradeItem, TradeSkeleton, type TradeAction } from '../components/TradeItem'
+import { ShipTradeItem, TradeSkeleton, type TradeAction } from '../components/ShipTradeItem'
 import { toInt, useUrlParams } from '../hooks/useUrlParams'
 import { tradeStatusLabel } from '../labels'
 import { paths } from '../routes/paths'
@@ -95,7 +95,7 @@ export function ShipTradesPage() {
             <ul className={styles.list} aria-busy={query.refreshing || undefined} data-refreshing={query.refreshing || undefined}>
               {pendingFirst(query.data.items).map((trade) => (
                 <li key={trade.id}>
-                  <TradeItem
+                  <ShipTradeItem
                     trade={trade}
                     onRespond={(action) => void respond.run(trade.id, action)}
                     pending={respond.pending || query.refreshing}

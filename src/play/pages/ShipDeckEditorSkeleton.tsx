@@ -1,7 +1,7 @@
 import { SkeletonBlock, SkeletonField, SkeletonPanel, SkeletonList } from '@/shared/components/Loading'
 import { BottomBar } from '../components/BottomBar'
-import { CardFiltersSkeleton } from '../components/CardFilters'
-import { DeckHelpHeadingSkeleton } from '../components/DeckHelpHeading'
+import { ShipCardFiltersSkeleton } from '../components/ShipCardFilters'
+import { ShipDeckHelpHeadingSkeleton } from '../components/ShipDeckHelpHeading'
 import styles from './ShipDeckEditorPage.module.css'
 
 /**
@@ -20,8 +20,8 @@ export function ShipDeckEditorSkeleton({ showImages, cover }: { showImages: bool
       </div>
       <div className={styles.layout}>
         <div className="column gap-s">
-          <DeckHelpHeadingSkeleton />
-          <CardFiltersSkeleton />
+          <ShipDeckHelpHeadingSkeleton />
+          <ShipCardFiltersSkeleton />
           <div className={styles.view}>
             <SkeletonBlock shape="button" label="Cards" />
             <SkeletonBlock shape="button" label="List" />

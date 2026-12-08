@@ -9,8 +9,8 @@ import { Skeleton, SkeletonBlock, SkeletonPanel, SkeletonText } from '@/shared/c
 import { Panel } from '@/shared/components/Panel'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
-import { BattleSummoners, BattleSummonersSkeleton } from '../components/BattleSummoners'
-import { RematchPanel } from '../components/RematchPanel'
+import { ArenaBattleSummoners, ArenaBattleSummonersSkeleton } from '../components/ArenaBattleSummoners'
+import { ArenaRematchPanel } from '../components/ArenaRematchPanel'
 import { battleOutcome, formatTrophyDelta } from '../content/battles'
 import { battleEndReasonLabel, battleModeLabel, battleVerdictLabel } from '../labels'
 import { paths } from '../routes/paths'
@@ -71,7 +71,7 @@ export function ArenaBattlePage() {
               {battleModeLabel(battle.mode)} · win at {battle.winThreshold}
             </p>
             <h2 id="battle-verdict">{battleVerdictLabel(outcome)}</h2>
-            <BattleSummoners
+            <ArenaBattleSummoners
               you={{ name: mine.player.username, avatar: mine.player.avatar, energy: mine.energy }}
               opponent={{ name: theirs.player.username, avatar: theirs.player.avatar, energy: theirs.energy }}
               threshold={battle.winThreshold}
@@ -111,7 +111,7 @@ export function ArenaBattlePage() {
 
         {canRematch && (
           <section aria-labelledby="battle-rematch" className={`glass ${styles.box}`}>
-            <RematchPanel headingId="battle-rematch" battleId={battleId} opponentName={theirs.player.username} />
+            <ArenaRematchPanel headingId="battle-rematch" battleId={battleId} opponentName={theirs.player.username} />
           </section>
         )}
       </section>
@@ -131,7 +131,7 @@ function BattleResultSkeleton() {
             <SkeletonBlock width="12rem" />
             <SkeletonBlock width="8rem" />
           </h2>
-          <BattleSummonersSkeleton />
+          <ArenaBattleSummonersSkeleton />
           <dl className={styles.facts}>
             <div>
               <dt>End reason</dt>
