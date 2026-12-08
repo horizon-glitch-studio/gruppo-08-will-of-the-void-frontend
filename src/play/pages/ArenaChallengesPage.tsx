@@ -26,7 +26,7 @@ const AUTOMATIC_DEFENSE_HINT = 'When off, Friend and Quick attacks always arrive
 
 /**
  * Loads the pending challenges and the decks of the Summoner. Declared outside the component so the function stays stable.
- * now is the time of the answer: the expiry times count from the last load.
+ * now is the time of the answer: the expiry times count from it, and from the page clock after it.
  */
 async function load(signal: AbortSignal) {
   const [battles, decks] = await Promise.all([arenaService.history({ status: 'PENDING', size: 50 }, signal), decksService.list(signal)])
@@ -125,6 +125,12 @@ export function ArenaChallengesPage() {
   const [chosen, setChosen] = useState<Record<number, number>>({})
   // The challenge the last action was about, so its error appears next to it.
   const [actingOn, setActingOn] = useState<number>()
+  // Clock for the expiry of the challenges on screen, every 30 seconds: a challenge that expires while the page is open turns Expired and its Accept goes off
+  const [tick, setTick] = useState(Date.now)
+  useEffect(() => {
+    const timer = setInterval(() => setTick(Date.now()), 30_000)
+    return () => clearInterval(timer)
+  }, [])
 
   const answer = useApiAction(async (action: 'accept' | 'reject' | 'cancel', battleId: number, deckId?: number) => {
     setActingOn(battleId)
@@ -142,13 +148,29 @@ export function ArenaChallengesPage() {
     await reloadUser()
   })
 
-  if (status === 'loading') return <ChallengesSkeleton />
-  if (status === 'error') return <ErrorBox message={errorMessage} onRetry={reload} />
+  // The switch has the same place in every state, so React keeps it mounted: it loads its setting once, not again when the challenges arrive
+  if (status === 'loading')
+    return (
+      <div className="column gap-m">
+        <AutomaticDefenseSwitch />
+        <ChallengesSkeleton />
+      </div>
+    )
+  if (status === 'error')
+    return (
+      <div className="column gap-m">
+        <AutomaticDefenseSwitch />
+        <ErrorBox message={errorMessage} onRetry={reload} />
+      </div>
+    )
 
   const busy = answer.pending || refreshing
   const validDecks = data.decks.filter((deck) => deck.status === 'VALID')
   const received = data.battles.items.filter((battle) => battle.opponent.id === user.id)
   const sent = data.battles.items.filter((battle) => battle.challenger.id === user.id)
+  // The later of the last load and the clock (Date.now() is not allowed during render)
+  const now = Math.max(data.now, tick)
+  const expired = (battle: Battle) => battle.expiresAt !== null && new Date(battle.expiresAt).getTime() <= now
 
   /** Mode and expiry of a challenge on one muted line. The expiry is a relative time, or "Expired" once past, with the full date in the tooltip in the Summoner's time zone. */
   const meta = (battle: Battle) => (
@@ -161,7 +183,7 @@ export function ArenaChallengesPage() {
         <span className={styles.item}>
           <HourglassMediumIcon size={16} weight="bold" aria-hidden="true" />
           <time dateTime={battle.expiresAt} title={formatDateTime(battle.expiresAt, user.timezone)}>
-            {new Date(battle.expiresAt).getTime() <= data.now ? 'Expired' : `Expires ${timeUntil(battle.expiresAt, data.now)}`}
+            {expired(battle) ? 'Expired' : `Expires ${timeUntil(battle.expiresAt, now)}`}
           </time>
         </span>
       )}
@@ -170,10 +192,10 @@ export function ArenaChallengesPage() {
 
   return (
     <div className="column gap-m">
+      <AutomaticDefenseSwitch />
+
       {/* A failed reload keeps the old data on screen: the error is shown here, above the lists. */}
       {errorMessage && <ErrorBox message={errorMessage} onRetry={reload} />}
-
-      <AutomaticDefenseSwitch />
 
       {/* Each list on frosted glass over the Challenges image, one row per challenge */}
       <section aria-labelledby="received-challenges" className="glass glass-box column gap-s">
@@ -204,7 +226,7 @@ export function ArenaChallengesPage() {
                     </div>
 
                     <div className="row gap-s">
-                      <Button tone="arena" disabled={busy || deckId === undefined} onClick={() => deckId !== undefined && void answer.run('accept', battle.id, deckId)}>
+                      <Button tone="arena" disabled={busy || deckId === undefined || expired(battle)} onClick={() => deckId !== undefined && void answer.run('accept', battle.id, deckId)}>
                         Accept<span className="visually-hidden"> challenge from {battle.challenger.username}</span>
                       </Button>
                       <Button tone="arena" disabled={busy} onClick={() => void answer.run('reject', battle.id)}>
@@ -247,11 +269,10 @@ export function ArenaChallengesPage() {
   )
 }
 
-/** While the challenges load: the switch and the two headings are known, each list gets rows with the real deck label and actions. */
+/** While the challenges load: the two headings are known, each list gets rows with the real deck label and actions. The switch stays outside, in the page. */
 function ChallengesSkeleton() {
   return (
-    <div className="column gap-m">
-      <AutomaticDefenseSwitch />
+    <>
       <section className="glass glass-box column gap-s">
         <h2 className="h3">Received</h2>
         <Skeleton
@@ -285,6 +306,6 @@ function ChallengesSkeleton() {
           }
         />
       </section>
-    </div>
+    </>
   )
 }
