@@ -22,7 +22,7 @@ export function PageHeader({ title: metaTitle, back, hideTitle = false }: PageHe
     <header className={hideTitle && !back ? 'visually-hidden' : styles.header}>
       <title>{`${title} – Will of the Void`}</title>
       {back && (
-        <Link to={back.to} className={`glass glass-pill ${styles.back}`}>
+        <Link to={back.to} className="glass glass-pill pill-link">
           <ArrowLeftIcon size={16} weight="bold" aria-hidden="true" />
           <span className="visually-hidden">Back to </span>
           {back.label}

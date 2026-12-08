@@ -263,6 +263,22 @@
   border-radius: var(--radius-full);
 }
 
+/* Small link on a glass pill (.glass .glass-pill): the back link of the page header, Hub and Skip in the story */
+.pill-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .pill-link:hover {
+    color: var(--color-text);
+  }
+}
+
 /* Content block on frosted glass over a screen background (route meta), as padded as a panel */
 .glass-box {
   padding: var(--space-s);

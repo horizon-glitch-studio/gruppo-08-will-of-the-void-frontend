@@ -5,22 +5,6 @@
   gap: var(--space-3xs);
 }
 
-/* On a frosted glass pill (.glass-pill), readable over a screen background */
-.back {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3xs);
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  text-decoration: none;
-}
-
-@media (hover: hover) {
-  .back:hover {
-    color: var(--color-text);
-  }
-}
-
 .title {
   font-size: var(--text-h3);
 }
