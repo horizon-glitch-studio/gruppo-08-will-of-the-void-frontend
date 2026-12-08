@@ -12,6 +12,7 @@ import { ArenaOpponentsSkeleton } from '../components/ArenaOpponentsSkeleton'
 import { DeckSelect, NoValidDeck } from '../components/DeckSelect'
 import { SummonerName } from '../components/SummonerName'
 import { TrophyCount } from '../components/TrophyCount'
+import { useAttackDeck } from '../hooks/useAttackDeck'
 import { useDeckParam } from '../hooks/useDeckParam'
 import { paths } from '../routes/paths'
 
@@ -19,6 +20,7 @@ import { paths } from '../routes/paths'
 export function ArenaFriendPage() {
   const navigate = useNavigate()
   const [chosenId, setChosenId] = useDeckParam()
+  const attackDeck = useAttackDeck()
   const [sentTo, setSentTo] = useState<string>()
   // Friends challenged in this visit: their button stays off, as "Challenge sent"
   const [sent, setSent] = useState<ReadonlySet<string>>(new Set())
@@ -43,7 +45,7 @@ export function ArenaFriendPage() {
   })
 
   const validDecks = data?.decks.filter((item) => item.status === 'VALID') ?? []
-  const deck = validDecks.find((item) => item.id === chosenId) ?? validDecks[0]
+  const deck = attackDeck.pick(validDecks, chosenId)
   const loading = status === 'loading'
 
   // Headings, texts and links are known at once: only the decks and the friends wait for the server. Each block on frosted glass over the Friend match image
@@ -54,7 +56,20 @@ export function ArenaFriendPage() {
           Choose your deck
         </h2>
         <Skeleton loading={loading} fallback={<SkeletonField label="Your deck" />}>
-          {data && (deck ? <DeckSelect label="Your deck" decks={validDecks} value={deck.id} onChange={setChosenId} /> : <NoValidDeck />)}
+          {data &&
+            (deck ? (
+              <DeckSelect
+                label="Your deck"
+                decks={validDecks}
+                value={deck.id}
+                onChange={(id) => {
+                  setChosenId(id)
+                  attackDeck.save(id)
+                }}
+              />
+            ) : (
+              <NoValidDeck />
+            ))}
         </Skeleton>
       </section>
 

@@ -17,6 +17,7 @@ import { applyPreferences } from '@/shared/preferences'
 import type { Battle } from '../api/arena'
 import { DeckSelect } from '../components/DeckSelect'
 import { SummonerName, SummonerNameSkeleton } from '../components/SummonerName'
+import { useAttackDeck } from '../hooks/useAttackDeck'
 import { battleModeLabel } from '../labels'
 import { paths } from '../routes/paths'
 import { timeUntil } from '../timeLeft'
@@ -121,8 +122,9 @@ export function ArenaChallengesPage() {
   const navigate = useNavigate()
   const { user, reload: reloadUser } = useCurrentUser()
   const { status, data, errorMessage, refreshing, reload } = useApiQuery(load)
-  // Deck chosen for each received challenge (battle id -> deck id). The first valid deck is used until the Summoner chooses.
+  // Deck chosen for each received challenge (battle id -> deck id). The preferred attack deck is used until the Summoner chooses.
   const [chosen, setChosen] = useState<Record<number, number>>({})
+  const attackDeck = useAttackDeck()
   // The challenge the last action was about, so its error appears next to it.
   const [actingOn, setActingOn] = useState<number>()
   // Clock for the expiry of the challenges on screen, every 30 seconds: a challenge that expires while the page is open turns Expired and its Accept goes off
@@ -207,7 +209,7 @@ export function ArenaChallengesPage() {
         ) : (
           <ul className="list-rows" data-refreshing={refreshing || undefined} aria-busy={refreshing}>
             {received.map((battle) => {
-              const deckId = chosen[battle.id] ?? validDecks[0]?.id
+              const deckId = attackDeck.pick(validDecks, chosen[battle.id])?.id
               return (
                 <li key={battle.id} className="column gap-s">
                   {/* The Summoner, the deck to answer with and the actions on one row on wide screens */}
@@ -221,7 +223,20 @@ export function ArenaChallengesPage() {
                           You have no valid deck. <Link to={paths.decks}>Fix or create deck</Link> to accept.
                         </p>
                       ) : (
-                        <DeckSelect label="Your deck" decks={validDecks} value={deckId} onChange={(id) => setChosen((previous) => ({ ...previous, [battle.id]: id }))} />
+                        <DeckSelect
+                          label="Your deck"
+                          decks={validDecks}
+                          value={deckId}
+                          onChange={(id) => {
+                            // Saving the preferred deck would move the challenges without a choice to it: they keep the deck they show
+                            const shown = received.flatMap((item) => {
+                              const deck = attackDeck.pick(validDecks, chosen[item.id])
+                              return deck ? [[item.id, deck.id] as const] : []
+                            })
+                            setChosen({ ...Object.fromEntries(shown), [battle.id]: id })
+                            attackDeck.save(id)
+                          }}
+                        />
                       )}
                     </div>
 

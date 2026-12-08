@@ -28,6 +28,7 @@ export interface CurrentUser extends PublicProfile {
   role: PlayerRole
   shardBalance: number
   defenseDeckId: number | null
+  attackDeckId: number | null
   protectedUntil: string | null
   timezone: string
   inviteCode: string

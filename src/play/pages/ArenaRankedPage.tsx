@@ -17,6 +17,7 @@ import { SummonerName } from '../components/SummonerName'
 import { TrophyCount } from '../components/TrophyCount'
 import { DeckSelect, NoValidDeck } from '../components/DeckSelect'
 import { BattleRecord } from '../components/SummonerProfile'
+import { useAttackDeck } from '../hooks/useAttackDeck'
 import { useDeckParam, withDeck } from '../hooks/useDeckParam'
 import { paths } from '../routes/paths'
 import styles from './ArenaRankedPage.module.css'
@@ -35,6 +36,7 @@ export function ArenaRankedPage() {
   const navigate = useNavigate()
   const { user, reload: reloadUser } = useCurrentUser()
   const [chosenId, setChosenId] = useDeckParam()
+  const attackDeck = useAttackDeck()
   // The shield warning opens once per visit, while the shield is active
   const [shieldSeen, setShieldSeen] = useState(false)
   // Opponents refused by the server (already attacked, 24 hour limit): their button stays off until the list changes
@@ -143,7 +145,7 @@ export function ArenaRankedPage() {
     if (!data) return null
 
     const validDecks = data.decks.filter((item) => item.status === 'VALID')
-    const deck = validDecks.find((item) => item.id === chosenId) ?? validDecks[0]
+    const deck = attackDeck.pick(validDecks, chosenId)
     const busy = attack.pending || refresh.pending || setDefense.pending || refreshing
 
     if (!data.list) {
@@ -178,14 +180,22 @@ export function ArenaRankedPage() {
       <div className="column gap-l">
         {renderStanding()}
 
-        {/* Attacking and defense deck side by side when they fit. Changing the defense saves it at once */}
+        {/* Attacking and defense deck side by side when they fit. Changing either saves it at once: the attacking deck as preferred attack deck */}
         <section aria-labelledby="ranked-decks" className="glass glass-box column gap-s">
           <h2 id="ranked-decks" className="h3">
             Choose your decks
           </h2>
           {deck && data.defense ? (
             <div className={styles.decks}>
-              <DeckSelect label="Attacking deck" decks={validDecks} value={deck.id} onChange={setChosenId} />
+              <DeckSelect
+                label="Attacking deck"
+                decks={validDecks}
+                value={deck.id}
+                onChange={(id) => {
+                  setChosenId(id)
+                  attackDeck.save(id)
+                }}
+              />
               <DeckSelect
                 label="Defense deck"
                 decks={validDecks}

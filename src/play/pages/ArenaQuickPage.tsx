@@ -15,6 +15,7 @@ import { SummonerName } from '../components/SummonerName'
 import { TrophyCount } from '../components/TrophyCount'
 import { DeckSelect, NoValidDeck } from '../components/DeckSelect'
 import { BattleRecord } from '../components/SummonerProfile'
+import { useAttackDeck } from '../hooks/useAttackDeck'
 import { useDeckParam } from '../hooks/useDeckParam'
 import { paths } from '../routes/paths'
 
@@ -23,6 +24,7 @@ export function ArenaQuickPage() {
   const navigate = useNavigate()
   const { user } = useCurrentUser()
   const [chosenId, setChosenId] = useDeckParam()
+  const attackDeck = useAttackDeck()
   const [sentTo, setSentTo] = useState<string>()
   // Opponents already challenged, or refused by the server (already attacked, 24 hour limit, challenge pending): their button stays off until the list changes
   const [closed, setClosed] = useState<ReadonlySet<number>>(new Set())
@@ -65,7 +67,7 @@ export function ArenaQuickPage() {
   )
 
   const validDecks = data?.decks.filter((item) => item.status === 'VALID') ?? []
-  const deck = validDecks.find((item) => item.id === chosenId) ?? validDecks[0]
+  const deck = attackDeck.pick(validDecks, chosenId)
   const loading = status === 'loading'
 
   const secondsLeft = data ? Math.max(0, Math.ceil((new Date(data.list.refreshAvailableAt).getTime() - now) / 1000)) : 0
@@ -83,7 +85,20 @@ export function ArenaQuickPage() {
           Choose your deck
         </h2>
         <Skeleton loading={loading} fallback={<SkeletonField label="Your deck" />}>
-          {data && (deck ? <DeckSelect label="Your deck" decks={validDecks} value={deck.id} onChange={setChosenId} /> : <NoValidDeck />)}
+          {data &&
+            (deck ? (
+              <DeckSelect
+                label="Your deck"
+                decks={validDecks}
+                value={deck.id}
+                onChange={(id) => {
+                  setChosenId(id)
+                  attackDeck.save(id)
+                }}
+              />
+            ) : (
+              <NoValidDeck />
+            ))}
         </Skeleton>
       </section>
 
