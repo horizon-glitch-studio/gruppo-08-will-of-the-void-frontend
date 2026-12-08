@@ -90,6 +90,55 @@
   list-style: none;
 }
 
+/* One container, one row per entry, a line between rows: a list in a .glass-box instead of one panel per entry (Arena opponents, friends, challenges) */
+.list-rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list-rows > li {
+  padding-block: var(--space-s);
+}
+
+.list-rows > li:first-child {
+  padding-block-start: 0;
+}
+
+.list-rows > li:last-child {
+  padding-block-end: 0;
+}
+
+.list-rows > li + li {
+  border-block-start: 1px solid var(--color-border);
+}
+
+/*
+ * Main content on the left, its actions on the right (list rows, a heading with its button).
+ * The content takes the free space (it grows 999 times more than the actions); when there is no room the actions go on their own line and fill it, buttons stretched.
+ */
+.entry-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+.entry-row > :first-child {
+  flex: 999 1 auto;
+}
+
+.entry-row > :last-child {
+  flex: 1 1 auto;
+}
+
+.entry-row > .row:last-child > * {
+  flex: 1 1 auto;
+}
+
 /* Page content: centered, with side margins */
 .container {
   width: 100%;
@@ -199,6 +248,24 @@
   border-radius: var(--radius-m);
   background: var(--_glass);
   backdrop-filter: blur(4px);
+}
+
+/* Glass inside glass or a panel: the box around it already darkens and blurs the image, so no second box */
+:is(.glass, .panel) .glass {
+  background: none;
+  backdrop-filter: none;
+}
+
+/* Short text on a frosted glass pill over a screen background: back link, counts, pagination */
+.glass-pill {
+  align-self: start;
+  padding: var(--space-3xs) var(--space-xs);
+  border-radius: var(--radius-full);
+}
+
+/* Content block on frosted glass over a screen background (route meta), as padded as a panel */
+.glass-box {
+  padding: var(--space-s);
 }
 
 @supports not (backdrop-filter: blur(1px)) {

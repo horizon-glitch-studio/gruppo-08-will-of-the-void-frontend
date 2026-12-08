@@ -135,11 +135,11 @@ export function ShipCollectionPage() {
         {status === 'success' && data.kind !== 'archive' && (
           <>
             {/* Distinct cards, not copies. A live region: the count changes as the filters change, with no page load */}
-            <p className={styles.count} aria-live="polite" aria-busy={refreshing || undefined}>
+            <p className={`glass glass-pill ${styles.count}`} aria-live="polite" aria-busy={refreshing || undefined}>
               {visible.length} {plural(visible.length, 'card')}
             </p>
 
-            {visible.length === 0 && <p className={styles.empty}>{entries.length === 0 && !hasFilters ? emptyMessage : 'No cards match these filters.'}</p>}
+            {visible.length === 0 && <p className={`glass glass-box ${styles.empty}`}>{entries.length === 0 && !hasFilters ? emptyMessage : 'No cards match these filters.'}</p>}
 
             {shown.length > 0 && (
               <ul className={styles.grid} aria-busy={refreshing || undefined} data-refreshing={refreshing || undefined}>
@@ -183,11 +183,11 @@ export function ShipCollectionPage() {
         {/* Archive: Wanderers that left, visible but not playable, so no link to a card screen */}
         {status === 'success' && data.kind === 'archive' && (
           <>
-            <p className={styles.count}>
+            <p className={`glass glass-pill ${styles.count}`}>
               {data.result.totalItems} {plural(data.result.totalItems, 'archived card')}
             </p>
 
-            {data.result.items.length === 0 && <p className={styles.empty}>No Wanderer has left your Ship yet.</p>}
+            {data.result.items.length === 0 && <p className={`glass glass-box ${styles.empty}`}>No Wanderer has left your Ship yet.</p>}
 
             {data.result.items.length > 0 && (
               <ul className={styles.grid} aria-busy={refreshing || undefined} data-refreshing={refreshing || undefined}>

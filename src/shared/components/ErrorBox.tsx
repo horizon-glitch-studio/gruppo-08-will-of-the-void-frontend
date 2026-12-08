@@ -8,10 +8,10 @@ interface ErrorBoxProps {
   onRetry?: () => void
 }
 
-/** Error message of a request in the danger color, with an optional retry button. */
+/** Error message of a request in the danger color, with an optional retry button. On frosted glass, readable over a screen background; plain inside a glass box or a panel. */
 export function ErrorBox({ message, onRetry }: ErrorBoxProps) {
   return (
-    <div>
+    <div className={`glass ${styles.box}`}>
       <p role="alert" className={styles.message}>
         {message}
       </p>

@@ -1,14 +1,3 @@
-/* The Arena image of the replay behind the whole screen, still while the page scrolls: text sits on the panel or on frosted glass (.glass) */
-.result::before {
-  content: '';
-  position: fixed;
-  z-index: -1;
-  inset: 0;
-  background: url('../../assets/images/lore/lore-06-square-2048w.webp') center / cover no-repeat;
-  opacity: 0.5;
-  pointer-events: none;
-}
-
 /* Outcome: mode, verdict, the two Summoners, end reason and reward, the replay and leaderboard links, centered */
 .outcome {
   display: grid;
@@ -65,26 +54,21 @@
   font-size: var(--text-sm);
 }
 
-/* End reason and reward: one box each, side by side, one under the other when they do not fit */
+/* End reason and reward: label over value, side by side, one under the other when they do not fit. No box of their own: the line above sets them apart */
 .facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-  gap: var(--space-xs);
+  gap: var(--space-s);
   inline-size: 100%;
   padding-block-start: var(--space-m);
   margin: 0;
   border-block-start: 1px solid var(--color-border);
-  text-align: start;
 }
 
 .facts > div {
   display: grid;
   align-content: start;
   gap: var(--space-3xs);
-  padding: var(--space-xs);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-s);
-  background: var(--color-surface);
 }
 
 .facts dd {
@@ -95,6 +79,7 @@
 /* The Trophy icon before the Trophies won or lost */
 .reward {
   display: flex;
+  justify-content: center;
   align-items: center;
   gap: var(--space-3xs);
 }

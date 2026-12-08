@@ -7,6 +7,18 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* Background image of the screen (route meta): still while the page scrolls, under everything */
+.background {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  opacity: var(--opacity-background);
+  pointer-events: none;
+}
+
 /* Positioned: the bonus notice (BonusNotice) sits over its top */
 .main {
   position: relative;

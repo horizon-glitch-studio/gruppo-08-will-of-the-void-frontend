@@ -59,7 +59,7 @@ export function ShipTradesPage() {
         ]}
       />
 
-      <div className={styles.toolbar}>
+      <div className={`glass glass-box ${styles.toolbar}`}>
         <Field as="select" label="Status" value={status ?? ''} onChange={(event) => update({ status: event.target.value || undefined, page: undefined })}>
           <option value="">All</option>
           {STATUSES.map((item) => (
@@ -86,7 +86,9 @@ export function ShipTradesPage() {
         {query.errorMessage && <ErrorBox message={query.errorMessage} onRetry={query.reload} />}
         {query.status === 'success' && (
           <>
-            {query.data.items.length === 0 && <p className={styles.empty}>{status ? 'No trades with this status.' : direction === 'incoming' ? 'No trades received.' : 'No trades sent.'}</p>}
+            {query.data.items.length === 0 && (
+              <p className={`glass glass-box ${styles.empty}`}>{status ? 'No trades with this status.' : direction === 'incoming' ? 'No trades received.' : 'No trades sent.'}</p>
+            )}
 
             {respond.errorMessage && <ApiErrorBox code={respond.errorCode} message={respond.errorMessage} />}
 

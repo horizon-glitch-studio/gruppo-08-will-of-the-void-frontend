@@ -64,7 +64,7 @@ export function ArenaBattlePage() {
     const reward = !ranked ? 'No reward' : delta === null ? 'No change' : `${formatTrophyDelta(delta)} Trophies`
 
     return (
-      <section aria-labelledby="battle-verdict" className={`column gap-m ${styles.result}`}>
+      <section aria-labelledby="battle-verdict" className="column gap-m">
         <Panel tone="arena">
           <div className={styles.outcome} data-outcome={outcome}>
             <p className={styles.mode}>
@@ -123,7 +123,7 @@ export function ArenaBattlePage() {
 /** Placeholder of the result in its real layout: the VS, the fact labels and the replay action are known, the rest are pills. */
 function BattleResultSkeleton() {
   return (
-    <div className={`column gap-m ${styles.result}`}>
+    <div className="column gap-m">
       <SkeletonPanel>
         <div className={styles.outcome}>
           <SkeletonText className={styles.mode} width="10rem" />

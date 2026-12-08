@@ -78,7 +78,7 @@ export function ShipDecksPage() {
   return (
     <div className={`column gap-m ${styles.page}`}>
       {/* At the limit the action is replaced by a text, because the API refuses a new deck (DECK_LIMIT_REACHED) */}
-      <div className={styles.toolbar}>
+      <div className={`glass glass-box ${styles.toolbar}`}>
         <Field as="select" label="Sort by" value={sort} onChange={(event) => setSearchParams(event.target.value === 'edited' ? {} : { sort: event.target.value }, { replace: true })}>
           {Object.entries(SORTS).map(([value, { label }]) => (
             <option key={value} value={value}>
@@ -100,12 +100,12 @@ export function ShipDecksPage() {
 
         {status === 'success' && (
           <>
-            <p ref={countRef} tabIndex={-1} className={styles.count}>
+            <p ref={countRef} tabIndex={-1} className={`glass glass-pill ${styles.count}`}>
               {maxDecks !== undefined ? `${data.length} / ${maxDecks} decks` : `${data.length} decks`}
             </p>
 
             {/* Every Summoner gets a starter deck at registration, so this should rarely appear */}
-            {data.length === 0 && <p className={styles.empty}>You have no decks yet.</p>}
+            {data.length === 0 && <p className={`glass glass-box ${styles.empty}`}>You have no decks yet.</p>}
 
             {/* While the delete modal is open its error shows inside it, not here too */}
             {change.errorMessage && !deleting && <ErrorBox message={change.errorMessage} />}

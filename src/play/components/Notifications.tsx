@@ -28,7 +28,7 @@ function target(notification: Notification): string {
   if (type === 'WANDERER_DEPARTED') return card ? paths.card(card) : paths.cards
   if (type === 'DECK_INVALID') return paths.decks
   if (type === 'INVITE_BONUS') return paths.profile
-  if (type === 'COMEBACK_BONUS' || type === 'SEASON_REWARD' || type === 'ORBIT_REWARD') return `${paths.shopHistory}?tab=shards`
+  if (type === 'COMEBACK_BONUS' || type === 'SEASON_REWARD' || type === 'ORBIT_REWARD') return paths.shopHistory
   return paths.hub
 }
 

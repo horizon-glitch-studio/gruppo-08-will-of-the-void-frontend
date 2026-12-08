@@ -12,6 +12,7 @@ import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { shopService, type OpeningState, type Pack } from '../api/shop'
 import { PackOdds } from '../components/PackOdds'
+import { Starfield } from '../components/Starfield'
 import { areaImages } from '../content/areaImages'
 import { paths } from '../routes/paths'
 import styles from './ShopPacksPage.module.css'
@@ -43,6 +44,7 @@ export function ShopPacksPage() {
 
   return (
     <div className={`column gap-m fill-height ${styles.page}`}>
+      <Starfield />
       <Skeleton loading={status === 'loading'} label="Loading packs…" fallback={<PackListSkeleton />}>
         {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
 

@@ -35,7 +35,8 @@ export function ArenaLeaderboardPage() {
   return (
     <div className="column gap-m">
       <SeasonPanel />
-      <div className={styles.filter}>
+      {/* The ranking to show and how ranks are counted, on frosted glass over the Leaderboard image */}
+      <div className={`glass glass-box column gap-xs ${styles.filter}`}>
         <Field as="select" label="Ranking" value={orbit ?? ''} onChange={(event) => setParams(event.target.value ? { orbit: event.target.value } : {})}>
           <option value="">Global</option>
           {orbits.map(({ code, range }) => (
@@ -44,6 +45,7 @@ export function ArenaLeaderboardPage() {
             </option>
           ))}
         </Field>
+        <p className={styles.muted}>Summoners with equal Trophies share the same rank.</p>
       </div>
       <Standings key={orbit ?? 'global'} orbit={orbit} user={user} />
     </div>
@@ -114,7 +116,7 @@ function Standings({ orbit, user }: { orbit?: Orbit; user: ReturnType<typeof use
         {data && (
           <>
             {data.items.length === 0 ? (
-              <p>No Summoners are ranked {orbit ? 'in this Orbit' : 'this season'} yet.</p>
+              <p className="glass glass-box">No Summoners are ranked {orbit ? 'in this Orbit' : 'this season'} yet.</p>
             ) : (
               <Panel tone="arena" className={styles.standings}>
                 <table aria-labelledby="standings-title">
@@ -133,9 +135,8 @@ function Standings({ orbit, user }: { orbit?: Orbit; user: ReturnType<typeof use
                 </table>
               </Panel>
             )}
-            {current && !data.items.some(({ id }) => id === current.id) && <p>Your rank is {numbers.format(current.position)}.</p>}
+            {current && !data.items.some(({ id }) => id === current.id) && <p className="glass glass-box">Your rank is {numbers.format(current.position)}.</p>}
             <Pagination page={page} totalPages={data.totalPages} tone="arena" onChange={setPage} />
-            {data.items.length > 0 && <p className={styles.muted}>Summoners with equal Trophies share the same rank.</p>}
           </>
         )}
       </Skeleton>

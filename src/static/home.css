@@ -1263,10 +1263,6 @@
 }
 
 .ring-controls {
-  /* Filled arrows, so the cards behind do not show through them */
-  --round-fill: var(--color-surface);
-  --round-hover-fill: var(--color-surface-raised);
-
   /*
    * Above the cards. z-index: the ring has a transform, so it is painted like a positioned element and would cover them.
    * translateZ: Safari can sort the arrows by depth with the cards; the front card sits at z 0 and its lower edge comes forward (rotateX), so the arrows go 1rem nearer.

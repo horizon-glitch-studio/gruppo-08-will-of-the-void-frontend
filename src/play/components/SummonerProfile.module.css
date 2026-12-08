@@ -155,6 +155,14 @@
   grid-column: auto / span 1;
 }
 
+/* Phones: Trophies and Orbit, then the win rate, each on a full row, so their two halves have room */
+@media (max-width: 35.99rem) {
+  .stats[data-standing] > .rate,
+  .stats > .standing {
+    grid-column: 1 / -1;
+  }
+}
+
 /* Trophies and Orbit side by side, each value above its label as in the other boxes */
 .stats > .standing {
   display: grid;

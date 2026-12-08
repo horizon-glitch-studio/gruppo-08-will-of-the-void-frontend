@@ -806,11 +806,8 @@
 
 /* ---------- Back to top ---------- */
 
-/* Round button (.round-button) fixed in the bottom corner. Filled also at rest, so the page under it does not show through */
+/* Round button (.round-button) fixed in the bottom corner */
 .to-top {
-  --round-fill: var(--color-surface);
-  --round-hover-fill: var(--color-surface-raised);
-
   position: fixed;
   inset-block-end: calc(var(--space-s) + env(safe-area-inset-bottom, 0px));
   inset-inline-end: calc(var(--space-s) + env(safe-area-inset-right, 0px));

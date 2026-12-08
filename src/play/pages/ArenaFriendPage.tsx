@@ -6,7 +6,6 @@ import { decksService } from '@/play/api/decks'
 import { Button, ButtonLink } from '@/shared/components/Button'
 import { Skeleton, SkeletonField } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
-import { Panel } from '@/shared/components/Panel'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { ArenaOpponentsSkeleton } from '../components/ArenaOpponentsSkeleton'
@@ -42,28 +41,33 @@ export function ArenaFriendPage() {
   const deck = validDecks.find((item) => item.id === chosenId) ?? validDecks[0]
   const loading = status === 'loading'
 
-  // Heading, texts and links are known at once: only the decks and the friends wait for the server
+  // Headings, texts and links are known at once: only the decks and the friends wait for the server. Each block on frosted glass over the Friend match image
   return (
-    <section aria-labelledby="friend-list" className="column gap-m">
-      <h2 id="friend-list" className="h3">
-        Choose a friend
-      </h2>
+    <div className="column gap-l">
+      <section aria-labelledby="friend-deck" className="glass glass-box column gap-s">
+        <h2 id="friend-deck" className="h3">
+          Choose your deck
+        </h2>
+        <Skeleton loading={loading} fallback={<SkeletonField label="Your deck" />}>
+          {data && (deck ? <DeckSelect label="Your deck" decks={validDecks} value={deck.id} onChange={setChosenId} /> : <NoValidDeck />)}
+        </Skeleton>
+      </section>
 
-      <Skeleton loading={loading} fallback={<SkeletonField label="Your deck" />}>
-        {data && (deck ? <DeckSelect label="Your deck" decks={validDecks} value={deck.id} onChange={setChosenId} /> : <NoValidDeck />)}
-      </Skeleton>
+      <section aria-labelledby="friend-list" className="glass glass-box column gap-m">
+        <h2 id="friend-list" className="h3">
+          Choose a friend
+        </h2>
 
-      <Skeleton loading={loading} label="Loading friends…" className="column gap-m" fallback={<ArenaOpponentsSkeleton action="Challenge" />}>
-        {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
-        {data &&
-          (data.friends.length === 0 ? (
-            <p>You have no friends yet.</p>
-          ) : (
-            <ul className="list-plain column gap-s">
-              {data.friends.map((friend) => (
-                <li key={friend.friendshipId}>
-                  <Panel as="div" tone="arena">
-                    <div className="column gap-s">
+        <Skeleton loading={loading} label="Loading friends…" className="column gap-m" fallback={<ArenaOpponentsSkeleton action="Challenge" />}>
+          {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
+          {data &&
+            (data.friends.length === 0 ? (
+              <p>You have no friends yet.</p>
+            ) : (
+              <ul className="list-rows">
+                {data.friends.map((friend) => (
+                  <li key={friend.friendshipId} className="column gap-s">
+                    <div className="entry-row">
                       <SummonerName username={friend.username} avatar={friend.avatar} heading="h3" detail={<TrophyCount trophies={friend.trophies} />} />
                       <Button
                         tone="arena"
@@ -73,20 +77,20 @@ export function ArenaFriendPage() {
                       >
                         {challenge.pending && challenged === friend.username ? 'Sending challenge…' : 'Challenge'}
                       </Button>
-                      {sentTo === friend.username && <output>Challenge sent. Waiting for {friend.username} to accept.</output>}
                     </div>
-                  </Panel>
-                </li>
-              ))}
-            </ul>
-          ))}
-      </Skeleton>
+                    {sentTo === friend.username && <output>Challenge sent. Waiting for {friend.username} to accept.</output>}
+                  </li>
+                ))}
+              </ul>
+            ))}
+        </Skeleton>
 
-      {challenge.errorMessage && <ErrorBox message={challenge.errorMessage} />}
+        {challenge.errorMessage && <ErrorBox message={challenge.errorMessage} />}
 
-      <ButtonLink to={paths.challenges} tone="arena">
-        Pending challenges
-      </ButtonLink>
-    </section>
+        <ButtonLink to={paths.challenges} tone="arena">
+          Pending challenges
+        </ButtonLink>
+      </section>
+    </div>
   )
 }

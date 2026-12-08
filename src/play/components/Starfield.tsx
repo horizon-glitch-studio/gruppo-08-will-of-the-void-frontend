@@ -52,7 +52,7 @@ function createStars(): Star[] {
 
 const stars = createStars()
 
-/** Background of the hub, of the area menus and of the account screens: stars and a faint nebula. Decorative, hidden from screen readers. */
+/** Background of the hub, of the area menus, of the Packs screen and of the account screens: stars and a faint nebula. Decorative, hidden from screen readers. */
 export function Starfield() {
   return (
     <div className={styles.sky} aria-hidden="true">

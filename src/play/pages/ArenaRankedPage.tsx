@@ -7,12 +7,12 @@ import { Button, ButtonLink } from '@/shared/components/Button'
 import { Skeleton, SkeletonField } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Modal } from '@/shared/components/Modal'
-import { Panel } from '@/shared/components/Panel'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { orbitName } from '@/shared/orbits'
 import { ArenaOpponentsSkeleton } from '../components/ArenaOpponentsSkeleton'
+import { RefreshOpponents } from '../components/RefreshOpponents'
 import { SummonerName } from '../components/SummonerName'
 import { TrophyCount } from '../components/TrophyCount'
 import { DeckSelect, NoValidDeck } from '../components/DeckSelect'
@@ -90,10 +90,10 @@ export function ArenaRankedPage() {
   if (status === 'error') return <ErrorBox message={errorMessage} onRetry={reload} />
   return renderMatch()
 
-  /** Battle record and shield: known from the current user, shown at once. */
+  /** Battle record and shield: known from the current user, shown at once, on frosted glass over the Ranked match image. */
   function renderStanding() {
     return (
-      <>
+      <div className="glass glass-box column gap-s">
         <BattleRecord stats={user.stats} standing={{ trophies: user.trophies, league: user.league }} title="Your battle record" />
 
         {/* The shield stays until the next Ranked attack: shown here with the time left, after the warning */}
@@ -103,7 +103,7 @@ export function ArenaRankedPage() {
             <span>Your shield is active for {hoursAndMinutes(shieldUntil, now)}. Attacking in Ranked ends it.</span>
           </p>
         )}
-      </>
+      </div>
     )
   }
 
@@ -112,20 +112,28 @@ export function ArenaRankedPage() {
     return (
       <div className="column gap-l">
         {renderStanding()}
-        <Skeleton
-          loading
-          fallback={
-            <div className={styles.decks}>
-              <SkeletonField label="Attacking deck" />
-              <SkeletonField label="Defense deck" />
-            </div>
-          }
-        />
-        <section aria-labelledby="ranked-opponents" className="column gap-m">
-          <h2 id="ranked-opponents" className="h3">
-            Choose an opponent
+        <section aria-labelledby="ranked-decks" className="glass glass-box column gap-s">
+          <h2 id="ranked-decks" className="h3">
+            Choose your decks
           </h2>
-          <Skeleton loading label="Loading opponents…" className="column gap-m" fallback={<ArenaOpponentsSkeleton action="Attack in Ranked" refresh />} />
+          <Skeleton
+            loading
+            fallback={
+              <div className={styles.decks}>
+                <SkeletonField label="Attacking deck" />
+                <SkeletonField label="Defense deck" />
+              </div>
+            }
+          />
+        </section>
+        <section aria-labelledby="ranked-opponents" className="glass glass-box column gap-m">
+          <div className="entry-row">
+            <h2 id="ranked-opponents" className="h3">
+              Choose an opponent
+            </h2>
+            <RefreshOpponents loading />
+          </div>
+          <Skeleton loading label="Loading opponents…" className="column gap-m" fallback={<ArenaOpponentsSkeleton action="Attack in Ranked" />} />
         </section>
       </div>
     )
@@ -140,16 +148,14 @@ export function ArenaRankedPage() {
 
     if (!data.list) {
       return (
-        <section aria-labelledby="ranked-unavailable" className="column gap-m" aria-busy={refreshing || undefined} data-refreshing={refreshing || undefined}>
+        <section aria-labelledby="ranked-unavailable" className="glass glass-box column gap-m" aria-busy={refreshing || undefined} data-refreshing={refreshing || undefined}>
           <h2 id="ranked-unavailable" className="h3">
             Ranked unavailable
           </h2>
-          <Panel as="div" tone="arena">
-            <div className="column gap-s">
-              <h3 className="h4">Your Ship needs a defense</h3>
-              <p>Set a valid defense deck before attacking or being attacked in Ranked. A departed Wanderer or traded copy can invalidate your defense.</p>
-            </div>
-          </Panel>
+          <div className="column gap-s">
+            <h3 className="h4">Your Ship needs a defense</h3>
+            <p>Set a valid defense deck before attacking or being attacked in Ranked. A departed Wanderer or traded copy can invalidate your defense.</p>
+          </div>
           <div className="column gap-s">
             <ButtonLink to={paths.decks} tone="arena">
               Fix or replace defense
@@ -173,24 +179,29 @@ export function ArenaRankedPage() {
         {renderStanding()}
 
         {/* Attacking and defense deck side by side when they fit. Changing the defense saves it at once */}
-        {deck && data.defense ? (
-          <div className={styles.decks}>
-            <DeckSelect label="Attacking deck" decks={validDecks} value={deck.id} onChange={setChosenId} />
-            <DeckSelect
-              label="Defense deck"
-              decks={validDecks}
-              value={(setDefense.pending || refreshing) && defenseChoice !== undefined ? defenseChoice : data.defense.id}
-              onChange={(deckId) => {
-                if (busy) return
-                setDefenseChoice(deckId)
-                void setDefense.run(deckId)
-              }}
-            />
-          </div>
-        ) : (
-          <NoValidDeck />
-        )}
-        {setDefense.errorMessage && <ErrorBox message={setDefense.errorMessage} />}
+        <section aria-labelledby="ranked-decks" className="glass glass-box column gap-s">
+          <h2 id="ranked-decks" className="h3">
+            Choose your decks
+          </h2>
+          {deck && data.defense ? (
+            <div className={styles.decks}>
+              <DeckSelect label="Attacking deck" decks={validDecks} value={deck.id} onChange={setChosenId} />
+              <DeckSelect
+                label="Defense deck"
+                decks={validDecks}
+                value={(setDefense.pending || refreshing) && defenseChoice !== undefined ? defenseChoice : data.defense.id}
+                onChange={(deckId) => {
+                  if (busy) return
+                  setDefenseChoice(deckId)
+                  void setDefense.run(deckId)
+                }}
+              />
+            </div>
+          ) : (
+            <NoValidDeck />
+          )}
+          {setDefense.errorMessage && <ErrorBox message={setDefense.errorMessage} />}
+        </section>
 
         {shieldUntil && (
           <Modal open={shielded && !shieldSeen} onClose={() => setShieldSeen(true)} title="Your shield is active">
@@ -209,57 +220,49 @@ export function ArenaRankedPage() {
           </Modal>
         )}
 
-        <section aria-labelledby="ranked-opponents" className="column gap-m">
-          <h2 id="ranked-opponents" className="h3">
-            Choose an opponent
-          </h2>
+        <section aria-labelledby="ranked-opponents" className="glass glass-box column gap-m">
+          <div className="entry-row">
+            <h2 id="ranked-opponents" className="h3">
+              Choose an opponent
+            </h2>
+            <RefreshOpponents pending={updatingOpponents} disabled={busy} secondsLeft={secondsLeft} errorMessage={refresh.errorMessage} onRefresh={() => void refresh.run()} />
+          </div>
 
           {errorMessage && <ErrorBox message={errorMessage} onRetry={reload} />}
 
-          <ul className="list-plain column gap-s" aria-busy={refreshing || undefined} data-refreshing={refreshing || undefined}>
+          <ul className="list-rows" aria-busy={refreshing || undefined} data-refreshing={refreshing || undefined}>
             {data.list.opponents.map((entry) => (
-              <li key={entry.opponent.id}>
-                <Panel as="div" tone="arena">
-                  <div className="column gap-s">
-                    <SummonerName
-                      username={entry.opponent.username}
-                      avatar={entry.avatar}
-                      heading="h3"
-                      detail={
-                        <>
-                          <TrophyCount trophies={entry.trophies} /> · {orbitName(entry.orbit)}
-                        </>
-                      }
-                    />
-                    <Button
-                      tone="arena"
-                      pending={attack.pendingArgs?.[0] === entry.opponent.id}
-                      disabled={!deck || busy || entry.attacked || closed.has(entry.opponent.id)}
-                      onClick={() => deck && void attack.run(entry.opponent.id, deck.id)}
-                    >
-                      {attack.pendingArgs?.[0] === entry.opponent.id ? 'Attacking…' : entry.attacked ? 'Already attacked' : 'Attack in Ranked'}
-                    </Button>
-                    {entry.battleId !== null && (
-                      <ButtonLink to={paths.battle(entry.battleId)} tone="arena">
-                        View last match
-                      </ButtonLink>
-                    )}
-                  </div>
-                </Panel>
+              <li key={entry.opponent.id} className="entry-row">
+                <SummonerName
+                  username={entry.opponent.username}
+                  avatar={entry.avatar}
+                  heading="h3"
+                  detail={
+                    <>
+                      <TrophyCount trophies={entry.trophies} /> · {orbitName(entry.orbit)}
+                    </>
+                  }
+                />
+                <div className="row gap-s">
+                  {entry.battleId !== null && (
+                    <ButtonLink to={paths.battle(entry.battleId)} tone="arena">
+                      View last match
+                    </ButtonLink>
+                  )}
+                  <Button
+                    tone="arena"
+                    pending={attack.pendingArgs?.[0] === entry.opponent.id}
+                    disabled={!deck || busy || entry.attacked || closed.has(entry.opponent.id)}
+                    onClick={() => deck && void attack.run(entry.opponent.id, deck.id)}
+                  >
+                    {attack.pendingArgs?.[0] === entry.opponent.id ? 'Attacking…' : entry.attacked ? 'Already attacked' : 'Attack in Ranked'}
+                  </Button>
+                </div>
               </li>
             ))}
           </ul>
 
           {attack.errorMessage && <ErrorBox message={attack.errorMessage} />}
-
-          <div className="column gap-s">
-            <Button tone="arena" pending={updatingOpponents} disabled={busy || secondsLeft > 0} onClick={() => void refresh.run()}>
-              {updatingOpponents ? 'The Void is searching…' : 'Refresh opponents'}
-            </Button>
-            {/* A paragraph, not an output: a live region would be read aloud every second */}
-            {secondsLeft > 0 && <p>Refresh available in {secondsLeft} seconds</p>}
-            {refresh.errorMessage && <ErrorBox message={refresh.errorMessage} />}
-          </div>
         </section>
       </div>
     )

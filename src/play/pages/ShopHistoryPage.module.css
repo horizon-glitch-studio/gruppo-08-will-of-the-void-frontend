@@ -1,4 +1,4 @@
-/* History: opened packs or Shard transactions (one tab at a time), in rows with the Shards on the right. */
+/* History: Shard transactions or opened packs (one tab at a time), in rows with the Shards on the right, on frosted glass over the image of the tab. */
 
 .page {
   padding-block-end: var(--space-l);
@@ -13,8 +13,13 @@
   display: flex;
   flex-direction: column;
   margin: 0;
-  padding: 0;
+  padding: 0 var(--space-s);
   list-style: none;
+}
+
+/* The glass box ends the list: no line under the last row */
+.row:last-child {
+  border-block-end: none;
 }
 
 .row {
@@ -62,12 +67,13 @@
 
 .empty {
   margin: 0;
-  padding-block: var(--space-m);
+  padding: var(--space-m) var(--space-s);
   color: var(--color-text-muted);
 }
 
 .note {
   margin: 0;
+  padding: var(--space-2xs) var(--space-s);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
   text-align: center;
