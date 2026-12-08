@@ -35,7 +35,7 @@
 }
 
 .button:disabled {
-  opacity: 0.5;
+  opacity: var(--opacity-disabled);
   cursor: not-allowed;
 }
 
@@ -70,18 +70,18 @@
 /* ---------- Round icon button (ring arrows, example pager, back to top, deck stepper) ---------- */
 
 /*
- * Default: muted border and no fill; on hover the border turns to the text color and the fill to the surface.
+ * Default: muted border and the surface as fill, so what is behind does not show through; on hover the border turns to the text color and the fill to the raised surface.
  * Colors can be set from outside: --round-color (border, then the same on hover), --round-fill (background), --round-hover-fill (background on hover).
  */
 .round-button {
   display: grid;
   place-items: center;
-  inline-size: 2.75rem;
+  inline-size: var(--target-min);
   aspect-ratio: 1;
   padding: 0;
   border: 1px solid var(--round-color, var(--color-text-muted));
   border-radius: var(--radius-full);
-  background: var(--round-fill, transparent);
+  background: var(--round-fill, var(--color-surface));
   color: var(--color-text);
   cursor: pointer;
   transition:
@@ -93,7 +93,7 @@
 @media (hover: hover) {
   .round-button:hover:not(:disabled) {
     border-color: var(--round-color, var(--color-text));
-    background: var(--round-hover-fill, var(--color-surface));
+    background: var(--round-hover-fill, var(--color-surface-raised));
   }
 }
 
@@ -104,7 +104,7 @@
 }
 
 .round-button:disabled {
-  opacity: 0.4;
+  opacity: var(--opacity-disabled);
   cursor: not-allowed;
 }
 
@@ -123,7 +123,7 @@
 }
 
 .icon-button:disabled {
-  opacity: 0.4;
+  opacity: var(--opacity-disabled);
   cursor: not-allowed;
 }
 

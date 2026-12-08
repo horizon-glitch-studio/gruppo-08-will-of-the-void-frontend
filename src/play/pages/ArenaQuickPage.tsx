@@ -5,16 +5,17 @@ import { decksService } from '@/play/api/decks'
 import { Button, ButtonLink } from '@/shared/components/Button'
 import { Skeleton, SkeletonField } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
-import { Panel } from '@/shared/components/Panel'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { orbitName } from '@/shared/orbits'
 import { ArenaOpponentsSkeleton } from '../components/ArenaOpponentsSkeleton'
+import { RefreshOpponents } from '../components/RefreshOpponents'
 import { SummonerName } from '../components/SummonerName'
 import { TrophyCount } from '../components/TrophyCount'
 import { DeckSelect, NoValidDeck } from '../components/DeckSelect'
 import { BattleRecord } from '../components/SummonerProfile'
+import { useAttackDeck } from '../hooks/useAttackDeck'
 import { useDeckParam } from '../hooks/useDeckParam'
 import { paths } from '../routes/paths'
 
@@ -23,6 +24,7 @@ export function ArenaQuickPage() {
   const navigate = useNavigate()
   const { user } = useCurrentUser()
   const [chosenId, setChosenId] = useDeckParam()
+  const attackDeck = useAttackDeck()
   const [sentTo, setSentTo] = useState<string>()
   // Opponents already challenged, or refused by the server (already attacked, 24 hour limit, challenge pending): their button stays off until the list changes
   const [closed, setClosed] = useState<ReadonlySet<number>>(new Set())
@@ -65,25 +67,61 @@ export function ArenaQuickPage() {
   )
 
   const validDecks = data?.decks.filter((item) => item.status === 'VALID') ?? []
-  const deck = validDecks.find((item) => item.id === chosenId) ?? validDecks[0]
+  const deck = attackDeck.pick(validDecks, chosenId)
   const loading = status === 'loading'
 
-  // The record, the headings and the texts are known at once: only the decks and the opponents wait for the server
+  const secondsLeft = data ? Math.max(0, Math.ceil((new Date(data.list.refreshAvailableAt).getTime() - now) / 1000)) : 0
+  const busy = attack.pending || refresh.pending || refreshing
+
+  // The record, the headings and the texts are known at once: only the decks and the opponents wait for the server. Each block on frosted glass over the Quick match image
   return (
     <div className="column gap-l">
-      <BattleRecord stats={user.stats} standing={{ trophies: user.trophies, league: user.league }} title="Your battle record" />
+      <div className="glass glass-box">
+        <BattleRecord stats={user.stats} standing={{ trophies: user.trophies, league: user.league }} title="Your battle record" />
+      </div>
 
-      <Skeleton loading={loading} fallback={<SkeletonField label="Your deck" />}>
-        {data && (deck ? <DeckSelect label="Your deck" decks={validDecks} value={deck.id} onChange={setChosenId} /> : <NoValidDeck />)}
-      </Skeleton>
-
-      <section aria-labelledby="quick-opponents" className="column gap-m">
-        <h2 id="quick-opponents" className="h3">
-          Choose an opponent
+      <section aria-labelledby="quick-deck" className="glass glass-box column gap-s">
+        <h2 id="quick-deck" className="h3">
+          Choose your deck
         </h2>
-        <p>Five random Summoners active within the last 7 days. This list stays the same on page reload.</p>
+        <Skeleton loading={loading} fallback={<SkeletonField label="Your deck" />}>
+          {data &&
+            (deck ? (
+              <DeckSelect
+                label="Your deck"
+                decks={validDecks}
+                value={deck.id}
+                onChange={(id) => {
+                  setChosenId(id)
+                  attackDeck.save(id)
+                }}
+              />
+            ) : (
+              <NoValidDeck />
+            ))}
+        </Skeleton>
+      </section>
 
-        <Skeleton loading={loading} label="Loading opponents…" className="column gap-m" fallback={<ArenaOpponentsSkeleton action="Play Quick" refresh />}>
+      <section aria-labelledby="quick-opponents" className="glass glass-box column gap-m">
+        <div className="entry-row">
+          <h2 id="quick-opponents" className="h3">
+            Choose an opponent
+          </h2>
+          {/* Not after a failed load: a refresh would replace a list the Summoner has not seen and start the wait */}
+          {(loading || data) && (
+            <RefreshOpponents
+              loading={loading}
+              pending={refresh.pending || refreshing}
+              disabled={busy}
+              secondsLeft={secondsLeft}
+              errorMessage={refresh.errorMessage}
+              onRefresh={() => void refresh.run()}
+            />
+          )}
+        </div>
+        <p>Five random Summoners active within the last 7 days.</p>
+
+        <Skeleton loading={loading} label="Loading opponents…" className="column gap-m" fallback={<ArenaOpponentsSkeleton action="Play Quick" />}>
           {errorMessage && <ErrorBox message={errorMessage} onRetry={reload} />}
           {data && renderOpponents(data.list)}
         </Skeleton>
@@ -92,26 +130,28 @@ export function ArenaQuickPage() {
   )
 
   function renderOpponents(list: OpponentList) {
-    const secondsLeft = Math.max(0, Math.ceil((new Date(list.refreshAvailableAt).getTime() - now) / 1000))
-    const busy = attack.pending || refresh.pending || refreshing
-
     return (
       <>
-        <ul className="list-plain column gap-s" aria-busy={refreshing || undefined} data-refreshing={refreshing || undefined}>
+        <ul className="list-rows" aria-busy={refreshing || undefined} data-refreshing={refreshing || undefined}>
           {list.opponents.map((entry) => (
-            <li key={entry.opponent.id}>
-              <Panel as="div" tone="arena">
-                <div className="column gap-s">
-                  <SummonerName
-                    username={entry.opponent.username}
-                    avatar={entry.avatar}
-                    heading="h3"
-                    detail={
-                      <>
-                        <TrophyCount trophies={entry.trophies} /> · {orbitName(entry.orbit)}
-                      </>
-                    }
-                  />
+            <li key={entry.opponent.id} className="column gap-s">
+              <div className="entry-row">
+                <SummonerName
+                  username={entry.opponent.username}
+                  avatar={entry.avatar}
+                  heading="h3"
+                  detail={
+                    <>
+                      <TrophyCount trophies={entry.trophies} /> · {orbitName(entry.orbit)}
+                    </>
+                  }
+                />
+                <div className="row gap-s">
+                  {entry.battleId !== null && (
+                    <ButtonLink to={paths.battle(entry.battleId)} tone="arena">
+                      View last match
+                    </ButtonLink>
+                  )}
                   <Button
                     tone="arena"
                     pending={attack.pendingArgs?.[0] === entry.opponent.id}
@@ -120,28 +160,14 @@ export function ArenaQuickPage() {
                   >
                     {attack.pendingArgs?.[0] === entry.opponent.id ? 'Attacking…' : entry.attacked ? 'Already attacked' : 'Play Quick'}
                   </Button>
-                  {sentTo === entry.opponent.username && <output>Challenge sent. Waiting for {entry.opponent.username} to accept.</output>}
-                  {entry.battleId !== null && (
-                    <ButtonLink to={paths.battle(entry.battleId)} tone="arena">
-                      View last match
-                    </ButtonLink>
-                  )}
                 </div>
-              </Panel>
+              </div>
+              {sentTo === entry.opponent.username && <output>Challenge sent. Waiting for {entry.opponent.username} to accept.</output>}
             </li>
           ))}
         </ul>
 
         {attack.errorMessage && <ErrorBox message={attack.errorMessage} />}
-
-        <div className="column gap-s">
-          <Button tone="arena" pending={refresh.pending || refreshing} disabled={busy || secondsLeft > 0} onClick={() => void refresh.run()}>
-            {refresh.pending || refreshing ? 'The Void is searching…' : 'Refresh opponents'}
-          </Button>
-          {/* A paragraph, not an output: a live region would be read aloud every second */}
-          {secondsLeft > 0 && <p>Refresh available in {secondsLeft} seconds</p>}
-          {refresh.errorMessage && <ErrorBox message={refresh.errorMessage} />}
-        </div>
       </>
     )
   }

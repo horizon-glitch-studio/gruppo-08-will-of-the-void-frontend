@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 import type { PlayerRole } from '@/shared/api/auth'
 import { ApiError, getSessionVersion, setSession, subscribeToSession } from '@/shared/api/client'
@@ -28,6 +28,8 @@ interface RequireAuthProps {
   requiredRole?: PlayerRole
   adminRedirectAfterLogin?: boolean
   loginHref?: (returnTo: string, roleDenied: boolean) => string
+  /** Screen shown when the session cannot be checked (server down, no connection), with the way to try again. Without it, an ErrorBox. */
+  errorScreen?: (message: string, retry: () => void) => ReactNode
 }
 
 /**
@@ -37,7 +39,7 @@ interface RequireAuthProps {
  * A tab left open checks again when it comes back into view, at most once a minute, without the session screen:
  * an expired session or a deleted account leads to the login, otherwise the player data (Shards, Trophies) is updated.
  */
-export function RequireAuth({ requiredRole, adminRedirectAfterLogin, loginHref }: RequireAuthProps) {
+export function RequireAuth({ requiredRole, adminRedirectAfterLogin, loginHref, errorScreen }: RequireAuthProps) {
   const session = useSyncExternalStore(subscribeToSession, getSessionVersion)
   const { pathname, search, hash, state } = useLocation()
   const [attempt, setAttempt] = useState(0)
@@ -94,9 +96,12 @@ export function RequireAuth({ requiredRole, adminRedirectAfterLogin, loginHref }
   if (session === null) return goToLogin()
   if (result?.session !== session || result.attempt !== attempt) return <LoadingStatus size="screen" label="Checking your session…" />
   if ('error' in result) {
+    const message = apiErrorMessage(result.error)
+    const retry = () => setAttempt((value) => value + 1)
+    if (errorScreen) return errorScreen(message, retry)
     return (
       <main>
-        <ErrorBox message={apiErrorMessage(result.error)} onRetry={() => setAttempt((value) => value + 1)} />
+        <ErrorBox message={message} onRetry={retry} />
       </main>
     )
   }

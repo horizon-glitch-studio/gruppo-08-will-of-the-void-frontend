@@ -43,5 +43,5 @@
 /* Two classes: over the width of the placeholder shapes (Loading.module.css) */
 .identity > .avatarSkeleton {
   flex: none;
-  inline-size: var(--avatar-size, 2.5rem);
+  inline-size: var(--avatar-size, var(--avatar-size-default));
 }

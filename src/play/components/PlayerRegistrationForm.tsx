@@ -56,7 +56,11 @@ export function PlayerRegistrationForm({ register, pending, errorMessage, fieldE
             <CheckCircleIcon size={20} weight="bold" aria-hidden="true" />
             Your account is created.
           </output>
-          <p className={`glass ${screenStyles.message}`}>Check your inbox for the verification email. You can log in now.</p>
+          {/* The welcome of the Void, then what to do next */}
+          <div className={`glass column gap-2xs ${screenStyles.message}`}>
+            <p>Welcome aboard, Summoner. You are my guest now.</p>
+            <p>Check your inbox for the verification email. You can log in now.</p>
+          </div>
           <ButtonLink className={screenStyles.submit} to={paths.login}>
             Return to log in
           </ButtonLink>
@@ -73,10 +77,22 @@ export function PlayerRegistrationForm({ register, pending, errorMessage, fieldE
             maxLength={20}
             pattern="[A-Za-z0-9_]+"
             required
+            hint="3 to 20 characters: letters, numbers and _."
             error={fieldErrors.username}
           />
           <Field name="email" label="Email" placeholder="name@example.com" type="email" autoComplete="email" maxLength={255} required error={fieldErrors.email} />
-          <Field name="password" label="Password" placeholder="Create a password" type="password" autoComplete="new-password" minLength={8} maxLength={72} required error={fieldErrors.password} />
+          <Field
+            name="password"
+            label="Password"
+            placeholder="Create a password"
+            type="password"
+            autoComplete="new-password"
+            minLength={8}
+            maxLength={72}
+            required
+            hint="8 to 72 characters."
+            error={fieldErrors.password}
+          />
           <Field
             name="passwordConfirmation"
             label="Confirm password"

@@ -67,37 +67,40 @@ export function ShopShardsPage() {
 
   return (
     <div className="column gap-m">
-      <p>
-        Your balance: <strong>{user.shardBalance.toLocaleString('en-US')} Shards</strong>
-      </p>
+      {/* Balance and ways to earn on frosted glass over the Shards image */}
+      <div className={`glass column gap-m ${styles.info}`}>
+        <p>
+          Your balance: <strong>{user.shardBalance.toLocaleString('en-US')} Shards</strong>
+        </p>
 
-      <section aria-labelledby="shards-earn" className="column gap-s">
-        <h2 id="shards-earn" className="h3">
-          Earn Shards by playing
-        </h2>
-        <p>You can't buy Shards yet. You get them here:</p>
-        <ul className={styles.sources}>
-          {sources.map((source) => (
-            <li key={source.title} className={styles.source}>
-              <p className={styles.head}>
-                <span className={styles.title}>{source.title}</span>
-                {economy && source.amount && <Shards value={source.amount(economy)} />}
-              </p>
-              <p className={styles.condition}>{source.condition(economy)}</p>
-              {source.orbits && economy && (
-                <ul className={styles.orbits}>
-                  {seasonRewards.map(([orbit, reward]) => (
-                    <li key={orbit} className={styles.head}>
-                      <span>{orbitName(orbit)}</span>
-                      <Shards value={reward(economy)} />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
+        <section aria-labelledby="shards-earn" className="column gap-s">
+          <h2 id="shards-earn" className="h3">
+            Earn Shards by playing
+          </h2>
+          <p>Nothing here is bought with real money. Shards are earned by playing.</p>
+          <ul className={styles.sources}>
+            {sources.map((source) => (
+              <li key={source.title} className={styles.source}>
+                <p className={styles.head}>
+                  <span className={styles.title}>{source.title}</span>
+                  {economy && source.amount && <Shards value={source.amount(economy)} />}
+                </p>
+                <p className={styles.condition}>{source.condition(economy)}</p>
+                {source.orbits && economy && (
+                  <ul className={styles.orbits}>
+                    {seasonRewards.map(([orbit, reward]) => (
+                      <li key={orbit} className={styles.head}>
+                        <span>{orbitName(orbit)}</span>
+                        <Shards value={reward(economy)} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
 
       <ButtonLink to={paths.shopHistory} tone="shop">
         See your Shard history

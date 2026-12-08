@@ -49,7 +49,7 @@ export function ArenaHistoryPage() {
 
   return (
     <div className="column gap-m">
-      <div className={styles.filters}>
+      <div className={`glass glass-box ${styles.filters}`}>
         <Field as="select" label="Mode" value={mode ?? ''} onChange={(event) => changeFilter('mode', event.target.value)}>
           <option value="">All modes</option>
           {MODES.map((key) => (
@@ -105,7 +105,7 @@ function BattleList({ mode, result }: { mode?: BattleMode; result?: Outcome }) {
         <Panel tone="arena">
           <div className="row gap-xs">
             <ClockCounterClockwiseIcon size={24} aria-hidden="true" />
-            <p>{mode || result ? 'No battles match these filters.' : 'Your completed battles will appear here.'}</p>
+            <p className="glass glass-box">{mode || result ? 'No battles match these filters.' : 'Your completed battles will appear here.'}</p>
           </div>
         </Panel>
       )

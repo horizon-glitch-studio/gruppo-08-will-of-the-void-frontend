@@ -1,23 +1,8 @@
-/* As tall as the space between the top bar and the screen bottom: the Arena takes what the other parts leave */
+/* As tall as the free height of the screen (.fill-height): the Arena takes what the other parts leave. The Arena image behind it comes from the route (PlatformLayout): text sits on frosted glass (.glass) */
 .viewer {
-  /* The Arena image behind the replay: text sits on frosted glass (.glass) */
-  --replay-background-opacity: 0.5;
-
   display: flex;
-  flex: 1;
   flex-direction: column;
   gap: var(--space-m);
-}
-
-/* The whole screen, under everything on the page (the title above the replay too), still while the page scrolls */
-.viewer::before {
-  content: '';
-  position: fixed;
-  z-index: -1;
-  inset: 0;
-  background: url('../../../assets/images/lore/lore-06-square-2048w.webp') center / cover no-repeat;
-  opacity: var(--replay-background-opacity);
-  pointer-events: none;
 }
 
 /* The Arena with the sentence of the step; from 76rem the event log panel beside them, when open */

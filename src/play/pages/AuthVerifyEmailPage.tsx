@@ -52,7 +52,7 @@ function VerifyEmailScreen({ token }: { token: string }) {
         <>
           <ErrorBox message={errorMessage ?? 'This verification link is incomplete. Request a new one to continue.'} />
           <ButtonLink ref={feedbackRef} className={styles.submit} to={paths.profile}>
-            Request a new link
+            Request new link
           </ButtonLink>
         </>
       ) : (

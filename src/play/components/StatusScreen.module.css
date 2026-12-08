@@ -1,0 +1,32 @@
+/* The box in the middle of the free height and width */
+.page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-s);
+  text-align: center;
+}
+
+.code,
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* Twice the size of the page headings */
+.code {
+  font-size: calc(var(--text-h1) * 2);
+}
+
+.title {
+  font-size: var(--text-h2);
+}

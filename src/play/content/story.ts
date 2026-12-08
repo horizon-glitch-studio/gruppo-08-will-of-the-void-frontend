@@ -5,20 +5,18 @@
 
 const urls = import.meta.glob<string>('@/assets/images/lore/*.webp', { eager: true, query: '?url', import: 'default' })
 
-/** The square crop of the image pipeline: the whole illustration. The story frame crops it with object-fit: cover. */
+/** The square crop of the image pipeline: the whole illustration. The story crops it to the screen with object-fit: cover. */
 const WIDTHS = [768, 1024, 1536, 2048]
 
 export interface StoryImage {
   srcSet: string
   /** Second smallest file, as fallback src. */
   src: string
-  width: number
-  height: number
 }
 
 function image(name: string): StoryImage {
   const url = (w: number) => urls[`/src/assets/images/lore/${name}-square-${w}w.webp`]
-  return { srcSet: WIDTHS.map((w) => `${url(w)} ${w}w`).join(', '), src: url(WIDTHS[1]), width: 2048, height: 2048 }
+  return { srcSet: WIDTHS.map((w) => `${url(w)} ${w}w`).join(', '), src: url(WIDTHS[1]) }
 }
 
 export interface StoryChapter {

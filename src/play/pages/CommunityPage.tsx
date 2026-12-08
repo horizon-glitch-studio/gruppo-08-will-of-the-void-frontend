@@ -8,6 +8,7 @@ import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { orbitName } from '@/shared/orbits'
 import { communityService } from '../api/community'
+import { AddFriendButton } from '../components/AddFriendButton'
 import { SummonerRow, SummonerRows, SummonerRowsSkeleton } from '../components/SummonerRow'
 import { TrophyCount } from '../components/TrophyCount'
 import { useUrlParams } from '../hooks/useUrlParams'
@@ -15,7 +16,7 @@ import { paths } from '../routes/paths'
 import styles from './CommunityPage.module.css'
 
 /**
- * Community screen: find a Summoner by name and open the profile, where a friend request can be sent; the way to the friends list.
+ * Community screen: find a Summoner by name, send a friend request from the result or open the profile; the way to the friends list.
  * The name searched stays in the URL (?name=), so the back link of the profile returns to the result.
  * The API finds only the exact name for now (G14): the results are that Summoner or none.
  */
@@ -61,7 +62,7 @@ function Results({ username }: { username: string }) {
   const { status, data, errorMessage, reload } = useApiQuery(load)
 
   return (
-    <Skeleton loading={status === 'loading'} label="Searching…" fallback={<SummonerRowsSkeleton count={1} />}>
+    <Skeleton loading={status === 'loading'} label="Searching…" fallback={<SummonerRowsSkeleton count={1} actions={['Add friend']} />}>
       {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
       {data &&
         (data.length === 0 ? (
@@ -79,6 +80,7 @@ function Results({ username }: { username: string }) {
                       {player.id === user.id && ' · You'}
                     </>
                   }
+                  actions={player.id !== user.id && <AddFriendButton username={player.username} />}
                 />
               </li>
             ))}

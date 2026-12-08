@@ -2,20 +2,21 @@ import { EyeIcon, EyeSlashIcon } from '@phosphor-icons/react'
 import { useId, useState, type ComponentPropsWithRef } from 'react'
 import styles from './Field.module.css'
 
-type FieldProps = { label: string; error?: string } & (
+type FieldProps = { label: string; hint?: string; error?: string } & (
   ({ as?: 'input' } & ComponentPropsWithRef<'input'>) | ({ as: 'select' } & ComponentPropsWithRef<'select'>) | ({ as: 'textarea' } & ComponentPropsWithRef<'textarea'>)
 )
 
-/** Renders a form control with its label and accessible validation feedback. */
-export function Field({ label, error, ...props }: FieldProps) {
+/** Renders a form control with its label, an optional hint (the rules of the value, shown before any error) and accessible validation feedback. */
+export function Field({ label, hint, error, ...props }: FieldProps) {
   const generatedId = useId()
   const [passwordVisible, setPasswordVisible] = useState(false)
   const id = props.id ?? generatedId
+  const hintId = hint ? `${id}-hint` : undefined
   const errorId = error ? `${id}-error` : undefined
   const accessibility = {
     id,
     'aria-invalid': error ? true : props['aria-invalid'],
-    'aria-describedby': [props['aria-describedby'], errorId].filter(Boolean).join(' ') || undefined,
+    'aria-describedby': [props['aria-describedby'], hintId, errorId].filter(Boolean).join(' ') || undefined,
   }
 
   let control
@@ -53,6 +54,11 @@ export function Field({ label, error, ...props }: FieldProps) {
     <div className="column gap-2xs">
       <label htmlFor={id}>{label}</label>
       {control}
+      {hint && (
+        <p className="field-hint" id={hintId}>
+          {hint}
+        </p>
+      )}
       {error && (
         <p className="field-error" id={errorId}>
           {error}

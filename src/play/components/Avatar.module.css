@@ -3,13 +3,13 @@
   display: grid;
   place-items: center;
   flex: none;
-  inline-size: var(--avatar-size, 2.5rem);
+  inline-size: var(--avatar-size, var(--avatar-size-default));
   aspect-ratio: 1;
   overflow: hidden;
   border-radius: var(--radius-full);
   background: linear-gradient(135deg, var(--color-accent), var(--color-accent-end));
   color: var(--color-text);
-  font-size: calc(var(--avatar-size, 2.5rem) * 0.45);
+  font-size: calc(var(--avatar-size, var(--avatar-size-default)) * 0.45);
   font-weight: var(--weight-bold);
   line-height: 1;
 }

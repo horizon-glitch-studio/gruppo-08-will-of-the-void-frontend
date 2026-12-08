@@ -1,17 +1,18 @@
 import { ArrowLeftIcon, ArrowRightIcon, CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react'
-import { useEffect } from 'react'
+import { useCallback, useEffect } from 'react'
+import { preload } from 'react-dom'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { ButtonLink } from '@/shared/components/Button'
 import { Panel } from '@/shared/components/Panel'
-import { story } from '../content/story'
+import { story, type StoryChapter } from '../content/story'
 import { paths } from '../routes/paths'
 import styles from './StoryPage.module.css'
 
 /*
- * The image box takes the shape of the free space, from 3:4 to 4:3 (StoryPage.module.css), and crops the square image with object-fit: cover.
- * The file must cover the long side of the box: at most 4/3 of the window width or height, and of --_image-max (60rem).
+ * The image box goes from 3:4 to 4:3 in the space under the top bar (StoryPage.module.css), and crops the square file with object-fit: cover.
+ * The file must cover the long side of the box: the width (at most 4/3 of the free height) or the height (at most 4/3 of the width). 5.25rem: the top bar
  */
-const sizes = 'min(133vw, 133vh, 80rem)'
+const sizes = 'max(min(100vw, (100vh - 5.25rem) * 4 / 3), min(100vh - 5.25rem, 100vw * 4 / 3))'
 
 /*
  * Chapters replace each other in the browser history: Back leaves the story at once instead of going through nine pages.
@@ -40,27 +41,36 @@ export function StoryPage() {
     return () => window.removeEventListener('keydown', onKey)
   }, [navigate, next, previous, valid])
 
+  // Height of the text box, for the image on low screens (StoryPage.module.css). The same in every chapter: it changes only with the window and the text size
+  const measureBox = useCallback((box: HTMLElement | null) => {
+    if (!box) return
+    const observer = new ResizeObserver(() => box.parentElement?.style.setProperty('--_box', `${box.offsetHeight}px`))
+    observer.observe(box)
+    return () => observer.disconnect()
+  }, [])
+
   if (!chapter) return <Navigate to={paths.story(1)} replace />
 
   const last = number === story.length
 
+  // The images of the chapters before and after load in advance, so a chapter changes at once
+  for (const near of [story[number - 2], story[number]]) {
+    if (near) preload(near.image.src, { as: 'image', imageSrcSet: near.image.srcSet, imageSizes: sizes, fetchPriority: 'low' })
+  }
+
   const body = (
     <div className={styles.body}>
-      {/* Read aloud when the chapter changes */}
-      <div aria-live="polite" className={styles.words}>
-        {chapter.voice ? (
-          <blockquote className={styles.quote}>
-            <span className={styles.mark} data-side="open" aria-hidden="true">
-              «
-            </span>
-            <p>{chapter.text}</p>
-            <span className={styles.mark} data-side="close" aria-hidden="true">
-              »
-            </span>
-          </blockquote>
-        ) : (
-          <p>{chapter.text}</p>
-        )}
+      {/*
+       * Every chapter's text in the same cell, hidden: the box keeps the height of the longest one, so the text box and the arrows never move.
+       * The current text is in the same cell, and read aloud when the chapter changes
+       */}
+      <div className={styles.words}>
+        {story.map((item, index) => (
+          <ChapterText key={index} chapter={item} sizer />
+        ))}
+        <div aria-live="polite" className={styles.current}>
+          <ChapterText chapter={chapter} />
+        </div>
       </div>
 
       <nav className={styles.pager} aria-label="Story">
@@ -92,41 +102,59 @@ export function StoryPage() {
   )
 
   return (
-    <article className={styles.story} aria-label={`Chapter ${number} of ${story.length}`}>
-      {/* Above the image, never over it: the way back and the way past the story */}
+    <article className={`fill-height ${styles.story}`} aria-label={`Chapter ${number} of ${story.length}`}>
+      {/* The picture sets the scene behind the page; the text tells the story */}
+      <div className={styles.scene}>
+        <img className={styles.image} src={chapter.image.src} srcSet={chapter.image.srcSet} sizes={sizes} alt="" decoding="async" />
+      </div>
+
+      {/* The way back and the way past the story, as the back link of the other screens */}
       <div className={styles.links}>
-        <Link to={paths.hub} className={styles.link}>
+        <Link to={paths.hub} className="glass glass-pill pill-link">
           <ArrowLeftIcon size={16} weight="bold" aria-hidden="true" />
           Hub
         </Link>
         {!last && (
-          <Link to={paths.tutorial} className={styles.link}>
+          <Link to={paths.tutorial} className="glass glass-pill pill-link">
             Skip
             <ArrowRightIcon size={16} weight="bold" aria-hidden="true" />
           </Link>
         )}
       </div>
 
-      {/* A size container: on wide screens the image column is as wide as the image, so no gap opens beside it */}
-      <div className={styles.stageBox}>
-        <div className={styles.stage}>
-          <div className={styles.media}>
-            <div className={styles.frame}>
-              {/* The text tells the story; the picture only sets the scene */}
-              <img className={styles.image} src={chapter.image.src} srcSet={chapter.image.srcSet} sizes={sizes} width={chapter.image.width} height={chapter.image.height} alt="" decoding="async" />
-            </div>
-          </div>
-
-          {/* Under the image, or beside it on wide screens. Plain text; only the voice of the Void gets a frame, so it stands out */}
-          {chapter.voice ? (
-            <Panel tone="void" className={styles.text}>
-              {body}
-            </Panel>
-          ) : (
-            <div className={`${styles.text} ${styles.plain}`}>{body}</div>
-          )}
+      {/* At the bottom of the screen, on glass. Only the voice of the Void gets a frame, so it stands out */}
+      {chapter.voice ? (
+        <Panel tone="void" className={styles.text} ref={measureBox}>
+          {body}
+        </Panel>
+      ) : (
+        <div className={`glass glass-box ${styles.text}`} ref={measureBox}>
+          {body}
         </div>
-      </div>
+      )}
     </article>
+  )
+}
+
+/** The text of a chapter: plain, or a quote when the Void speaks. sizer: a copy that only gives its height to the text box, hidden and not read. */
+function ChapterText({ chapter, sizer = false }: { chapter: StoryChapter; sizer?: boolean }) {
+  const className = sizer ? styles.sizer : undefined
+  if (!chapter.voice) {
+    return (
+      <p className={className} aria-hidden={sizer || undefined}>
+        {chapter.text}
+      </p>
+    )
+  }
+  return (
+    <blockquote className={sizer ? `${styles.quote} ${styles.sizer}` : styles.quote} aria-hidden={sizer || undefined}>
+      <span className={styles.mark} data-side="open" aria-hidden="true">
+        «
+      </span>
+      <p>{chapter.text}</p>
+      <span className={styles.mark} data-side="close" aria-hidden="true">
+        »
+      </span>
+    </blockquote>
   )
 }

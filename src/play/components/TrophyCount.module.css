@@ -1,11 +1,14 @@
-/* Icon and number stay together on one line, the icon as large as the text around it */
+/*
+ * Icon and number stay together on one line, the icon as large as the text around it.
+ * Inline, not inline-flex: an inline-flex box takes its baseline from the icon, so the text sat a little higher than the text beside it.
+ * The icon drops below the baseline by about its descender (estimated), so it looks centered on the letters.
+ */
 .count {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3xs);
   white-space: nowrap;
 }
 
 .count > svg {
-  flex: none;
+  display: inline-block;
+  margin-inline-end: var(--space-3xs);
+  vertical-align: -0.125em;
 }

@@ -46,7 +46,7 @@
 }
 
 :where(input, select, textarea, button):disabled {
-  opacity: 0.5;
+  opacity: var(--opacity-disabled);
   cursor: not-allowed;
 }
 
@@ -80,8 +80,8 @@
 /* ---------- Switch: <input type="checkbox" role="switch">, round track and thumb ---------- */
 
 :where(input[type='checkbox'][role='switch']) {
-  --_width: 2.75rem;
-  --_height: 1.5rem;
+  --_width: var(--switch-width);
+  --_height: var(--switch-height);
   --_gap: 3px;
   --_thumb: calc(var(--_height) - 2 * var(--border-width-field) - 2 * var(--_gap));
 
@@ -219,7 +219,7 @@
 }
 
 :where(input[type='range']):disabled {
-  opacity: 0.4;
+  opacity: var(--opacity-disabled);
   cursor: not-allowed;
 }
 
@@ -231,6 +231,12 @@
 }
 
 /* ---------- Field messages ---------- */
+
+/* Rules of a field, under it before any error: <p class="field-hint" id="…">, linked from the field with aria-describedby */
+.field-hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
 
 /* Error under a field: <p class="field-error" id="…">, linked from the field with aria-describedby. 7:1 on the background */
 .field-error {

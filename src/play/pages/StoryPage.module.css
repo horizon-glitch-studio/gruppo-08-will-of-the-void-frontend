@@ -1,14 +1,59 @@
 /*
- * Story chapter: links above, then the image and the text, never one over the other.
- * The text takes the space it needs; the image takes the rest, in a box shaped like that space, from 3:4 to 4:3: as big as possible, never stretched, nothing scrolls.
- * A longer text makes the image a little smaller: reading comes first.
+ * Story chapter: the image under the top bar, Hub and Skip at the top, the text and the arrows on glass at the bottom.
+ * The text box is as tall as the longest chapter (every text sits in the same cell, hidden): going through the chapters, nothing moves.
  */
 .story {
-  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
-  min-height: 0;
+  gap: var(--space-s);
+}
+
+/*
+ * Under the top bar, down to the screen bottom: a size container, so the image can fit both its width and its height.
+ * Fixed, so it stays still; under the content (z-index), so the text box sits over its bottom
+ */
+.scene {
+  container-type: size;
+  position: fixed;
+  z-index: -1;
+  inset: var(--header-height) 0 0;
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  pointer-events: none;
+}
+
+/*
+ * The illustrations are made for a crop from 3:4 to 4:3: the image takes the free space within that range, at the top, centered.
+ * Its edges fade into the page as much as the space left beside them (at most 10% of the image): an edge that reaches the screen does not fade.
+ * The top edge always meets the top bar: it always fades, by the maximum
+ */
+.image {
+  --_width: min(100cqw, 100cqh * 4 / 3);
+  --_height: min(100cqh, 100cqw * 4 / 3);
+  --_side: min(10%, (100cqw - var(--_width)) / 2);
+  --_bottom: min(10%, 100cqh - var(--_height));
+
+  inline-size: var(--_width);
+  block-size: var(--_height);
+  object-fit: cover;
+  mask-image:
+    linear-gradient(to right, transparent, black var(--_side), black calc(100% - var(--_side)), transparent), linear-gradient(transparent, black 10%, black calc(100% - var(--_bottom)), transparent);
+  mask-composite: intersect;
+}
+
+/*
+ * Low screens (phones held sideways, small phones): the text box would cover the middle of the image.
+ * The image ends halfway down the text box (--_box: its height, set by StoryPage), so its middle stays in view, and its bottom edge always fades
+ */
+@media (max-height: 47.99rem) {
+  .scene {
+    inset-block-end: calc(var(--_box, 0px) / 2);
+  }
+
+  .image {
+    --_bottom: 10%;
+  }
 }
 
 .links {
@@ -17,80 +62,11 @@
   gap: var(--space-s);
 }
 
-/* Same look as the back link of the other screens */
-.link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3xs);
-  font-weight: var(--weight-semibold);
-}
-
-/* Takes the height left under the links; its size tells the wide layout how big the image can be */
-.stageBox {
-  flex: 1;
-  min-height: 10rem;
-  container-type: size;
-}
-
-.stage {
-  /* The image never grows wider than --_image-max. Wide screens: the text column keeps at least --_text */
-  --_text: 20rem;
-  --_image-max: 60rem;
-
-  block-size: 100%;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  gap: var(--space-s);
-}
-
-/* The space left by the text: a size container, so the image box can fit both its width and its height */
-.media {
-  container-type: size;
-  display: grid;
-  place-items: center;
-}
-
-.frame {
-  inline-size: min(100cqw, 100cqh * 4 / 3, var(--_image-max));
-  block-size: min(100cqh, 100cqw * 4 / 3, var(--_image-max) * 4 / 3);
-  overflow: hidden;
-}
-
-/* Phones: the image goes edge to edge, out of the page side padding */
-@media (max-width: 39.99rem) {
-  .stage {
-    margin-inline: calc(-1 * var(--space-s));
-  }
-
-  /* The framed text keeps the page side padding: full width minus the margins, not 100% plus them */
-  [data-tone='void'].text {
-    justify-self: stretch;
-    inline-size: auto;
-    margin-inline: var(--space-s);
-  }
-}
-
-.image {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-}
-
+/* At the bottom of the screen, centered, a little narrower than a line of running text (50ch, tested by eye) */
 .text {
-  justify-self: center;
-  inline-size: min(100%, var(--measure));
-  min-inline-size: 0;
-}
-
-.plain {
-  padding-inline: var(--space-s);
-}
-
-@media (min-width: 40rem) {
-  .plain {
-    padding-inline: 0;
-  }
+  align-self: center;
+  inline-size: min(100%, 50ch);
+  margin-block-start: auto;
 }
 
 .body {
@@ -99,8 +75,23 @@
   gap: var(--space-s);
 }
 
+/* All the texts in one cell: the cell takes the height of the longest */
 .words {
+  display: grid;
   font-size: var(--text-lg);
+}
+
+.words > * {
+  grid-area: 1 / 1;
+}
+
+.sizer {
+  visibility: hidden;
+}
+
+/* A shorter text sits in the middle of the space of the longest */
+.current {
+  align-self: center;
 }
 
 @media (min-width: 40rem) and (min-height: 40rem) {
@@ -109,7 +100,7 @@
   }
 }
 
-/* Previous, counter, next (or I'm ready on the last chapter) spread across the text block */
+/* Previous, counter, next (or I'm ready on the last chapter) spread across the text box */
 .pager {
   display: flex;
   align-items: center;
@@ -121,7 +112,7 @@
 .step {
   display: grid;
   place-items: center;
-  inline-size: 2.75rem;
+  inline-size: var(--target-min);
   aspect-ratio: 1;
   color: var(--color-link);
 }
@@ -135,29 +126,6 @@
 .counter {
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
-}
-
-/*
- * Wide window (5:4 or wider): image on the left, text on the right, side by side.
- * The text column keeps --_text; the image column is exactly as wide as the image: the width left by the text,
- * at most 4:3 of the height and --_image-max. A wider column would leave empty space between image and text.
- */
-@media (min-aspect-ratio: 5/4) {
-  .stage {
-    grid-template-rows: none;
-    grid-template-columns: min(var(--_image-max), 100cqh * 4 / 3, 100cqw - var(--_text) - var(--space-l)) var(--_text);
-    justify-content: center;
-    align-items: center;
-    gap: var(--space-l);
-  }
-
-  .media {
-    block-size: 100%;
-  }
-
-  .text {
-    inline-size: auto;
-  }
 }
 
 /* The voice of the Void (chapter 6) is a Panel with the void tone (src/styles/components/panel.css) */
@@ -181,8 +149,8 @@
   align-self: end;
 }
 
-/* Very low screens (phones held sideways): smaller text, so the longest chapter fits beside the image */
-@media (max-height: 25rem) {
+/* Very low screens (phones held sideways): smaller text, so more of the image shows above it */
+@media (max-height: 27.99rem) {
   .words {
     font-size: var(--text-base);
   }

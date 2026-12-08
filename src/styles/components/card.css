@@ -33,7 +33,7 @@
   --_notch-x-in: calc(var(--_notch-x) - var(--_bw) * 1.414);
 
   /* Frosted glass: the art shows through. Opaque with the reduced transparency setting (below) */
-  --_glass: hsl(250deg 60% 6% / 0.72);
+  --_glass: var(--color-glass);
   --_blur: blur(1.25cqi);
 
   position: relative;
@@ -538,7 +538,7 @@
 /* No backdrop blur in the browser: a more opaque glass */
 @supports not (backdrop-filter: blur(1px)) {
   .game-card-face {
-    --_glass: hsl(250deg 60% 6% / 0.9);
+    --_glass: var(--color-glass-opaque);
   }
 }
 

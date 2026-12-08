@@ -1,3 +1,17 @@
+/* Frosted glass box (.glass), plain inside another glass box or a panel. The retry button under the message, at its own width */
+.box {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  align-self: start;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-s);
+}
+
+:global(:is(.glass, .panel)) .box {
+  padding: 0;
+}
+
 /* The message in the feedback color for errors: 7:1 on the background, as the field errors (forms.css) */
 .message {
   color: var(--color-danger);

@@ -6,15 +6,20 @@
 
 .intro {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   justify-content: center;
-  gap: var(--space-s);
   text-align: center;
 }
 
+/* On frosted glass over the Packs image, as the sentence of the replay */
 .lead {
+  padding: var(--space-2xs) var(--space-s);
   margin: 0;
+  text-wrap: balance;
+}
+
+/* The rarity line before the last card turns: its space is kept, so the cards do not move when it appears */
+.waiting {
+  visibility: hidden;
 }
 
 /* Columns of 12rem, centered: a pack of five stays on one row in the middle of the page. Two columns on a phone */

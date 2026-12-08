@@ -38,3 +38,13 @@
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
+
+/* Deck of a received challenge, between the Summoner and the actions: shares the free space with the Summoner (.entry-row), never narrower than a deck name needs (estimated) */
+.deck {
+  flex: 999 1 12rem;
+}
+
+/* Received challenge: the Summoner and the actions line up with the deck select, not with its label above it */
+:global(.entry-row).answer {
+  align-items: end;
+}

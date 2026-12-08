@@ -63,7 +63,7 @@
 
 .section > summary {
   padding: var(--space-xs) var(--space-s);
-  min-block-size: 2.75rem;
+  min-block-size: var(--target-min);
   font-size: var(--text-h4);
   font-weight: var(--weight-bold);
   cursor: pointer;
@@ -92,7 +92,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
-  min-block-size: 2.75rem;
+  min-block-size: var(--target-min);
 }
 
 .summaryTitle {

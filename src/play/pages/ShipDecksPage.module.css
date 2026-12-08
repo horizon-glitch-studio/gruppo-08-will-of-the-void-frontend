@@ -60,7 +60,7 @@
  * --_cover-out: how far the frame is from the content on the left (the cut and the padding, less the border). The text starts --space-s after the cover.
  */
 .deck {
-  --_cover-width: clamp(3rem, 25cqi, 7rem);
+  --_cover-width: clamp(var(--thumb-size), 25cqi, 7rem);
   --_cover-out: calc(var(--_cut) + var(--_padding) - var(--_border));
 }
 

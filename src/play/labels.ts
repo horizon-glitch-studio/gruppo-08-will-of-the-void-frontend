@@ -27,6 +27,8 @@ const GUARANTEE: Record<string, string> = { CHAMPION: 'Champion or higher', ELEC
 const BATTLE_MODE: Record<string, string> = { RANKED: 'Ranked', QUICK: 'Quick', FRIEND: 'Friend' }
 
 const BATTLE_OUTCOME: Record<string, string> = { WIN: 'Victory', LOSS: 'Defeat', DRAW: 'Draw' }
+// The same outcome in the voice of the Void
+const BATTLE_VERDICT: Record<string, string> = { WIN: 'You won. Well done, Summoner.', LOSS: "You lost. Try again: I'm still hungry.", DRAW: 'The fight was even. A draw has its taste, too.' }
 
 const BATTLE_END_REASON: Record<string, string> = { ENERGY_THRESHOLD: 'Energy threshold', DECK_EXHAUSTED: 'Deck exhaustion' }
 
@@ -38,7 +40,8 @@ const NOTIFICATION: Record<string, string> = {
   TRADE_CANCELLED: 'A trade offer to you was cancelled.',
   TRADE_EXPIRED: 'A trade offer expired.',
   TRADE_FAILED: 'A trade failed: some cards were no longer owned.',
-  WANDERER_DEPARTED: 'A Wanderer left your collection.',
+  // In the voice of the Wanderer
+  WANDERER_DEPARTED: 'I have left your Ship. You will find me in your memory archive.',
   DECK_INVALID: 'One of your decks is no longer valid.',
   INVITE_BONUS: 'A Summoner you invited earned you the invite bonus.',
   COMEBACK_BONUS: 'Welcome back: you received the comeback bonus.',
@@ -91,6 +94,11 @@ export function battleModeLabel(mode: string) {
 /** Readable battle outcome from the current Summoner's perspective (WIN, LOSS, DRAW: see battleOutcome in content/battles.ts). */
 export function battleOutcomeLabel(outcome: string) {
   return lookup(BATTLE_OUTCOME, outcome)
+}
+
+/** The outcome in the voice of the Void, for the battle result and the end of the replay. */
+export function battleVerdictLabel(outcome: string) {
+  return lookup(BATTLE_VERDICT, outcome)
 }
 
 /** Readable reason why a battle ended. */

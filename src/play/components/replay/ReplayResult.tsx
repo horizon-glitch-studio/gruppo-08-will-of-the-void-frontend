@@ -1,5 +1,5 @@
 import { ButtonLink } from '@/shared/components/Button'
-import { battleEndReasonLabel } from '../../labels'
+import { battleEndReasonLabel, battleVerdictLabel } from '../../labels'
 import { paths } from '../../routes/paths'
 import { BattleSummoners } from '../BattleSummoners'
 import styles from './ReplayResult.module.css'
@@ -17,19 +17,17 @@ interface ReplayResultProps {
   battleId: string
 }
 
-const TITLES = { WIN: 'Victory', LOSS: 'Defeat', DRAW: 'Draw' } as const
-
 /** Result in the middle of the Arena when the replay reaches the end: outcome, why the battle ended, the two Summoners with their final Energy as on the battle result, link back to it. */
 export function ReplayResult({ outcome, endReason, threshold, you, opponent, battleId }: ReplayResultProps) {
   return (
     <section aria-label="Result" className={`glass ${styles.result}`}>
       <h2 className={styles.outcome} data-outcome={outcome}>
-        {TITLES[outcome]}
+        {battleVerdictLabel(outcome)}
       </h2>
       <p className={styles.reason}>{battleEndReasonLabel(endReason)}</p>
       <BattleSummoners you={you} opponent={opponent} threshold={threshold} compact />
-      <ButtonLink to={paths.battle(battleId)} variant="primary" tone="arena">
-        Back to the result
+      <ButtonLink to={paths.battle(battleId)} variant="primary" tone="arena" className={styles.back}>
+        Back to result
       </ButtonLink>
     </section>
   )

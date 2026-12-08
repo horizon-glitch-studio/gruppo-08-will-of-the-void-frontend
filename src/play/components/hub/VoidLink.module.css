@@ -41,7 +41,7 @@
 }
 
 .void:focus-visible {
-  outline-offset: 8px;
+  outline-offset: var(--outline-offset-wide);
 }
 
 .text {

@@ -1,7 +1,23 @@
+/* A frosted glass pill (.glass), centered under the list: arrows on the sides, the page number between them */
 .pagination {
   display: flex;
-  flex-wrap: wrap;
+  align-self: center;
   align-items: center;
-  justify-content: center;
   gap: var(--space-s);
+  padding: var(--space-3xs);
+  border-radius: var(--radius-full);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Arrow borders in the color of the area */
+.pagination[data-tone='arena'] {
+  --round-color: var(--color-arena);
+}
+
+.pagination[data-tone='ship'] {
+  --round-color: var(--color-ship);
+}
+
+.pagination[data-tone='shop'] {
+  --round-color: var(--color-shop);
 }
