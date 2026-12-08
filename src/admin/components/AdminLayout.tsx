@@ -70,7 +70,7 @@ export function AdminLayout() {
       </a>
       <div className={styles.topBar}>
         <Panel as="header" className={styles.top}>
-          <div className={`container ${styles.topContent}`}>
+          <div className={styles.topContent}>
             {!desktop && (
               <IconButton className={styles.menuButton} label="Backoffice menu" popoverTarget={menuId}>
                 <ListIcon size={28} weight="bold" />

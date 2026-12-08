@@ -9,6 +9,7 @@ import { Button, ButtonLink } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { FactionIcon } from '@/shared/components/FactionIcon'
 import { Field } from '@/shared/components/Field'
+import { LoadingStatus } from '@/shared/components/Loading'
 import { Panel } from '@/shared/components/Panel'
 import { formatDate } from '@/shared/dates'
 import { factionKey } from '@/shared/factions'
@@ -64,7 +65,7 @@ export function CardsPage() {
           New card
         </ButtonLink>
       </AdminPageHeader>
-      <Panel as="section" aria-label="Catalog filters" tone="ship" className={styles.filters}>
+      <Panel as="section" aria-label="Catalog filters" tone="ship">
         <div className="column gap-xs">
           <form className={styles.search} onSubmit={submitSearch}>
             <Field key={search} name="search" label="Card name" type="search" defaultValue={search} />
@@ -105,7 +106,7 @@ export function CardsPage() {
           </div>
         </div>
       </Panel>
-      {query.status === 'loading' && <output className="pulse">Loading cards…</output>}
+      {query.status === 'loading' && <LoadingStatus label="Loading cards…" />}
       {query.errorMessage && <ErrorBox message={query.errorMessage} onRetry={query.reload} />}
       {query.data && (
         <div className="column gap-s" aria-busy={query.refreshing}>
@@ -200,7 +201,7 @@ function CurrentBalance({ factionId }: { factionId: number }) {
 
   return (
     <>
-      {status === 'loading' && <output>Loading faction balance…</output>}
+      {status === 'loading' && <LoadingStatus label="Loading faction balance…" />}
       {errorMessage && <ErrorBox message={errorMessage} onRetry={reload} />}
       {data && <FactionBalancePanel balance={data} heading={`${data.faction.name} balance`} />}
     </>

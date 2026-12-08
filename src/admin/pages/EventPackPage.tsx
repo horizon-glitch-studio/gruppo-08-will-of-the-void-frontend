@@ -1,7 +1,6 @@
 import { ArrowLeftIcon } from '@phosphor-icons/react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
-import { PackOdds } from '@/play/components/PackOdds'
 import { UnsavedChangesModal } from '@/play/components/UnsavedChangesModal'
 import { useUnsavedChanges } from '@/play/hooks/useUnsavedChanges'
 import { deviceClockBehind } from '@/shared/api/error-message'
@@ -17,6 +16,7 @@ import { useFormErrorFocus } from '@/shared/hooks/useFormErrorFocus'
 import { adminEventsService, type EventPack, type EventPackInput } from '../api/events'
 import { AdminPageHeader } from '../components/AdminPageHeader'
 import { EventPackSummary } from '../components/EventPackSummary'
+import { PackOddsDetails } from '../components/PackOddsDetails'
 import styles from '../components/EventPacks.module.css'
 import { EventWandererFields } from '../components/EventWandererFields'
 import shopStyles from './ShopAdminPages.module.css'
@@ -242,12 +242,7 @@ function EventDetails({ event }: { event: EventPack }) {
             ))}
           </ul>
         </div>
-        {event.slots.length > 0 && (
-          <details className={styles.odds}>
-            <summary>Drop rates</summary>
-            <PackOdds pack={event} />
-          </details>
-        )}
+        {event.slots.length > 0 && <PackOddsDetails pack={event} summary="Drop rates" />}
       </div>
     </Panel>
   )
