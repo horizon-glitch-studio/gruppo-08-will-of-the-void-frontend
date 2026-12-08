@@ -1,13 +1,10 @@
 import { formatDateTime } from '@/shared/dates'
-import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import type { EventPack } from '../api/events'
 import { eventStatuses } from '../event-status'
 import styles from './EventPacks.module.css'
 
 /** Status, schedule and sales of an event pack. */
 export function EventPackSummary({ event }: { event: EventPack }) {
-  const { user } = useCurrentUser()
-
   return (
     <div className="column gap-xs">
       <p className={styles.status} data-status={event.status}>
@@ -15,15 +12,15 @@ export function EventPackSummary({ event }: { event: EventPack }) {
       </p>
       <dl className={styles.facts}>
         <div>
-          <dt>Starts</dt>
+          <dt>Starts (UTC)</dt>
           <dd>
-            <time dateTime={event.availableFrom}>{formatDateTime(event.availableFrom, user.timezone)}</time>
+            <time dateTime={event.availableFrom}>{formatDateTime(event.availableFrom, 'UTC')}</time>
           </dd>
         </div>
         <div>
-          <dt>Ends</dt>
+          <dt>Ends (UTC)</dt>
           <dd>
-            <time dateTime={event.availableUntil}>{formatDateTime(event.availableUntil, user.timezone)}</time>
+            <time dateTime={event.availableUntil}>{formatDateTime(event.availableUntil, 'UTC')}</time>
           </dd>
         </div>
         <div>

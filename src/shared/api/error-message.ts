@@ -54,6 +54,10 @@ const messages: Record<string, string> = {
   CARD_FIELD_LOCKED: 'Faction and rarity are fixed after creation.',
   CARD_UNBALANCED: 'This change would make the faction less balanced.',
   CARD_IN_USE: 'This card is still needed by the starter deck or a pack.',
+  EVENT_PACK_NOT_FOUND: 'This event pack could not be found.',
+  EVENT_OVERLAP: 'This schedule overlaps another event. Choose a different window.',
+  EVENT_ALREADY_STARTED: 'This event has already started. Reload to see the available actions.',
+  EVENT_ENDED: 'This event has already ended. Reload to see its current status.',
 }
 
 const cardUseReasons: Record<string, string> = {
@@ -72,6 +76,7 @@ const detailMessages: Record<string, (details: Record<string, unknown>) => strin
     Array.isArray(reasons)
       ? reasons.flatMap((reason: unknown) => (typeof reason === 'string' && Object.hasOwn(cardUseReasons, reason) ? [cardUseReasons[reason]] : [])).join(' ') || undefined
       : undefined,
+  EVENT_OVERLAP: ({ name }) => (typeof name === 'string' ? `This schedule overlaps “${name}”. Choose a different window.` : undefined),
 }
 
 const fieldMessages: Record<string, string> = {
@@ -100,6 +105,14 @@ const fieldMessages: Record<string, string> = {
   CARD_IMAGE_ALT_TOO_LONG: 'Use at most 255 characters.',
   FACTION_NOT_FOUND: 'Choose an existing faction.',
   RARITY_NOT_FOUND: 'Choose an existing rarity.',
+  EVENT_NAME_TOO_LONG: 'Use at most 100 characters.',
+  EVENT_START_IN_PAST: 'Choose a start time in the future.',
+  EVENT_WINDOW_INVALID: 'Choose an end time after the start.',
+  EVENT_END_IN_PAST: 'Choose an end time in the future.',
+  EVENT_CARDS_REQUIRED: 'Choose at least one Wanderer.',
+  EVENT_CARD_DUPLICATED: 'Choose each Wanderer once.',
+  EVENT_CARD_NOT_WANDERER: 'Choose Wanderer cards for this event.',
+  EVENT_CARD_INACTIVE: 'Choose active Wanderers for this event.',
 }
 
 /** Maps an API field error code to displayable feedback. */

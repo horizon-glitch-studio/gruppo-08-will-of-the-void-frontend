@@ -118,7 +118,9 @@ The backoffice uses the Play account API and verifies the session through `GET /
 | `/admin` | active and inactive card counts, links to administration tools | open a section | `GET /backoffice/cards` | Counts come from the API pagination metadata. |
 | `/admin/cards` | all cards, active and inactive; ATK share and faction balance | search, filter, sort, open an editor | `GET /backoffice/cards`, `GET /backoffice/factions/{id}/balance`, `GET /game-data` | |
 | `/admin/cards/new`, `/admin/cards/{cardId}` | live card preview and server validation | create, edit, activate, deactivate | `GET /backoffice/cards/{id}`, `POST /backoffice/cards`, `PUT /backoffice/cards/{id}`, `POST /backoffice/cards/validate`, `PUT`/`DELETE /backoffice/cards/{id}/active` | Artwork comes from existing backend assets. Faction and rarity are fixed after creation. |
-| `/admin/packs` | packs on sale, prices, drop rates, guarantees and event cards | review the current shop | `GET /packs` | Read-only. Event scheduling and editing are covered by G6. |
+| `/admin/packs` | packs on sale, prices, drop rates, guarantees and event cards | review the current shop | `GET /packs` | Read-only. |
+| `/admin/events` | event packs, status, UTC schedules, prices and packs opened | filter by status and browse event history | `GET /backoffice/event-packs` | |
+| `/admin/events/new`, `/admin/events/{id}` | event details, Wanderers and drop rates | schedule, edit, cancel or end a sale | `GET`/`PUT`/`DELETE /backoffice/event-packs/{id}`, `POST /backoffice/event-packs`, `GET /cards` | A sale in progress allows changes to its end time. |
 | `/admin/shards` | recipient and amount, updated Shard balance | look up a Summoner and confirm a grant | `GET /users/{username}`, `POST /backoffice/players/{username}/shards` | Credits are recorded in the Summoner's transaction history. |
 
 ## 6. Gaps for the API contract
@@ -127,7 +129,7 @@ The backoffice uses the Play account API and verifies the session through `GET /
 - **G3 Pending challenges.** Partly solved: `GET /users/me` has `pendingChallengesReceived` (count). There is still no way to list only the received ones. Proposal: `GET /users/me/battles?status=PENDING&direction=incoming|outgoing`.
 - **G4 Opponent list.** Define the entry fields (opponent id, username, avatar, trophies, Orbit, already attacked), whether `refresh` takes `mode`, and the seconds left before the next refresh.
 - **G5 Avatars.** Solved: `GET /avatars`, public, gives `key` and `imageUrl` of each preset avatar; `PATCH /users/me` sets `avatar` with a key, removes it with `null`, leaves it as it is when the field is missing.
-- **G6 Event pack management.** Scheduling, editing and cancelling event packs depend on the backend's `/backoffice/event-packs` routes. Artwork is served as backend assets, and the standard pack follows the game rules.
+- **G6 Event pack management.** Solved with the backoffice event pack routes listed above.
 - **G7 Result and replay.** Define the response of `GET /battles/{id}`, `/result` and `/replay`: participants, decks, every clash and round with cards, ATK, effective ATK, DEF before and after, advantage, Energy gained; final Energy, outcome, Trophy change; the error when a replay is past 90 days.
 - **G8 Leaderboard.** The API returns position, username, avatar, Trophies and Orbit per entry. A dedicated lookup is still needed for the current Summoner’s position outside the loaded page.
 - **G9 Season.** Define the fields of `GET /seasons/current` (number, start, end).

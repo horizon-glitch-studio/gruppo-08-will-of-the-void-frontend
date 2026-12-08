@@ -1,8 +1,9 @@
+import { PlusIcon } from '@phosphor-icons/react'
 import { useCallback } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Pagination } from '@/play/components/Pagination'
 import { toInt, useUrlParams } from '@/play/hooks/useUrlParams'
-import { Button } from '@/shared/components/Button'
+import { Button, ButtonLink } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Field } from '@/shared/components/Field'
 import { LoadingStatus } from '@/shared/components/Loading'
@@ -28,7 +29,11 @@ export function EventPacksPage() {
 
   return (
     <section className="column gap-m">
-      <AdminPageHeader title="Event packs" />
+      <AdminPageHeader title="Event packs">
+        <ButtonLink to="/events/new" state={back} tone="shop" variant="primary" icon={<PlusIcon size={20} />}>
+          New event pack
+        </ButtonLink>
+      </AdminPageHeader>
       <div className={styles.filter}>
         <Field as="select" label="Status" value={status ?? ''} onChange={(event) => update({ status: event.target.value || undefined, page: undefined })}>
           <option value="">All statuses</option>

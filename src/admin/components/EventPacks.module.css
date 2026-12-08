@@ -57,3 +57,47 @@
   cursor: pointer;
   margin-block-end: var(--space-xs);
 }
+
+.schedule,
+.wanderers {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.schedule {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+
+.wanderers {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-block-size: 3rem;
+  padding: var(--space-3xs) var(--space-xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-s);
+  background: var(--color-surface-raised);
+  cursor: pointer;
+}
+
+.choice input {
+  flex: none;
+}
+
+.choice > :last-child {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.choice:has(input:checked) {
+  border-color: var(--color-shop);
+}
+
+.success {
+  color: var(--color-success);
+  font-weight: var(--weight-semibold);
+}

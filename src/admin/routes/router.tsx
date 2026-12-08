@@ -33,6 +33,7 @@ export const router = createBrowserRouter(
             { path: 'cards/:cardId', element: <CardsEditorPage /> },
             { path: 'packs', element: <PacksPage /> },
             { path: 'events', element: <EventPacksPage /> },
+            { path: 'events/new', element: <EventPackPage /> },
             { path: 'events/:eventId', element: <EventPackPage /> },
             { path: 'shards', element: <ShardsPage /> },
             { path: '*', element: <NotFoundPage /> },

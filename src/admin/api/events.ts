@@ -18,6 +18,14 @@ export interface EventPack {
   packsOpened: number
 }
 
+/** Editable event-pack fields accepted by the creation and update APIs. */
+export interface EventPackInput {
+  name: string
+  availableFrom: string
+  availableUntil: string
+  eventCardIds: number[]
+}
+
 const path = '/backoffice/event-packs'
 const authenticated = true
 
@@ -25,4 +33,7 @@ const authenticated = true
 export const adminEventsService = {
   list: (filters: PageQuery & { status?: EventStatus }, signal?: AbortSignal) => apiRequest<PageResponse<EventPack>>(`${path}${queryString(filters)}`, { authenticated, signal }),
   get: (id: ApiId, signal?: AbortSignal) => apiRequest<EventPack>(`${path}/${encodeURIComponent(id)}`, { authenticated, signal }),
+  create: (json: EventPackInput) => apiRequest<EventPack>(path, { authenticated, method: 'POST', json }),
+  update: (id: number, json: Partial<EventPackInput>) => apiRequest<EventPack>(`${path}/${id}`, { authenticated, method: 'PUT', json }),
+  cancel: (id: number) => apiRequest<void>(`${path}/${id}`, { authenticated, method: 'DELETE' }),
 }
