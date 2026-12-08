@@ -5,6 +5,8 @@
   gap: var(--space-3xs);
 }
 
+/* Some titles hold a Summoner name (Trade with…): a long name wraps anywhere instead of overflowing */
 .title {
   font-size: var(--text-h3);
+  overflow-wrap: anywhere;
 }

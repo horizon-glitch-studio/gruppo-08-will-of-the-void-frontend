@@ -1,0 +1,21 @@
+/* Title of the collection in the deck editor, the (?) button beside it */
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-h4);
+}
+
+/* Same size as the (?) of the packs in the Shop, in the Ship color */
+.help {
+  --round-color: var(--color-ship);
+  --round-hover-fill: color-mix(in oklch, var(--color-ship) 30%, var(--color-surface));
+
+  flex: none;
+  inline-size: 2.25rem;
+  font-weight: var(--weight-bold);
+}

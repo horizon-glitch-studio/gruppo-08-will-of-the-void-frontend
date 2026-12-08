@@ -1,5 +1,10 @@
 /* Utility classes. Add one only when at least two places need it. */
 
+/* Text with a Summoner name: a long name without spaces wraps anywhere, so it never widens its box */
+.wrap-anywhere {
+  overflow-wrap: anywhere;
+}
+
 /* Hidden on screen, still read by screen readers */
 .visually-hidden {
   position: absolute;

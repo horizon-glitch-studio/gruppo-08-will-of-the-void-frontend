@@ -72,10 +72,14 @@
   }
 }
 
+/* One line as wide as the column: a long name ends with an ellipsis instead of overflowing */
 .name {
-  max-inline-size: 100%;
+  justify-self: stretch;
+  min-inline-size: 0;
+  overflow: hidden;
   font-weight: var(--weight-semibold);
-  overflow-wrap: break-word;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .energy {

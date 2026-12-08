@@ -1,0 +1,154 @@
+/*
+ * Tutorial, in the narrow column of the reading pages: an intro line, the contents sticky under the top bar,
+ * then one panel per step in the color of its area (Ship, Arena, Shop), open one at a time.
+ */
+
+/* Height of the closed contents (its summary: padding, one line, border), read by the steps to start under it */
+.page {
+  --contents-height: calc(var(--text-base) * var(--leading-normal) + 2 * var(--space-xs) + 2px);
+}
+
+.intro {
+  max-inline-size: var(--measure);
+}
+
+/* ---------- Contents ---------- */
+
+.contents {
+  position: sticky;
+  inset-block-start: calc(var(--header-height) + var(--space-s));
+  /* Over the panels of the steps, under the top bar */
+  z-index: 1;
+}
+
+/* The look of the contents of the Rulebook (site.css). Open, it scrolls inside the screen */
+.contents details {
+  max-block-size: calc(100dvh - var(--header-height) - 2 * var(--space-s));
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+}
+
+.contents summary {
+  padding: var(--space-xs) var(--space-s);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.contents ol {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--space-s) var(--space-s);
+}
+
+.contents a {
+  display: block;
+  padding-block: var(--space-3xs);
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+/* The open step: underlined, so it is not told by color alone */
+.contents a[aria-current] {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+@media (hover: hover) {
+  .contents a:hover {
+    color: var(--color-text);
+    text-decoration: underline;
+  }
+}
+
+/* ---------- Steps ---------- */
+
+/* More room inside than the default panel. A step brought into view starts under the top bar and the closed contents */
+.step {
+  --_padding: var(--space-m);
+
+  scroll-margin-block-start: calc(var(--header-height) + 2 * var(--space-s) + var(--contents-height));
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-h4);
+}
+
+/* The whole title is the button: icon, number and title, the caret at the end */
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  inline-size: 100%;
+  min-block-size: var(--target-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* With large text on a narrow screen a long word wraps instead of overflowing */
+.label {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.icon,
+.caret {
+  flex: none;
+}
+
+/* The icon in the color of its area */
+.step[data-tone='ship'] .icon {
+  color: var(--color-ship);
+}
+
+.step[data-tone='arena'] .icon {
+  color: var(--color-arena);
+}
+
+.step[data-tone='shop'] .icon {
+  color: var(--color-shop);
+}
+
+/* The caret points up while the step is open */
+.toggle[aria-expanded='true'] .caret {
+  rotate: 180deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .caret {
+    transition: rotate var(--duration-base) var(--ease-out);
+  }
+}
+
+/* Space between the title and the open content */
+.toggle[aria-expanded='true'] {
+  margin-block-end: var(--space-s);
+}
+
+.points {
+  display: grid;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding-inline-start: var(--space-m);
+}
+
+/* Orbits: name, Trophies, season reward. With large text on a narrow screen the table scrolls sideways in its box, as in the Rulebook, never the page */
+.tableWrap {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+/* On top of .data-table (components/table.css): a line above each Orbit */
+.table tbody > tr > * {
+  border-block-start: 1px solid var(--color-border);
+}

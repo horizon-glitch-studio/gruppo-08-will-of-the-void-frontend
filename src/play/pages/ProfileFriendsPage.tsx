@@ -144,7 +144,7 @@ export function ProfileFriendsPage() {
       <Modal open={removing !== undefined} onClose={() => !answer.pending && setRemoving(undefined)} title="Remove friend?">
         {removing && (
           <div className="column gap-m">
-            <p>{removing.username} will no longer be in your friends. You can send a new request later.</p>
+            <p className="wrap-anywhere">{removing.username} will no longer be in your friends. You can send a new request later.</p>
             {answer.errorMessage && <ErrorBox message={answer.errorMessage} />}
             <div className="row gap-s">
               <Button variant="primary" disabled={answer.pending} pending={answer.pending} onClick={() => void answer.run(removing.friendshipId, 'remove')}>

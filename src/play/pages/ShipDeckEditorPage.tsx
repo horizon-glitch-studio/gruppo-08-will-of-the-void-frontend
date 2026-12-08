@@ -18,6 +18,7 @@ import { BottomBar } from '../components/BottomBar'
 import { CardFilters, type CardFilterValues } from '../components/CardFilters'
 import { CardThumb } from '../components/CardThumb'
 import { CopyStepper } from '../components/CopyStepper'
+import { DeckHelpHeading } from '../components/DeckHelpHeading'
 import { CardRows, CoverSelect, DeckPanel, type Counter, type DeckPanelProps, type Row } from '../components/DeckPanel'
 import { DeckStatusIcon } from '../components/DeckStatusIcon'
 import { UnsavedChangesModal } from '../components/UnsavedChangesModal'
@@ -260,9 +261,7 @@ function DeckEditor({ owned, deck, gameData }: EditorData) {
       <div className={styles.layout}>
         {/* The search runs on the cards already loaded */}
         <section className="column gap-s" aria-labelledby={collectionId}>
-          <h2 id={collectionId} className={styles.sectionTitle}>
-            Add from collection
-          </h2>
+          <DeckHelpHeading id={collectionId} />
           {/* Only playable cards are listed here, so no "Only cards I can play" switch */}
           <CardFilters values={filters} onChange={(changes) => setFilters((previous) => ({ ...previous, ...changes }))} factions={gameData.factions} rarities={gameData.rarities} compact />
           <fieldset className={styles.view}>

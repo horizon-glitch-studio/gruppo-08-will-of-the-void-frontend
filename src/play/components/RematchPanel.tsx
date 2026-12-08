@@ -37,7 +37,7 @@ export function RematchPanel({ battleId, opponentName, headingId }: RematchPanel
   })
 
   const heading = (
-    <h2 id={headingId} className="h4">
+    <h2 id={headingId} className="h4 wrap-anywhere">
       Play {opponentName} again
     </h2>
   )
@@ -97,7 +97,7 @@ export function RematchPanel({ battleId, opponentName, headingId }: RematchPanel
       </div>
 
       {/* Always in the page, so screen readers announce the text when it appears. Hidden while empty, so it takes no room */}
-      <output className={sent ? undefined : 'visually-hidden'}>
+      <output className={sent ? 'wrap-anywhere' : 'visually-hidden'}>
         {sent && (
           <>
             Challenge sent. Waiting for {opponentName} to accept. <Link to={paths.challenges}>Pending challenges</Link>
