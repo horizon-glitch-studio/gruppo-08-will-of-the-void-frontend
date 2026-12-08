@@ -2,7 +2,15 @@
   min-block-size: 100dvh;
 }
 
+.topBar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-header);
+  padding: var(--space-s) var(--space-2xs) 0;
+}
+
 .top {
+  --_fill: var(--color-surface-raised);
   --_padding: var(--space-xs);
   --_cut: 0.75rem;
 }
@@ -96,6 +104,18 @@
 
 .main {
   min-inline-size: 0;
+}
+
+@media (width > 24rem) {
+  .topBar {
+    padding-inline: var(--space-s);
+  }
+}
+
+@media (max-height: 28em) {
+  .topBar {
+    position: relative;
+  }
 }
 
 @media (min-width: 40rem) {

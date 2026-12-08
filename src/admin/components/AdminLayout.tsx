@@ -67,24 +67,26 @@ export function AdminLayout() {
       <a className="skip-link" href="#admin-main">
         Skip to content
       </a>
-      <Panel as="header" className={styles.top}>
-        <div className={`container ${styles.topContent}`}>
-          {!desktop && (
-            <IconButton className={styles.menuButton} label="Backoffice menu" popoverTarget={menuId}>
-              <ListIcon size={28} weight="bold" />
-            </IconButton>
-          )}
-          <Link to="/" className={`logo-glow ${styles.brand}`} aria-label="Will of the Void backoffice home">
-            <span className={`logo ${styles.wordmark}`} />
-          </Link>
-          <div className="row gap-xs">
-            <span className={styles.account}>{user.username}</span>
-            <Button icon={<SignOutIcon size={18} />} onClick={logout.run} disabled={logout.pending} pending={logout.pending}>
-              {logout.pending ? 'Logging out…' : 'Log out'}
-            </Button>
+      <div className={styles.topBar}>
+        <Panel as="header" className={styles.top}>
+          <div className={`container ${styles.topContent}`}>
+            {!desktop && (
+              <IconButton className={styles.menuButton} label="Backoffice menu" popoverTarget={menuId}>
+                <ListIcon size={28} weight="bold" />
+              </IconButton>
+            )}
+            <Link to="/" className={`logo-glow ${styles.brand}`} aria-label="Will of the Void backoffice home">
+              <span className={`logo ${styles.wordmark}`} />
+            </Link>
+            <div className="row gap-xs">
+              <span className={styles.account}>{user.username}</span>
+              <Button icon={<SignOutIcon size={18} />} onClick={logout.run} disabled={logout.pending} pending={logout.pending}>
+                {logout.pending ? 'Logging out…' : 'Log out'}
+              </Button>
+            </div>
           </div>
-        </div>
-      </Panel>
+        </Panel>
+      </div>
       <div className={`container ${styles.workspace}`}>
         {desktop && (
           <div className={styles.sidebar}>
