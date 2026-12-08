@@ -1,6 +1,6 @@
-import type { Tone } from '@/shared/components/Panel'
-import { ButtonLink } from '@/shared/components/Button'
 import type { To } from 'react-router'
+import { ButtonLink } from '@/shared/components/Button'
+import type { Tone } from '@/shared/components/Panel'
 import styles from './LinkTabs.module.css'
 
 interface LinkTab {

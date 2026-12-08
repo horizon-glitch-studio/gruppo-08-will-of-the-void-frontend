@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { cardsService } from '@/shared/api/cards'
 import { Button } from '@/shared/components/Button'
+import { ErrorBox } from '@/shared/components/ErrorBox'
+import { Skeleton, SkeletonCards } from '@/shared/components/Loading'
 import { CardBack } from '@/shared/components/card/CardBack'
 import { CardFace } from '@/shared/components/card/CardFace'
 import { CardFlip } from '@/shared/components/card/CardFlip'
-import { Skeleton, SkeletonCards } from '@/shared/components/Loading'
-import { ErrorBox } from '@/shared/components/ErrorBox'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import styles from './DevCardsPage.module.css'
 

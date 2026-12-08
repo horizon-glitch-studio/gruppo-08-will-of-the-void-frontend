@@ -1,7 +1,7 @@
-import type { Battle, BattleResult, LeaderboardEntry, Season } from '../arena'
 import type { PageResponse } from '@/shared/api/queries'
 import type { CurrentUser, PublicProfile } from '@/shared/api/users'
 import type { Orbit } from '@/shared/orbits'
+import type { Battle, BattleResult, LeaderboardEntry, Season } from '../arena'
 
 const playerRows = [
   ['FarOrbit', 1420, 'ORBIT_4', 45, 13, 2],

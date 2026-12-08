@@ -7,8 +7,8 @@ import { ErrorBox } from '@/shared/components/ErrorBox'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useFormErrorFocus } from '@/shared/hooks/useFormErrorFocus'
 import { AuthScreen } from '../components/AuthScreen'
-import styles from '../components/AuthScreen.module.css'
 import { paths } from '../routes/paths'
+import styles from '../components/AuthScreen.module.css'
 
 /**
  * Opens the verification link from the email. The token is single use, so it is sent only when the player confirms:

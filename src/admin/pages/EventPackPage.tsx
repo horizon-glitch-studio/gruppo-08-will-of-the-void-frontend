@@ -16,9 +16,9 @@ import { useFormErrorFocus } from '@/shared/hooks/useFormErrorFocus'
 import { adminEventsService, type EventPack, type EventPackInput } from '../api/events'
 import { AdminPageHeader } from '../components/AdminPageHeader'
 import { EventPackSummary } from '../components/EventPackSummary'
+import { EventWandererFields } from '../components/EventWandererFields'
 import { PackOddsDetails } from '../components/PackOddsDetails'
 import styles from '../components/EventPacks.module.css'
-import { EventWandererFields } from '../components/EventWandererFields'
 import shopStyles from './ShopAdminPages.module.css'
 
 function utcField(value: string) {

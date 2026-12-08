@@ -9,8 +9,8 @@ import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useFormErrorFocus } from '@/shared/hooks/useFormErrorFocus'
 import { usePasswordConfirmation } from '@/shared/hooks/usePasswordConfirmation'
 import { AuthScreen } from '../components/AuthScreen'
-import styles from '../components/AuthScreen.module.css'
 import { paths } from '../routes/paths'
+import styles from '../components/AuthScreen.module.css'
 
 /** Opens the password reset link and updates the password through the auth service. */
 export function AuthResetPasswordPage() {

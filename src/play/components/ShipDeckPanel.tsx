@@ -1,13 +1,13 @@
-import { Field } from '@/shared/components/Field'
-import { LoadingStatus } from '@/shared/components/Loading'
 import { useId } from 'react'
 import type { Card } from '@/shared/api/cards'
+import { Field } from '@/shared/components/Field'
+import { LoadingStatus } from '@/shared/components/Loading'
 import type { DeckStatus, Validation } from '../api/decks'
 import { deckErrorText, deckStatusLabel } from '../labels'
 import { CardThumb } from './CardThumb'
 import { ShipCopyStepper } from './ShipCopyStepper'
-import styles from './ShipDeckPanel.module.css'
 import { ShipDeckStatusIcon } from './ShipDeckStatusIcon'
+import styles from './ShipDeckPanel.module.css'
 
 /** Cards of the deck in one faction or rarity, with the limit of the rules (none for inert factions and rarities without a limit). */
 export type Counter = { name: string; count: number; limit?: number }

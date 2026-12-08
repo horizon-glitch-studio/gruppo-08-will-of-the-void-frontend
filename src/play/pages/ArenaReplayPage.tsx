@@ -4,8 +4,8 @@ import { arenaService } from '@/play/api/arena'
 import { cardsService } from '@/shared/api/cards'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
-import type { CardCatalog } from '../components/replay/replayCards'
 import { ReplayViewer, ReplayViewerSkeleton } from '../components/replay/ReplayViewer'
+import type { CardCatalog } from '../components/replay/replayCards'
 import { readReplay } from '../replay'
 
 /** The whole catalog in one request (it holds fewer than 100 cards). A failure gives an empty catalog: the replay then draws the cards from its own data. */

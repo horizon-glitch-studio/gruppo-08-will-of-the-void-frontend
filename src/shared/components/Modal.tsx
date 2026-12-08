@@ -1,7 +1,7 @@
 import { XIcon } from '@phosphor-icons/react'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
-import styles from './Modal.module.css'
 import { Panel } from './Panel'
+import styles from './Modal.module.css'
 
 /** Props of {@link Modal}. */
 interface ModalProps {

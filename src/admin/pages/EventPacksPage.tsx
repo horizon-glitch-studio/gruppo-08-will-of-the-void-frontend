@@ -12,8 +12,8 @@ import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { adminEventsService, type EventStatus } from '../api/events'
 import { AdminPageHeader } from '../components/AdminPageHeader'
 import { EventPackSummary } from '../components/EventPackSummary'
-import styles from '../components/EventPacks.module.css'
 import { eventStatuses } from '../event-status'
+import styles from '../components/EventPacks.module.css'
 import shopStyles from './ShopAdminPages.module.css'
 
 const statuses = Object.keys(eventStatuses) as EventStatus[]
