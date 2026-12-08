@@ -158,7 +158,7 @@ export function ArenaRankedPage() {
           </div>
           <div className="column gap-s">
             <ButtonLink to={paths.decks} tone="arena">
-              Fix or replace defense
+              Fix or replace defense deck
             </ButtonLink>
             <Button tone="arena" pending={setDefense.pending || refreshing} disabled={!validDecks[0] || busy} onClick={() => validDecks[0] && void setDefense.run(validDecks[0].id)}>
               {setDefense.pending || refreshing ? 'Setting defense…' : validDecks[0] ? `Use ${validDecks[0].name} as defense` : 'No valid deck to defend with'}

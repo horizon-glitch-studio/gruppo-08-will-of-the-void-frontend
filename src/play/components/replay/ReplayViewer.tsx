@@ -135,7 +135,9 @@ export function ReplayViewerSkeleton() {
             <div className={styles.center} />
             {side('you')}
           </div>
-          <output className={`glass ${styles.description}`}>Loading the replay…</output>
+          <output className={`glass ${styles.description}`}>
+            Let&apos;s see how you fought.<span className="visually-hidden"> Loading the replay…</span>
+          </output>
         </div>
       </div>
 

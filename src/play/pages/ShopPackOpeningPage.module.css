@@ -17,6 +17,11 @@
   text-wrap: balance;
 }
 
+/* The rarity line before the last card turns: its space is kept, so the cards do not move when it appears */
+.waiting {
+  visibility: hidden;
+}
+
 /* Columns of 12rem, centered: a pack of five stays on one row in the middle of the page. Two columns on a phone */
 .cards {
   display: grid;

@@ -104,7 +104,7 @@ export function ArenaQuickPage() {
             />
           )}
         </div>
-        <p>Five random Summoners active within the last 7 days. This list stays the same on page reload.</p>
+        <p>Five random Summoners active within the last 7 days.</p>
 
         <Skeleton loading={loading} label="Loading opponents…" className="column gap-m" fallback={<ArenaOpponentsSkeleton action="Play Quick" />}>
           {errorMessage && <ErrorBox message={errorMessage} onRetry={reload} />}

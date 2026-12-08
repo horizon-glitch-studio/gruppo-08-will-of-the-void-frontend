@@ -218,7 +218,7 @@ export function ArenaChallengesPage() {
                     <div className={styles.deck}>
                       {deckId === undefined ? (
                         <p>
-                          You have no valid deck. <Link to={paths.decks}>Fix or create a deck</Link> to accept.
+                          You have no valid deck. <Link to={paths.decks}>Fix or create deck</Link> to accept.
                         </p>
                       ) : (
                         <DeckSelect label="Your deck" decks={validDecks} value={deckId} onChange={(id) => setChosen((previous) => ({ ...previous, [battle.id]: id }))} />

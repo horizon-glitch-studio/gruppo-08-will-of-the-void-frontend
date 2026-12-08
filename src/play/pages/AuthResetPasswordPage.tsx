@@ -50,7 +50,7 @@ function ResetPasswordScreen({ token }: { token: string }) {
         <>
           <ErrorBox message={errorMessage ?? 'This reset link is incomplete. Request a new one to continue.'} />
           <ButtonLink ref={feedbackRef} className={styles.submit} to={paths.forgotPassword}>
-            Request a new link
+            Request new link
           </ButtonLink>
         </>
       ) : (

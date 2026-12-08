@@ -75,7 +75,7 @@ export function RematchPanel({ battleId, opponentName, headingId }: RematchPanel
         <DeckSelect label="Your deck" decks={validDecks} value={deck.id} onChange={setChosenId} />
       ) : (
         <p>
-          You have no valid deck. <Link to={paths.decks}>Fix or create a deck</Link> to play again.
+          You have no valid deck. <Link to={paths.decks}>Fix or create deck</Link> to play again.
         </p>
       )}
 

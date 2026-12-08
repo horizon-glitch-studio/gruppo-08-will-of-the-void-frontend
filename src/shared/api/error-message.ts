@@ -12,6 +12,8 @@ const messages: Record<string, string> = {
   TRADE_FORBIDDEN: 'You cannot answer this trade.',
   TRADE_INVALID_CARDS: 'Some cards of this trade cannot be traded. Check the cards and try again.',
   PLAYER_NOT_FOUND: 'No Summoner has this name.',
+  TRADE_WITH_SELF: 'You cannot trade with yourself.',
+  TRADE_EMPTY: 'Add at least one card to the trade.',
   TRADE_ALREADY_PENDING: 'You already have a pending trade with this Summoner. It must be answered, cancelled or expire before you send a new one.',
   DECK_LIMIT_REACHED: 'You reached the deck limit. Delete a deck to create a new one.',
   DECK_NAME_ALREADY_USED: 'You already have a deck with this name.',
@@ -123,14 +125,14 @@ export function apiFieldMessages(error: unknown): Record<string, string> {
 
 /** Maps stable API codes to user-facing text. */
 export function apiErrorMessage(error: unknown) {
-  if (!(error instanceof ApiError)) return 'Could not complete the request. Try again.'
+  if (!(error instanceof ApiError)) return 'Could not reach the server. Check your connection.'
   const details = error.details !== null && typeof error.details === 'object' ? (error.details as Record<string, unknown>) : {}
   const detailed = error.code && Object.hasOwn(detailMessages, error.code) ? detailMessages[error.code](details) : undefined
   if (detailed) return detailed
   if (error.code && Object.hasOwn(messages, error.code)) return messages[error.code]
   if (error.status === 403) return 'You do not have permission to do this.'
   if (error.status === 404) return 'This item could not be found.'
-  if (error.status >= 500) return 'The service is temporarily unavailable. Try again.'
+  if (error.status >= 500) return 'Something went wrong on our side. Try again soon: your progress is safe.'
   return 'The request could not be completed. Check your information and try again.'
 }
 

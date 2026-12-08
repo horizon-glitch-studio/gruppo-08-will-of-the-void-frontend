@@ -12,12 +12,11 @@ import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { BattleSummoners, BattleSummonersSkeleton } from '../components/BattleSummoners'
 import { RematchPanel } from '../components/RematchPanel'
 import { battleOutcome, formatTrophyDelta } from '../content/battles'
-import { battleEndReasonLabel, battleModeLabel } from '../labels'
+import { battleEndReasonLabel, battleModeLabel, battleVerdictLabel } from '../labels'
 import { paths } from '../routes/paths'
 
 import styles from './ArenaBattlePage.module.css'
 
-const verdict = { WIN: 'The Void remembers your victory', LOSS: 'The Void remembers your defeat', DRAW: 'The Void remembers a draw' } as const
 // The same icons as the modes in Fight
 const MODE_ICONS = { RANKED: TrophyIcon, QUICK: LightningIcon, FRIEND: UsersThreeIcon } as const
 
@@ -71,7 +70,7 @@ export function ArenaBattlePage() {
               <ModeIcon size={16} weight="bold" aria-hidden="true" />
               {battleModeLabel(battle.mode)} · win at {battle.winThreshold}
             </p>
-            <h2 id="battle-verdict">{verdict[outcome]}</h2>
+            <h2 id="battle-verdict">{battleVerdictLabel(outcome)}</h2>
             <BattleSummoners
               you={{ name: mine.player.username, avatar: mine.player.avatar, energy: mine.energy }}
               opponent={{ name: theirs.player.username, avatar: theirs.player.avatar, energy: theirs.energy }}

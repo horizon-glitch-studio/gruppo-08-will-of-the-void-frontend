@@ -77,7 +77,7 @@ export function ShopShardsPage() {
           <h2 id="shards-earn" className="h3">
             Earn Shards by playing
           </h2>
-          <p>You can't buy Shards yet. You get them here:</p>
+          <p>Nothing here is bought with real money. Shards are earned by playing.</p>
           <ul className={styles.sources}>
             {sources.map((source) => (
               <li key={source.title} className={styles.source}>

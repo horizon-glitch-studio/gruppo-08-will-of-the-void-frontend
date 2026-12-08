@@ -56,7 +56,11 @@ export function PlayerRegistrationForm({ register, pending, errorMessage, fieldE
             <CheckCircleIcon size={20} weight="bold" aria-hidden="true" />
             Your account is created.
           </output>
-          <p className={`glass ${screenStyles.message}`}>Check your inbox for the verification email. You can log in now.</p>
+          {/* The welcome of the Void, then what to do next */}
+          <div className={`glass column gap-2xs ${screenStyles.message}`}>
+            <p>Welcome aboard, Summoner. You are my guest now.</p>
+            <p>Check your inbox for the verification email. You can log in now.</p>
+          </div>
           <ButtonLink className={screenStyles.submit} to={paths.login}>
             Return to log in
           </ButtonLink>

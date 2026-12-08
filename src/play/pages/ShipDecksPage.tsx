@@ -37,7 +37,7 @@ export function ShipDecksPage() {
   const maxDecks = gameData.status === 'success' ? gameData.data.deckRules.maxSavedDecks : undefined
   const deckSize = gameData.status === 'success' ? gameData.data.deckRules.deckSize : undefined
 
-  // Deletion asks for confirmation in a modal: the browser keeps the focus inside and gives it back to "Delete" on close.
+  // Deletion asks for confirmation in a modal: the browser keeps the focus inside and gives it back to "Delete deck" on close.
   const [deleting, setDeleting] = useState<Deck>()
 
   // After an action the list reloads and the button used may go away: the focus moves on instead of going back to the top of the page.
@@ -154,7 +154,7 @@ export function ShipDecksPage() {
                       {/* All buttons are disabled while one request is running. The deck name is hidden text, so each action says which deck it is about */}
                       <div className={styles.actions}>
                         <ButtonLink to={paths.deck(deck.id)} variant={deck.status === 'VALID' ? 'secondary' : 'primary'} tone="ship" icon={<PencilSimpleIcon size={18} weight="bold" />}>
-                          {deck.status === 'VALID' ? 'Edit' : 'Fix deck'}
+                          {deck.status === 'VALID' ? 'Edit deck' : 'Fix deck'}
                           <span className="visually-hidden"> {deck.name}</span>
                         </ButtonLink>
                         {/* The defense deck can be replaced by choosing another one, so there is no "remove" action: a Summoner with no defense deck cannot play Ranked */}
@@ -171,7 +171,7 @@ export function ShipDecksPage() {
                           </Button>
                         )}
                         <Button tone="danger" disabled={change.pending || refreshing} onClick={() => setDeleting(deck)} icon={<TrashIcon size={18} weight="bold" />}>
-                          Delete<span className="visually-hidden"> {deck.name}</span>
+                          Delete deck<span className="visually-hidden"> {deck.name}</span>
                         </Button>
                       </div>
                     </Panel>
@@ -190,7 +190,7 @@ export function ShipDecksPage() {
           </p>
           {change.errorMessage && <ErrorBox message={change.errorMessage} />}
           <div className={styles.actions}>
-            <Button onClick={() => setDeleting(undefined)}>Keep the deck</Button>
+            <Button onClick={() => setDeleting(undefined)}>Keep deck</Button>
             <Button tone="danger" variant="primary" disabled={change.pending} pending={change.pending} onClick={() => deleting && change.run('remove', deleting.id)}>
               {change.pending ? 'Deleting…' : 'Delete deck'}
             </Button>
@@ -214,8 +214,8 @@ function DeckListSkeleton() {
           </div>
           <SkeletonText className={styles.status} width="10rem" />
           <div className={styles.actions}>
-            <SkeletonBlock shape="button" label="Edit" />
-            <SkeletonBlock shape="button" label="Delete" />
+            <SkeletonBlock shape="button" label="Edit deck" />
+            <SkeletonBlock shape="button" label="Delete deck" />
           </div>
         </SkeletonPanel>
       </SkeletonList>

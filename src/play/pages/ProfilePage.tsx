@@ -78,12 +78,12 @@ function AccountSection() {
             </span>
             {!user.emailVerified && (
               <span className="column gap-2xs">
-                <span className={styles.unverified}>Not verified yet: trades and some rewards wait for it.</span>
+                <span className={styles.unverified}>Not verified yet. Verifying unlocks trades, the invite bonus and the email verification bonus.</span>
                 {resend.success ? (
                   <output>We sent you a new link. Check your inbox.</output>
                 ) : (
                   <Button className={styles.inlineAction} disabled={resend.pending} pending={resend.pending} onClick={() => void resend.run()}>
-                    {resend.pending ? 'Sending…' : 'Send the link again'}
+                    {resend.pending ? 'Sending…' : 'Send link again'}
                   </Button>
                 )}
                 {resend.errorMessage && <ErrorBox message={resend.errorMessage} />}

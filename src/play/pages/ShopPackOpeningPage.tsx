@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useLocation, useParams } from 'react-router'
 import { ApiError } from '@/shared/api/client'
+import type { Card } from '@/shared/api/cards'
 import { ButtonLink } from '@/shared/components/Button'
 import { Skeleton, SkeletonBlock, SkeletonCards, SkeletonText } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
@@ -22,6 +23,41 @@ const CARD_SIZES = '(min-width: 40rem) 12rem, calc(50vw - 1.5rem)'
 
 /** Time between two cards turning, after a purchase. */
 const REVEAL_STEP = 400
+
+/** A count as a word inside a sentence: "two". */
+const word = (count: number) => (NUMBER_WORDS[count] ?? String(count)).toLowerCase()
+
+/** Names as in a sentence: "A", "A and B", "A, B and C". */
+function joinNames(names: string[]) {
+  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+}
+
+/** First line of the Void: the cards drawn, and how many are new. Only the purchase knows which cards are new: from the history, the count alone. */
+function passengersLine(drawn: number, newCount: number | undefined) {
+  const head = `${NUMBER_WORDS[drawn] ?? drawn} ${drawn === 1 ? 'passenger' : 'passengers'} on board.`
+  if (newCount === undefined) return head
+  if (newCount === 0) return `${head} You already knew ${drawn === 1 ? 'it' : 'all of them'}.`
+  if (newCount >= drawn) return `${head} ${drawn === 1 ? 'A stranger' : 'All strangers'}. Interesting.`
+  return `${head} ${NUMBER_WORDS[newCount] ?? newCount} ${newCount === 1 ? 'is' : 'are'} new to your Ship.`
+}
+
+/**
+ * Second line of the Void, for the rarest cards found: Wanderers (Noble Gas, the only rarity with a duration), then Elect (Gem), then Champion.
+ * Elect and Champion are the rarity names of the backend. No line without any of them.
+ */
+function rarityLine(cards: Card[]) {
+  const names = (test: (card: Card) => boolean) => [...new Set(cards.filter(test).map((card) => card.name))]
+  const wanderers = names((card) => card.rarity.durationDays !== null)
+  if (wanderers.length === 1) return `Not every day you meet a Noble Gas. Enjoy ${wanderers[0]}'s company. It won't last long.`
+  if (wanderers.length > 1) return `Not every day you meet ${word(wanderers.length)} Noble Gases. Enjoy the company of ${joinNames(wanderers)}. It won't last long.`
+  const gems = names((card) => card.rarity.name === 'Elect')
+  if (gems.length === 1) return `How delightful, a Gem. Not even I can digest them. Let ${gems[0]} lead your creatures to victory.`
+  if (gems.length > 1) return `How delightful, ${word(gems.length)} Gems. Not even I can digest them. Let ${joinNames(gems)} lead your creatures to victory.`
+  const champions = names((card) => card.rarity.name === 'Champion')
+  if (champions.length === 1) return `One of them is a Champion: ${champions[0]}.`
+  if (champions.length > 1) return `${NUMBER_WORDS[champions.length] ?? champions.length} of them are Champions: ${joinNames(champions)}.`
+  return undefined
+}
 
 /**
  * Pack opening screen: the cards found in one pack. The result is loaded by id, so a reload keeps it.
@@ -53,6 +89,8 @@ export function ShopPackOpeningPage() {
   }, [status, revealed, total])
 
   const drawn = (cardId: number) => purchase?.cards.filter((item) => item.cardId === cardId) ?? []
+  const newCount = purchase?.cards.filter((item) => item.isNew).length
+  const rarity = status === 'success' ? rarityLine(data.cards.map((item) => item.card)) : undefined
 
   return (
     <Skeleton
@@ -87,9 +125,11 @@ export function ShopPackOpeningPage() {
       {status === 'success' && (
         <>
           <div className={styles.intro}>
-            <p className={`glass ${styles.lead}`}>
-              {NUMBER_WORDS[drawnCount] ?? drawnCount} new {drawnCount === 1 ? 'passenger' : 'passengers'} on board
-            </p>
+            {/* The voice of the Void. The rarity line names the cards: it shows once they have all turned, in a space kept from the start */}
+            <div className={`glass ${styles.lead}`}>
+              <p>{passengersLine(drawnCount, newCount)}</p>
+              {rarity && <p className={revealed < total ? styles.waiting : undefined}>{rarity}</p>}
+            </div>
           </div>
 
           {/* An ordered list: the order of the slots matters, but the API does not return the slot number */}

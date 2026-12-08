@@ -22,8 +22,9 @@
   margin: 0;
 }
 
+/* The outcome is a sentence of the Void: a heading size smaller than the page ones, so it fits in the middle of the Arena */
 .outcome {
-  font-size: var(--text-h2);
+  font-size: var(--text-h3);
 }
 
 /* Outcome colors from the tokens; the word carries the meaning */
@@ -51,4 +52,9 @@
 .reason {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+}
+
+/* Apart from the Summoners above it */
+.back {
+  margin-block-start: var(--space-xs);
 }
