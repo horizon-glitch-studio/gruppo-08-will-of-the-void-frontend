@@ -1,9 +1,15 @@
 /*
- * Height of this bar for the whole /play app (platform and login screens), used by :target and Settings to keep anchored sections in view.
- * 84 px, measured at 390 and 1280 px. At 320 px the bar is taller, because Shards and Trophies move to a second line.
+ * Height of this bar for the whole /play app (platform and login screens), used by :target, Settings and sticky elements to stay under it.
+ * 84 px, measured at 360, 640 and 1280 px. Under 22rem it is 137 px: the bar is narrower than 21em, so Shards and Trophies move to a second line (container query below).
  */
 :global(:root) {
   --header-height: 5.25rem;
+}
+
+@media (width < 22rem) {
+  :global(:root) {
+    --header-height: 8.5625rem;
+  }
 }
 
 /* Fill of the top bar frame: lighter than the page, like the bottom navigation */

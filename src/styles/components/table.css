@@ -1,0 +1,21 @@
+/*
+ * Data table of /play: full width, tabular numbers, small padding in the cells, column headers small and muted.
+ * <table class="data-table">. Each table adds its own alignment and lines (pack odds, Orbits of the tutorial).
+ */
+.data-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table th,
+.data-table td {
+  padding: var(--space-3xs) var(--space-2xs);
+  text-align: start;
+}
+
+.data-table thead th {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}

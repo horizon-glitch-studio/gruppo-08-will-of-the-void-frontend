@@ -1,29 +1,11 @@
-.odds {
-  inline-size: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-
-.odds th,
-.odds td {
-  padding: var(--space-3xs) var(--space-2xs);
-  text-align: start;
-}
-
-.odds thead th {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-}
-
+/* On top of .data-table (components/table.css): the chance on the end side, a line above each slot */
 .odds td:last-child,
 .odds thead th:last-child {
   text-align: end;
 }
 
-/* A line above each slot */
 .odds tr[data-first] > * {
-  border-block-start: 1px solid color-mix(in oklch, var(--color-shop) 30%, transparent);
+  border-block-start: 1px solid var(--color-border);
 }
 
 .oddsTitle {

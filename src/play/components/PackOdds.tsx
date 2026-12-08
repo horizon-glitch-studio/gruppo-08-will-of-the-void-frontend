@@ -14,7 +14,7 @@ export function PackOdds({ pack }: { pack: PackOddsData }) {
   const guarantees = pack.guarantees ?? []
   return (
     <div className="column gap-m">
-      <table className={styles.odds}>
+      <table className={`data-table ${styles.odds}`}>
         <caption className="visually-hidden">Drop rates of {pack.name}</caption>
         <thead>
           <tr>
