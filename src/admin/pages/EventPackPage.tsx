@@ -18,6 +18,7 @@ import { AdminPageHeader } from '../components/AdminPageHeader'
 import { EventPackSummary } from '../components/EventPackSummary'
 import styles from '../components/EventPacks.module.css'
 import { EventWandererFields } from '../components/EventWandererFields'
+import shopStyles from './ShopAdminPages.module.css'
 
 function utcField(value: string) {
   return new Date(value).toISOString().slice(0, 16)
@@ -55,7 +56,7 @@ export function EventPackPage() {
   }
 
   return (
-    <section className="column gap-m">
+    <section className={`column gap-m ${shopStyles.shop}`}>
       <EventHeader title={eventId ? 'Event pack' : 'New event pack'} events={events} />
       {picked.status === 'loading' ? <LoadingStatus label="Loading event pack…" /> : <ErrorBox message={picked.errorMessage} onRetry={picked.reload} />}
     </section>
@@ -152,7 +153,7 @@ function EventEditor({ initialEvent, events, created }: { initialEvent: EventPac
   }
 
   return (
-    <section className="column gap-m">
+    <section className={`column gap-m ${shopStyles.shop}`}>
       <EventHeader title={event?.name ?? 'New event pack'} events={events} />
       {notice && <output className={styles.success}>{notice}</output>}
       {event && <EventDetails event={event} />}
@@ -211,7 +212,9 @@ function EventEditor({ initialEvent, events, created }: { initialEvent: EventPac
             <p>{scheduled ? `${event.name} will be cancelled and will remain in the event list.` : `${event.name} will stop selling immediately. Packs already opened stay in players’ histories.`}</p>
             {finish.errorMessage && <ErrorBox message={finish.errorMessage} />}
             <div className="row gap-xs">
-              <Button onClick={() => setConfirm(false)}>Keep event</Button>
+              <Button tone="shop" onClick={() => setConfirm(false)}>
+                Keep event
+              </Button>
               <Button variant="primary" tone="danger" pending={finish.pending} disabled={finish.pending} onClick={finish.run}>
                 {finish.pending ? 'Updating…' : finishLabel}
               </Button>

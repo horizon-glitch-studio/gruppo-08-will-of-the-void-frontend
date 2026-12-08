@@ -17,7 +17,7 @@ export function PacksPage() {
   const { user } = useCurrentUser()
 
   return (
-    <section className="column gap-m">
+    <section className={`column gap-m ${styles.shop}`}>
       <AdminPageHeader title="Packs on sale">
         <ButtonLink to="/events" tone="shop" icon={<CalendarIcon size={20} />}>
           Event packs

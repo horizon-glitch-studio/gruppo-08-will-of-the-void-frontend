@@ -47,7 +47,7 @@ export function ShardsPage() {
   }
 
   return (
-    <section className="column gap-m">
+    <section className={`column gap-m ${styles.shop}`}>
       <AdminPageHeader title="Grant Shards" />
       <Panel as="section" tone="shop" className={styles.formPanel} aria-label="Shard grant details">
         <form ref={formRef} className="column gap-s" onSubmit={review}>
@@ -96,7 +96,9 @@ export function ShardsPage() {
             </p>
             {grant.errorMessage && <ErrorBox message={grant.errorMessage} />}
             <div className="row gap-xs">
-              <Button onClick={() => setConfirmation(undefined)}>Cancel</Button>
+              <Button tone="shop" onClick={() => setConfirmation(undefined)}>
+                Cancel
+              </Button>
               <Button tone="shop" variant="primary" disabled={grant.pending} onClick={() => void grant.run(confirmation)}>
                 {grant.pending ? 'Granting…' : 'Grant Shards'}
               </Button>

@@ -14,6 +14,7 @@ import { AdminPageHeader } from '../components/AdminPageHeader'
 import { EventPackSummary } from '../components/EventPackSummary'
 import styles from '../components/EventPacks.module.css'
 import { eventStatuses } from '../event-status'
+import shopStyles from './ShopAdminPages.module.css'
 
 const statuses = Object.keys(eventStatuses) as EventStatus[]
 
@@ -28,7 +29,7 @@ export function EventPacksPage() {
   const events = useApiQuery(load)
 
   return (
-    <section className="column gap-m">
+    <section className={`column gap-m ${shopStyles.shop}`}>
       <AdminPageHeader title="Event packs">
         <ButtonLink to="/events/new" state={back} tone="shop" variant="primary" icon={<PlusIcon size={20} />}>
           New event pack
@@ -70,7 +71,9 @@ export function EventPacksPage() {
           )}
           {page >= Math.max(1, events.data.totalPages) ? (
             <div>
-              <Button onClick={() => update({ page: undefined })}>Go to first page</Button>
+              <Button tone="shop" onClick={() => update({ page: undefined })}>
+                Go to first page
+              </Button>
             </div>
           ) : (
             <Pagination page={events.data.page} totalPages={events.data.totalPages} tone="shop" onChange={(next) => update({ page: String(next) })} />

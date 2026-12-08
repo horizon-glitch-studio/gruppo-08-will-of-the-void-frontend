@@ -14,9 +14,9 @@ import styles from './AdminLayout.module.css'
 const sections = [
   { to: '/', label: 'Overview', icon: HouseIcon },
   { to: '/cards', label: 'Cards', icon: CardsIcon, tone: 'ship' },
-  { to: '/packs', label: 'Packs', icon: PackageIcon },
-  { to: '/events', label: 'Events', icon: CalendarIcon },
-  { to: '/shards', label: 'Grant Shards', icon: CurrencyEthIcon },
+  { to: '/packs', label: 'Packs', icon: PackageIcon, tone: 'shop' },
+  { to: '/events', label: 'Events', icon: CalendarIcon, tone: 'shop' },
+  { to: '/shards', label: 'Grant Shards', icon: CurrencyEthIcon, tone: 'shop' },
 ]
 
 const menuId = 'backoffice-menu'
