@@ -1,7 +1,7 @@
 import { ButtonLink } from '@/shared/components/Button'
 import { battleEndReasonLabel, battleVerdictLabel } from '../../labels'
 import { paths } from '../../routes/paths'
-import { BattleSummoners } from '../BattleSummoners'
+import { ArenaBattleSummoners } from '../ArenaBattleSummoners'
 import styles from './ReplayResult.module.css'
 
 /** One side at the end of the replay. avatar: the key from the replay, null without one. */
@@ -25,7 +25,7 @@ export function ReplayResult({ outcome, endReason, threshold, you, opponent, bat
         {battleVerdictLabel(outcome)}
       </h2>
       <p className={styles.reason}>{battleEndReasonLabel(endReason)}</p>
-      <BattleSummoners you={you} opponent={opponent} threshold={threshold} compact />
+      <ArenaBattleSummoners you={you} opponent={opponent} threshold={threshold} compact />
       <ButtonLink to={paths.battle(battleId)} variant="primary" tone="arena" className={styles.back}>
         Back to result
       </ButtonLink>

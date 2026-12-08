@@ -1,6 +1,6 @@
+import type { Orbit } from '@/shared/orbits'
 import type { PlayerRole } from './auth'
 import { apiRequest, setSession } from './client'
-import type { Orbit } from '@/shared/orbits'
 
 /** Battle record. winRate is a percentage with one decimal (wins / matches played × 100), 0 without battles. */
 export interface BattleStats {

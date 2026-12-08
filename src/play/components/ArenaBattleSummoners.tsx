@@ -2,7 +2,7 @@ import { SkeletonBlock, SkeletonText } from '@/shared/components/Loading'
 import { MeterBar } from '@/shared/components/MeterBar'
 import { useSummonerAvatar } from '../hooks/useSummonerAvatar'
 import { Avatar } from './Avatar'
-import styles from './BattleSummoners.module.css'
+import styles from './ArenaBattleSummoners.module.css'
 
 /** One side of a finished battle. avatar: the key, null without one. */
 interface BattleSide {
@@ -45,7 +45,7 @@ function Summoner({ side, player, threshold }: { side: 'you' | 'opponent'; playe
  * The two Summoners of a finished battle with their final Energy: you on the left, the opponent on the right. Battle result screen and end of the replay.
  * compact: a smaller Energy, for a narrow box (the end of the replay).
  */
-export function BattleSummoners({ you, opponent, threshold, compact = false }: { you: BattleSide; opponent: BattleSide; threshold: number; compact?: boolean }) {
+export function ArenaBattleSummoners({ you, opponent, threshold, compact = false }: { you: BattleSide; opponent: BattleSide; threshold: number; compact?: boolean }) {
   return (
     <div className={styles.players} data-size={compact ? 'compact' : undefined}>
       <Summoner side="you" player={you} threshold={threshold} />
@@ -57,8 +57,8 @@ export function BattleSummoners({ you, opponent, threshold, compact = false }: {
   )
 }
 
-/** Placeholder of {@link BattleSummoners}, with the same classes: the VS is known, the rest are placeholders. */
-export function BattleSummonersSkeleton() {
+/** Placeholder of {@link ArenaBattleSummoners}, with the same classes: the VS is known, the rest are placeholders. */
+export function ArenaBattleSummonersSkeleton() {
   const player = (side: 'you' | 'opponent') => (
     <div className={styles.player} data-side={side}>
       <SkeletonBlock shape="avatar" className={styles.avatar} />

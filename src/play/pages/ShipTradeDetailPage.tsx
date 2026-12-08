@@ -1,13 +1,13 @@
 import { useCallback } from 'react'
 import { useParams } from 'react-router'
-import { Skeleton } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
+import { Skeleton } from '@/shared/components/Loading'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { tradesService } from '../api/trades'
 import { ApiErrorBox } from '../components/ApiErrorBox'
-import { TradeItem, TradeSkeleton, type TradeAction } from '../components/TradeItem'
+import { ShipTradeItem, TradeSkeleton, type TradeAction } from '../components/ShipTradeItem'
 import { usePageTitle } from '../hooks/usePageTitle'
 
 /** One trade: cards on each side, status, and the answers while it is pending. */
@@ -41,7 +41,7 @@ export function ShipTradeDetailPage() {
         {respond.errorMessage && <ApiErrorBox code={respond.errorCode} message={respond.errorMessage} />}
         {trade && (
           <div aria-busy={refreshing || undefined} data-refreshing={refreshing || undefined}>
-            <TradeItem
+            <ShipTradeItem
               trade={trade}
               variant="detail"
               onRespond={(action) => void respond.run(tradeId, action)}

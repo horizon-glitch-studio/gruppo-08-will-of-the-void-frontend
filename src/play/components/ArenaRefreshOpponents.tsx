@@ -2,7 +2,7 @@ import { Button } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { SkeletonBlock } from '@/shared/components/Loading'
 
-interface RefreshOpponentsProps {
+interface ArenaRefreshOpponentsProps {
   /** The list is not loaded yet: a placeholder with the real label. */
   loading?: boolean
   /** The refresh, or the reload after it, is running. */
@@ -15,7 +15,7 @@ interface RefreshOpponentsProps {
 }
 
 /** Refresh opponents button of Quick and Ranked, beside the "Choose an opponent" heading, with the countdown under it. */
-export function RefreshOpponents({ loading = false, pending = false, disabled = false, secondsLeft = 0, errorMessage, onRefresh }: RefreshOpponentsProps) {
+export function ArenaRefreshOpponents({ loading = false, pending = false, disabled = false, secondsLeft = 0, errorMessage, onRefresh }: ArenaRefreshOpponentsProps) {
   if (loading) return <SkeletonBlock shape="button" label="Refresh opponents" />
   return (
     <div className="column gap-2xs">

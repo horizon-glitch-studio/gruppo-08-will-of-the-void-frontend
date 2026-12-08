@@ -13,7 +13,7 @@ import { paths } from '../routes/paths'
 import { AuthScreen } from './AuthScreen'
 import screenStyles from './AuthScreen.module.css'
 
-interface PlayerRegistrationFormProps {
+interface AuthRegistrationFormProps {
   register: (fields: Registration) => Promise<void>
   pending: boolean
   errorMessage?: string
@@ -22,7 +22,7 @@ interface PlayerRegistrationFormProps {
 }
 
 /** Renders the player registration form and its success confirmation. */
-export function PlayerRegistrationForm({ register, pending, errorMessage, fieldErrors: apiFieldErrors, success }: PlayerRegistrationFormProps) {
+export function AuthRegistrationForm({ register, pending, errorMessage, fieldErrors: apiFieldErrors, success }: AuthRegistrationFormProps) {
   const { fieldErrors, matches } = usePasswordConfirmation(apiFieldErrors, { password: 'password', confirmation: 'passwordConfirmation' })
   const { formRef, feedbackRef } = useFormErrorFocus({ pending, errorMessage, fieldErrors, focusFeedback: success })
   const [searchParams] = useSearchParams()

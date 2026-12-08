@@ -14,8 +14,8 @@ import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useFormErrorFocus } from '@/shared/hooks/useFormErrorFocus'
 import { adminCardsService, type AdminCard, type CardInput } from '../api/cards'
-import styles from './CardEditorForm.module.css'
 import { FactionBalancePanel } from './FactionBalancePanel'
+import styles from './CardEditorForm.module.css'
 
 type Draft = Record<keyof CardInput, string>
 

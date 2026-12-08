@@ -10,10 +10,10 @@ import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useAttackDeck } from '../hooks/useAttackDeck'
 import { paths } from '../routes/paths'
-import { DeckSelect } from './DeckSelect'
+import { ArenaDeckSelect } from './ArenaDeckSelect'
 
-/** Props of {@link RematchPanel}. */
-interface RematchPanelProps {
+/** Props of {@link ArenaRematchPanel}. */
+interface ArenaRematchPanelProps {
   /** The match just played. */
   battleId: string
   opponentName: string
@@ -22,7 +22,7 @@ interface RematchPanelProps {
 }
 
 /** Rematch after a Quick or Friend match: choose a deck and challenge the same Summoner again. Never used for Ranked. The page gives it its box. */
-export function RematchPanel({ battleId, opponentName, headingId }: RematchPanelProps) {
+export function ArenaRematchPanel({ battleId, opponentName, headingId }: ArenaRematchPanelProps) {
   const navigate = useNavigate()
   const decks = useApiQuery(decksService.list)
   const [chosenId, setChosenId] = useState<number>()
@@ -74,7 +74,7 @@ export function RematchPanel({ battleId, opponentName, headingId }: RematchPanel
 
       {/* Not having a valid deck is not an alarm: a normal text with a link, like in Ranked and Quick. */}
       {deck ? (
-        <DeckSelect
+        <ArenaDeckSelect
           label="Your deck"
           decks={validDecks}
           value={deck.id}

@@ -2,10 +2,10 @@
 import { CubeIcon, ShieldIcon, SwordIcon } from '@phosphor-icons/react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { Card } from '@/shared/api/cards'
-import cards from './cards.json'
 import { CardBack } from '@/shared/components/card/CardBack'
 import { CardFace } from '@/shared/components/card/CardFace'
 import { CardFrame } from '@/shared/components/card/CardFrame'
+import cards from './cards.json'
 import featured from './featured-cards.json'
 
 /*

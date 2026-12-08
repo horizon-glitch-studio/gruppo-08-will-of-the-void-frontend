@@ -3,14 +3,13 @@ import { useCallback, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { cardsService, type Economy } from '@/shared/api/cards'
 import { ErrorBox } from '@/shared/components/ErrorBox'
-import { Skeleton, SkeletonBlock, SkeletonPanel, SkeletonText } from '@/shared/components/Loading'
 import { Field } from '@/shared/components/Field'
+import { Skeleton, SkeletonBlock, SkeletonPanel, SkeletonText } from '@/shared/components/Loading'
 import { Panel } from '@/shared/components/Panel'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { orbitName, type Orbit } from '@/shared/orbits'
 import { arenaService, type Season } from '../api/arena'
-import { mockArenaEnabled, mockLeaderboard, mockPage, mockSeason } from '../api/mock/arena'
 import { Pagination } from '../components/Pagination'
 import { SummonerName, SummonerNameSkeleton } from '../components/SummonerName'
 import styles from './ArenaLeaderboardPage.module.css'
@@ -53,7 +52,7 @@ export function ArenaLeaderboardPage() {
 }
 
 function SeasonPanel() {
-  const load = useCallback((signal: AbortSignal) => (mockArenaEnabled ? Promise.resolve(mockSeason) : arenaService.currentSeason(signal)), [])
+  const load = useCallback((signal: AbortSignal) => arenaService.currentSeason(signal), [])
   const { status, data, errorMessage, reload } = useApiQuery(load)
   // Rewards come with the game rules. If this call fails, the season is still shown, without the amounts.
   const gameData = useApiQuery(cardsService.getGameData)
@@ -98,13 +97,8 @@ function seasonDates({ startsAt, endsAt }: Season) {
 
 function Standings({ orbit, user }: { orbit?: Orbit; user: ReturnType<typeof useCurrentUser>['user'] }) {
   const [page, setPage] = useState(0)
-  const mockEntries = mockArenaEnabled ? mockLeaderboard(user, orbit) : undefined
-  const load = useCallback(
-    (signal: AbortSignal) => (mockArenaEnabled ? Promise.resolve(mockPage(mockLeaderboard(user, orbit), page, pageSize)) : arenaService.leaderboard({ orbit, page, size: pageSize }, signal)),
-    [orbit, page, user],
-  )
+  const load = useCallback((signal: AbortSignal) => arenaService.leaderboard({ orbit, page, size: pageSize }, signal), [orbit, page])
   const { status, data, errorMessage, reload } = useApiQuery(load)
-  const current = mockEntries?.find(({ id }) => id === user.id)
 
   return (
     <section className="column gap-xs" aria-labelledby="standings-title">
@@ -135,7 +129,6 @@ function Standings({ orbit, user }: { orbit?: Orbit; user: ReturnType<typeof use
                 </table>
               </Panel>
             )}
-            {current && !data.items.some(({ id }) => id === current.id) && <p className="glass glass-box">Your rank is {numbers.format(current.position)}.</p>}
             <Pagination page={page} totalPages={data.totalPages} tone="arena" onChange={setPage} />
           </>
         )}

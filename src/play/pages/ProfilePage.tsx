@@ -68,7 +68,7 @@ function AccountSection() {
         <div>
           <dt>Email</dt>
           <dd className="column gap-2xs">
-            {/* Status icon like the deck status (DeckStatusIcon). Verified is said in words for screen readers, not verified in the sentence below */}
+            {/* Status icon like the deck status (ShipDeckStatusIcon). Verified is said in words for screen readers, not verified in the sentence below */}
             <span className={styles.emailLine}>
               {user.emailVerified ? <CheckCircleIcon className={styles.verifiedIcon} size={20} weight="bold" aria-hidden="true" /> : <CircleDashedIcon size={20} weight="bold" aria-hidden="true" />}
               <span className={styles.email}>

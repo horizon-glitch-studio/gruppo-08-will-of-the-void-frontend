@@ -8,7 +8,7 @@ import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { orbitName } from '@/shared/orbits'
 import { communityService } from '../api/community'
-import { AddFriendButton } from '../components/AddFriendButton'
+import { FriendsAddButton } from '../components/FriendsAddButton'
 import { SummonerRow, SummonerRows, SummonerRowsSkeleton } from '../components/SummonerRow'
 import { TrophyCount } from '../components/TrophyCount'
 import { useUrlParams } from '../hooks/useUrlParams'
@@ -80,7 +80,7 @@ function Results({ username }: { username: string }) {
                       {player.id === user.id && ' · You'}
                     </>
                   }
-                  actions={player.id !== user.id && <AddFriendButton username={player.username} />}
+                  actions={player.id !== user.id && <FriendsAddButton username={player.username} />}
                 />
               </li>
             ))}

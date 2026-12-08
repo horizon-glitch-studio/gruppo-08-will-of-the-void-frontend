@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react'
 import { CardsIcon, FlagCheckeredIcon, ScalesIcon, SkullIcon, StackIcon } from '@phosphor-icons/react'
+import { useEffect, useRef } from 'react'
 import { usePrefersReducedMotion } from '@/shared/hooks/usePrefersReducedMotion'
 import { describeEvent, type BattleViewer, type PlaybackEvent, type Side } from '../../replay'
 import { EventText } from './EventText'

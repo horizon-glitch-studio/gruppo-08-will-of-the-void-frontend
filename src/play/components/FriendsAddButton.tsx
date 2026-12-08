@@ -11,7 +11,7 @@ import { communityService } from '../api/community'
  * Add friend in a Summoner row of the community search, without opening the profile.
  * Shown only when there is no friendship yet; after the request it stays off, as "Request sent". Friends and requests to answer are handled on the profile.
  */
-export function AddFriendButton({ username }: { username: string }) {
+export function FriendsAddButton({ username }: { username: string }) {
   const load = useCallback((signal: AbortSignal) => communityService.relationshipWith(username, signal), [username])
   const { status, data, errorMessage, refreshing, reload } = useApiQuery(load)
   const send = useApiAction(async () => {

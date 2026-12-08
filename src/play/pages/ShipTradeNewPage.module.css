@@ -87,7 +87,7 @@
   padding: var(--space-s);
 }
 
-/* As the switch of the card filters (CardFilters.module.css) */
+/* As the switch of the card filters (ShipCardFilters.module.css) */
 .switch {
   display: inline-flex;
   align-items: center;

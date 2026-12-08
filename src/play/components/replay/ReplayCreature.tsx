@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { MeterBar } from '@/shared/components/MeterBar'
 import { CardFace } from '@/shared/components/card/CardFace'
 import { CardFlip } from '@/shared/components/card/CardFlip'
-import { MeterBar } from '@/shared/components/MeterBar'
 import type { ArenaCardState } from '../../replay'
 import { NumberPop } from './NumberPop'
 import { replayCard, type CardCatalog } from './replayCards'

@@ -1,8 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
-import { CardFrame } from './card/CardFrame'
 import { Panel } from './Panel'
 import { VoidOrbit } from './VoidOrbit'
+import { CardFrame } from './card/CardFrame'
 import styles from './Loading.module.css'
 
 type LoadingSize = 'inline' | 'section' | 'screen'

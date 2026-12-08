@@ -4,19 +4,19 @@ import { useNavigate } from 'react-router'
 import { arenaService, opponentClosed } from '@/play/api/arena'
 import { decksService } from '@/play/api/decks'
 import { Button, ButtonLink } from '@/shared/components/Button'
-import { Skeleton, SkeletonField } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
+import { Skeleton, SkeletonField } from '@/shared/components/Loading'
 import { Modal } from '@/shared/components/Modal'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { orbitName } from '@/shared/orbits'
+import { ArenaDeckSelect, NoValidDeck } from '../components/ArenaDeckSelect'
 import { ArenaOpponentsSkeleton } from '../components/ArenaOpponentsSkeleton'
-import { RefreshOpponents } from '../components/RefreshOpponents'
+import { ArenaRefreshOpponents } from '../components/ArenaRefreshOpponents'
 import { SummonerName } from '../components/SummonerName'
-import { TrophyCount } from '../components/TrophyCount'
-import { DeckSelect, NoValidDeck } from '../components/DeckSelect'
 import { BattleRecord } from '../components/SummonerProfile'
+import { TrophyCount } from '../components/TrophyCount'
 import { useAttackDeck } from '../hooks/useAttackDeck'
 import { useDeckParam, withDeck } from '../hooks/useDeckParam'
 import { paths } from '../routes/paths'
@@ -133,7 +133,7 @@ export function ArenaRankedPage() {
             <h2 id="ranked-opponents" className="h3">
               Choose an opponent
             </h2>
-            <RefreshOpponents loading />
+            <ArenaRefreshOpponents loading />
           </div>
           <Skeleton loading label="Loading opponents…" className="column gap-m" fallback={<ArenaOpponentsSkeleton action="Attack in Ranked" />} />
         </section>
@@ -187,7 +187,7 @@ export function ArenaRankedPage() {
           </h2>
           {deck && data.defense ? (
             <div className={styles.decks}>
-              <DeckSelect
+              <ArenaDeckSelect
                 label="Attacking deck"
                 decks={validDecks}
                 value={deck.id}
@@ -196,7 +196,7 @@ export function ArenaRankedPage() {
                   attackDeck.save(id)
                 }}
               />
-              <DeckSelect
+              <ArenaDeckSelect
                 label="Defense deck"
                 decks={validDecks}
                 value={(setDefense.pending || refreshing) && defenseChoice !== undefined ? defenseChoice : data.defense.id}
@@ -235,7 +235,7 @@ export function ArenaRankedPage() {
             <h2 id="ranked-opponents" className="h3">
               Choose an opponent
             </h2>
-            <RefreshOpponents pending={updatingOpponents} disabled={busy} secondsLeft={secondsLeft} errorMessage={refresh.errorMessage} onRefresh={() => void refresh.run()} />
+            <ArenaRefreshOpponents pending={updatingOpponents} disabled={busy} secondsLeft={secondsLeft} errorMessage={refresh.errorMessage} onRefresh={() => void refresh.run()} />
           </div>
 
           {errorMessage && <ErrorBox message={errorMessage} onRetry={reload} />}

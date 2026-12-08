@@ -134,7 +134,7 @@
   font-weight: var(--weight-regular);
 }
 
-/* Drawer of the deck on small screens: wider than the menus. At 26rem the card rows (DeckPanel) keep − + beside the name, where the screen allows it */
+/* Drawer of the deck on small screens: wider than the menus. At 26rem the card rows (ShipDeckPanel) keep − + beside the name, where the screen allows it */
 .drawer {
   width: min(26rem, 100vw - var(--space-l));
 }

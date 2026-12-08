@@ -4,16 +4,16 @@ import { useSearchParams } from 'react-router'
 import { cardImage, CARD_IMAGE_SIZE } from '@/shared/api/card-images'
 import { cardsService } from '@/shared/api/cards'
 import { Button, ButtonLink } from '@/shared/components/Button'
-import { Skeleton, SkeletonBlock, SkeletonPanel, SkeletonText, SkeletonList } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Field } from '@/shared/components/Field'
+import { Skeleton, SkeletonBlock, SkeletonPanel, SkeletonText, SkeletonList } from '@/shared/components/Loading'
 import { Modal } from '@/shared/components/Modal'
 import { Panel } from '@/shared/components/Panel'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { decksService, type Deck } from '../api/decks'
 import { deckCover } from '../cardSort'
-import { DeckStatusIcon } from '../components/DeckStatusIcon'
+import { ShipDeckStatusIcon } from '../components/ShipDeckStatusIcon'
 import { deckErrorText, deckStatusLabel } from '../labels'
 import { paths } from '../routes/paths'
 import styles from './ShipDecksPage.module.css'
@@ -133,7 +133,7 @@ export function ShipDecksPage() {
                       </div>
 
                       <p className={styles.status} data-status={deck.status}>
-                        <DeckStatusIcon status={deck.status} />
+                        <ShipDeckStatusIcon status={deck.status} />
                         {deckStatusLabel(deck.status)}
                         <span className={styles.size}>
                           {deck.totalCards}

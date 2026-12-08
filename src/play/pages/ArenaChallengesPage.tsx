@@ -15,7 +15,7 @@ import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { applyPreferences } from '@/shared/preferences'
 import type { Battle } from '../api/arena'
-import { DeckSelect } from '../components/DeckSelect'
+import { ArenaDeckSelect } from '../components/ArenaDeckSelect'
 import { SummonerName, SummonerNameSkeleton } from '../components/SummonerName'
 import { useAttackDeck } from '../hooks/useAttackDeck'
 import { battleModeLabel } from '../labels'
@@ -223,7 +223,7 @@ export function ArenaChallengesPage() {
                           You have no valid deck. <Link to={paths.decks}>Fix or create deck</Link> to accept.
                         </p>
                       ) : (
-                        <DeckSelect
+                        <ArenaDeckSelect
                           label="Your deck"
                           decks={validDecks}
                           value={deckId}

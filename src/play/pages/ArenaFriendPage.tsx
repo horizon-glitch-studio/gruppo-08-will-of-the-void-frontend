@@ -4,12 +4,12 @@ import { arenaService } from '@/play/api/arena'
 import { communityService, MAX_FRIENDS } from '@/play/api/community'
 import { decksService } from '@/play/api/decks'
 import { Button, ButtonLink } from '@/shared/components/Button'
-import { Skeleton, SkeletonField } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
+import { Skeleton, SkeletonField } from '@/shared/components/Loading'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
+import { ArenaDeckSelect, NoValidDeck } from '../components/ArenaDeckSelect'
 import { ArenaOpponentsSkeleton } from '../components/ArenaOpponentsSkeleton'
-import { DeckSelect, NoValidDeck } from '../components/DeckSelect'
 import { SummonerName } from '../components/SummonerName'
 import { TrophyCount } from '../components/TrophyCount'
 import { useAttackDeck } from '../hooks/useAttackDeck'
@@ -58,7 +58,7 @@ export function ArenaFriendPage() {
         <Skeleton loading={loading} fallback={<SkeletonField label="Your deck" />}>
           {data &&
             (deck ? (
-              <DeckSelect
+              <ArenaDeckSelect
                 label="Your deck"
                 decks={validDecks}
                 value={deck.id}

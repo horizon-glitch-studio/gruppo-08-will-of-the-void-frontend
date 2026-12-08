@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { SkeletonBlock } from '@/shared/components/Loading'
 import { Modal } from '@/shared/components/Modal'
 import { RoundButton } from '@/shared/components/RoundButton'
-import styles from './DeckHelpHeading.module.css'
+import styles from './ShipDeckHelpHeading.module.css'
 
 /** Title of the collection in the deck editor, with a (?) button that opens how to add and remove cards. id: the id of the title, for the section it names. */
-export function DeckHelpHeading({ id }: { id: string }) {
+export function ShipDeckHelpHeading({ id }: { id: string }) {
   const [open, setOpen] = useState(false)
   return (
     <div className={styles.head}>
@@ -27,8 +27,8 @@ export function DeckHelpHeading({ id }: { id: string }) {
   )
 }
 
-/** Placeholder of {@link DeckHelpHeading}: the real title, a circle in place of the (?) button. */
-export function DeckHelpHeadingSkeleton() {
+/** Placeholder of {@link ShipDeckHelpHeading}: the real title, a circle in place of the (?) button. */
+export function ShipDeckHelpHeadingSkeleton() {
   return (
     <div className={styles.head}>
       <h2 className={styles.title}>Add from collection</h2>

@@ -1,8 +1,8 @@
 import { ArrowsLeftRightIcon, CheckCircleIcon, ClockCountdownIcon, HourglassMediumIcon, ProhibitIcon, WarningCircleIcon, XCircleIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { Button } from '@/shared/components/Button'
-import { Modal } from '@/shared/components/Modal'
 import { SkeletonBlock, SkeletonPanel, SkeletonText } from '@/shared/components/Loading'
+import { Modal } from '@/shared/components/Modal'
 import { Panel } from '@/shared/components/Panel'
 import { CardFace } from '@/shared/components/card/CardFace'
 import { formatDateTime } from '@/shared/dates'
@@ -13,7 +13,7 @@ import { paths } from '../routes/paths'
 import { timeUntil } from '../timeLeft'
 import { CardThumb } from './CardThumb'
 import { SummonerName, SummonerNameSkeleton } from './SummonerName'
-import styles from './TradeItem.module.css'
+import styles from './ShipTradeItem.module.css'
 
 export type TradeAction = 'accept' | 'reject' | 'cancel'
 
@@ -30,7 +30,7 @@ const STATUS_ICONS: Record<TradeStatus, typeof HourglassMediumIcon> = {
 /** Width of a card on the trade screen: two per row on a phone; on wider screens a card grows up to 18rem before another fits beside it. */
 const CARD_SIZES = '(min-width: 48rem) 18rem, calc(50vw - 1.5rem)'
 
-interface TradeItemProps {
+interface ShipTradeItemProps {
   trade: Trade
   /** Runs an answer. Left out where the trade is shown without actions. */
   onRespond?: (action: TradeAction) => void
@@ -81,7 +81,7 @@ function TradeSide({ title, cards, variant }: { title: string; cards: Trade['off
  * and the answers while it is pending. Used by the trade list and by the trade screen.
  * In the API the offered cards always come from the proposer. Accepting and rejecting ask for confirmation: a trade cannot be undone.
  */
-export function TradeItem({ trade, onRespond, pending = false, pendingAction, variant = 'list' }: TradeItemProps) {
+export function ShipTradeItem({ trade, onRespond, pending = false, pendingAction, variant = 'list' }: ShipTradeItemProps) {
   const { user } = useCurrentUser()
   // Answer to confirm in the dialog. Kept after closing, so the text does not change while the dialog fades out
   const [confirming, setConfirming] = useState(false)

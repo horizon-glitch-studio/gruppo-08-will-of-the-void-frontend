@@ -7,8 +7,8 @@ import { Field } from '@/shared/components/Field'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useFormErrorFocus } from '@/shared/hooks/useFormErrorFocus'
 import { AuthScreen } from '../components/AuthScreen'
-import styles from '../components/AuthScreen.module.css'
 import { paths } from '../routes/paths'
+import styles from '../components/AuthScreen.module.css'
 
 /** Requests a reset link without revealing whether the email belongs to an account. */
 export function AuthForgotPasswordPage() {

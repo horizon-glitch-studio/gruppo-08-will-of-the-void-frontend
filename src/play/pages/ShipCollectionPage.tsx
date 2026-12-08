@@ -1,17 +1,17 @@
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import { cardsService, type Card } from '@/shared/api/cards'
-import { Skeleton, SkeletonCards, SkeletonText } from '@/shared/components/Loading'
 import { ErrorBox } from '@/shared/components/ErrorBox'
+import { Skeleton, SkeletonCards, SkeletonText } from '@/shared/components/Loading'
 import { CardFace } from '@/shared/components/card/CardFace'
 import { formatDate, formatDateTime } from '@/shared/dates'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { collectionService } from '../api/collection'
 import { sortCards, sortCatalog, toCardSort } from '../cardSort'
-import { CardFilters } from '../components/CardFilters'
 import { LinkTabs } from '../components/LinkTabs'
 import { Pagination } from '../components/Pagination'
+import { ShipCardFilters } from '../components/ShipCardFilters'
 import { useBackToHere } from '../hooks/usePageMeta'
 import { toInt, useUrlParams } from '../hooks/useUrlParams'
 import { plural } from '../labels'
@@ -100,7 +100,7 @@ export function ShipCollectionPage() {
       />
 
       {!archive && (
-        <CardFilters
+        <ShipCardFilters
           values={{ sort, rarityId: rarityId === undefined ? '' : String(rarityId), factionId: factionId === undefined ? '' : String(factionId), search, playable: availableInDeck }}
           onChange={(changes) =>
             update({
