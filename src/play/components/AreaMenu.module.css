@@ -8,11 +8,10 @@
  * On the open sides the clip stays 2px outside the image: an edge drawn across the image would leave a thin line of its pixels.
  */
 
-/* Takes the free height of the page (main is a flex column), used by the wide layout. On narrow screens the content stays at the top */
+/* Takes the free height of the page (.fill-height), used by the wide layout. On narrow screens the content stays at the top */
 .menu {
   container: area-menu / inline-size;
   display: flex;
-  flex: 1;
   flex-direction: column;
   gap: var(--space-l);
   padding-block: var(--space-s);
@@ -80,7 +79,7 @@
 
 .description {
   color: var(--color-text-muted);
-  font-size: 0.9375rem;
+  font-size: var(--text-sm);
   line-height: var(--leading-normal);
 }
 
@@ -241,8 +240,8 @@
 @media (hover: hover) {
   .card:hover,
   .smallCard:hover {
-    --_glow: 22px;
-    --_glow-strength: 65%;
+    --_glow: 16px;
+    --_glow-strength: 70%;
   }
 
   /* 4% larger, 2% past each edge: inset in % follows the height for top and bottom and the width for the sides, so it stays centered */

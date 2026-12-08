@@ -34,7 +34,7 @@
 
 .creature[data-defeated] :global(.game-card),
 .leaving :global(.game-card) {
-  opacity: 0.45;
+  opacity: var(--opacity-faded);
   filter: grayscale(1);
 }
 

@@ -12,12 +12,11 @@ import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { BattleSummoners, BattleSummonersSkeleton } from '../components/BattleSummoners'
 import { RematchPanel } from '../components/RematchPanel'
 import { battleOutcome, formatTrophyDelta } from '../content/battles'
-import { battleEndReasonLabel, battleModeLabel } from '../labels'
+import { battleEndReasonLabel, battleModeLabel, battleVerdictLabel } from '../labels'
 import { paths } from '../routes/paths'
 
 import styles from './ArenaBattlePage.module.css'
 
-const verdict = { WIN: 'The Void remembers your victory', LOSS: 'The Void remembers your defeat', DRAW: 'The Void remembers a draw' } as const
 // The same icons as the modes in Fight
 const MODE_ICONS = { RANKED: TrophyIcon, QUICK: LightningIcon, FRIEND: UsersThreeIcon } as const
 
@@ -64,14 +63,14 @@ export function ArenaBattlePage() {
     const reward = !ranked ? 'No reward' : delta === null ? 'No change' : `${formatTrophyDelta(delta)} Trophies`
 
     return (
-      <section aria-labelledby="battle-verdict" className={`column gap-m ${styles.result}`}>
+      <section aria-labelledby="battle-verdict" className="column gap-m">
         <Panel tone="arena">
           <div className={styles.outcome} data-outcome={outcome}>
             <p className={styles.mode}>
               <ModeIcon size={16} weight="bold" aria-hidden="true" />
               {battleModeLabel(battle.mode)} · win at {battle.winThreshold}
             </p>
-            <h2 id="battle-verdict">{verdict[outcome]}</h2>
+            <h2 id="battle-verdict">{battleVerdictLabel(outcome)}</h2>
             <BattleSummoners
               you={{ name: mine.player.username, avatar: mine.player.avatar, energy: mine.energy }}
               opponent={{ name: theirs.player.username, avatar: theirs.player.avatar, energy: theirs.energy }}
@@ -123,7 +122,7 @@ export function ArenaBattlePage() {
 /** Placeholder of the result in its real layout: the VS, the fact labels and the replay action are known, the rest are pills. */
 function BattleResultSkeleton() {
   return (
-    <div className={`column gap-m ${styles.result}`}>
+    <div className="column gap-m">
       <SkeletonPanel>
         <div className={styles.outcome}>
           <SkeletonText className={styles.mode} width="10rem" />

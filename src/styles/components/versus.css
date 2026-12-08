@@ -54,7 +54,7 @@
 }
 
 .versus-card[data-result='loses'] {
-  opacity: 0.45;
+  opacity: var(--opacity-faded);
   animation: versus-dim var(--_duration) var(--ease-out) var(--_duration) backwards;
 }
 

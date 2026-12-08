@@ -21,6 +21,7 @@ import { AuthResetPasswordPage } from '../pages/AuthResetPasswordPage'
 import { AuthVerifyEmailPage } from '../pages/AuthVerifyEmailPage'
 import { CommunityPage } from '../pages/CommunityPage'
 import { CommunitySummonerPage } from '../pages/CommunitySummonerPage'
+import { ConnectionLostPage } from '../pages/ConnectionLostPage'
 import { HubPage } from '../pages/HubPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { ProfileFriendsPage } from '../pages/ProfileFriendsPage'
@@ -84,7 +85,7 @@ export const router = createBrowserRouter(
     },
     {
       // Platform: needs a logged-in Summoner.
-      element: <RequireAuth adminRedirectAfterLogin />,
+      element: <RequireAuth adminRedirectAfterLogin errorScreen={(message, retry) => <ConnectionLostPage message={message} onRetry={retry} />} />,
       children: [
         {
           element: <PlatformLayout />,

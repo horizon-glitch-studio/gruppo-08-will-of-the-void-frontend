@@ -43,12 +43,12 @@
   font-weight: var(--weight-semibold);
 }
 
-/* Icon button: the target stays 44px for touch */
+/* Icon button: the target stays 44 px for touch */
 .close {
   display: grid;
   place-items: center;
-  min-inline-size: 44px;
-  min-block-size: 44px;
+  min-inline-size: var(--target-min);
+  min-block-size: var(--target-min);
   border: 0;
   padding: 0;
   background: none;

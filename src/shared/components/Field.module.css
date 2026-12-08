@@ -17,7 +17,7 @@
   inset-inline-end: 2px;
   display: grid;
   place-items: center;
-  inline-size: 2.75rem;
+  inline-size: var(--target-min);
   appearance: none;
   border: 0;
   background: transparent;

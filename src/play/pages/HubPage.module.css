@@ -32,7 +32,7 @@
  */
 .layout {
   --_gap: clamp(var(--space-s), 4cqmin, var(--space-l));
-  --_button-height: calc(28px + 2 * var(--space-s));
+  --_button-height: calc(var(--icon-size-l) + 2 * var(--space-s));
   /* Smallest Void whose label still fits inside the disk (measured: icon and text need about 90px of disk) */
   --_void-min: 14rem;
   --_padding: var(--space-s);

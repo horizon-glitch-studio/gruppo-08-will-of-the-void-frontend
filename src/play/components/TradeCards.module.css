@@ -23,7 +23,7 @@
 
 .row {
   display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  grid-template-columns: var(--thumb-size) minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-xs);
   padding-block: var(--space-3xs);
@@ -55,7 +55,7 @@
 /* Narrow lists (phones, the drawer): − + under the name, so the name keeps its width */
 @container (width < 22rem) {
   .row {
-    grid-template-columns: 3rem minmax(0, 1fr);
+    grid-template-columns: var(--thumb-size) minmax(0, 1fr);
     padding-block-end: var(--space-2xs);
   }
 

@@ -124,7 +124,7 @@
   flex-direction: row-reverse;
 }
 
-@media (max-width: 25rem) {
+@media (max-width: 27.99rem) {
   .action :global(.button-label) > [aria-hidden] {
     display: none;
   }

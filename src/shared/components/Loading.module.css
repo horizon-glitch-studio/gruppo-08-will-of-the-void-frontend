@@ -21,6 +21,16 @@
   color: var(--color-text-muted);
 }
 
+/* In a section: on frosted glass (.glass), readable over a screen background; plain inside a glass box or a panel */
+.status[data-size='section'] {
+  align-self: start;
+  padding: var(--space-xs) var(--space-s);
+}
+
+:global(:is(.glass, .panel)) .status[data-size='section'] {
+  padding: 0;
+}
+
 .status[data-size='inline'] {
   display: inline-flex;
   font-size: var(--text-sm);
@@ -111,8 +121,8 @@
 
 .block[data-shape='switch'] {
   position: relative;
-  inline-size: 2.75rem;
-  block-size: 1.5rem;
+  inline-size: var(--switch-width);
+  block-size: var(--switch-height);
   border: var(--border-width-field) solid var(--color-skeleton-border);
   border-radius: var(--radius-full);
   background: none;

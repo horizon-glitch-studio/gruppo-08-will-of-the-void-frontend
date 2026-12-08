@@ -84,9 +84,11 @@ export function BonusNotice({ hidden }: { hidden: boolean }) {
     void bonusesFor(today).then((bonuses) => {
       if (!active) return
       setDoneDay(today)
+      // The comeback bonus (after 7 days away, game data) gets the line of the Void, then its amount on a line of its own
       const granted = [
         bonuses?.dailyBonus.granted && `Daily bonus: ${shards(bonuses.dailyBonus.amount)}`,
-        bonuses?.comebackBonus.granted && `Welcome back: ${shards(bonuses.comebackBonus.amount)}`,
+        bonuses?.comebackBonus.granted && 'Seven days. I noticed. Welcome back, Summoner.',
+        bonuses?.comebackBonus.granted && `Comeback bonus: ${shards(bonuses.comebackBonus.amount)}`,
       ].filter((line): line is string => typeof line === 'string')
       if (granted.length === 0) return
       markShown(today)

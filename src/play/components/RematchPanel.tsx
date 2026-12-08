@@ -8,6 +8,7 @@ import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Skeleton, SkeletonBlock, SkeletonField } from '@/shared/components/Loading'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
+import { useAttackDeck } from '../hooks/useAttackDeck'
 import { paths } from '../routes/paths'
 import { DeckSelect } from './DeckSelect'
 
@@ -25,6 +26,7 @@ export function RematchPanel({ battleId, opponentName, headingId }: RematchPanel
   const navigate = useNavigate()
   const decks = useApiQuery(decksService.list)
   const [chosenId, setChosenId] = useState<number>()
+  const attackDeck = useAttackDeck()
   const [sent, setSent] = useState(false)
 
   // PLAYED: the match ran at once, show its result. PENDING: the opponent has to accept first.
@@ -64,7 +66,7 @@ export function RematchPanel({ battleId, opponentName, headingId }: RematchPanel
     )
 
   const validDecks = decks.data.filter((deck) => deck.status === 'VALID')
-  const deck = validDecks.find((item) => item.id === chosenId) ?? validDecks[0]
+  const deck = attackDeck.pick(validDecks, chosenId)
 
   return (
     <div className="column gap-s">
@@ -72,10 +74,18 @@ export function RematchPanel({ battleId, opponentName, headingId }: RematchPanel
 
       {/* Not having a valid deck is not an alarm: a normal text with a link, like in Ranked and Quick. */}
       {deck ? (
-        <DeckSelect label="Your deck" decks={validDecks} value={deck.id} onChange={setChosenId} />
+        <DeckSelect
+          label="Your deck"
+          decks={validDecks}
+          value={deck.id}
+          onChange={(id) => {
+            setChosenId(id)
+            attackDeck.save(id)
+          }}
+        />
       ) : (
         <p>
-          You have no valid deck. <Link to={paths.decks}>Fix or create a deck</Link> to play again.
+          You have no valid deck. <Link to={paths.decks}>Fix or create deck</Link> to play again.
         </p>
       )}
 

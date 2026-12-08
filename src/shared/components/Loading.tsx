@@ -19,12 +19,12 @@ export function VoidSpinner({ size = 'inline' }: { size?: LoadingSize }) {
 }
 
 /**
- * Spinner with a status message read by screen readers.
+ * Spinner with a status message read by screen readers. In a section it sits on frosted glass, readable over a screen background.
  * On a whole screen the label is hidden on screen: the orbit alone matches the app startup (app-loading.html), so startup and session check read as one.
  */
 export function LoadingStatus({ label, size = 'section' }: { label: string; size?: LoadingSize }) {
   return (
-    <output className={styles.status} data-size={size}>
+    <output className={size === 'section' ? `glass ${styles.status}` : styles.status} data-size={size}>
       <VoidSpinner size={size} />
       {size === 'screen' ? <span className="visually-hidden">{label}</span> : label}
     </output>
@@ -116,20 +116,30 @@ export function SkeletonList({ count, className, itemClassName, children }: { co
 }
 
 /**
- * Placeholder of a list panel as the Arena ones (opponents, friends, challenges): the Summoner, a deck field and the actions.
- * summoner: the placeholder of the Summoner with avatar, where the screen has one (default: a name and a detail line). field: the real label of the deck field, when the panel has one. actions: the real button labels, side by side when more than one.
+ * Placeholder of a list entry as the Arena ones (opponents, friends, challenges): the Summoner, a deck field and the actions.
+ * summoner: the placeholder of the Summoner with avatar, where the screen has one (default: a name and a detail line). field: the real label of the deck field, when the entry has one. actions: the real button labels, side by side when more than one.
+ * panel: in its own panel, everything in a column; false for a row of a .list-rows list: no frame, the actions on the right (.entry-row).
  */
-export function SkeletonEntry({ summoner, field, actions }: { summoner?: ReactNode; field?: string; actions: string[] }) {
+export function SkeletonEntry({ summoner, field, actions, panel = true }: { summoner?: ReactNode; field?: string; actions: string[]; panel?: boolean }) {
   const buttons = actions.map((action) => <SkeletonBlock key={action} shape="button" label={action} />)
+  const name = summoner ?? (
+    <div className="column gap-3xs">
+      <SkeletonText as="h3" className="h4" width="10rem" />
+      <SkeletonText width="12rem" />
+    </div>
+  )
+  if (!panel)
+    return (
+      <div className="entry-row">
+        {name}
+        {field && <SkeletonField label={field} />}
+        <div className="row gap-s">{buttons}</div>
+      </div>
+    )
   return (
     <SkeletonPanel>
       <div className="column gap-s">
-        {summoner ?? (
-          <>
-            <SkeletonText as="h3" className="h4" width="10rem" />
-            <SkeletonText width="12rem" />
-          </>
-        )}
+        {name}
         {field && <SkeletonField label={field} />}
         {buttons.length > 1 ? <div className="row gap-s">{buttons}</div> : buttons}
       </div>

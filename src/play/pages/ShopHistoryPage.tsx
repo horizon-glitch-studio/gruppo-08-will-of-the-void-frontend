@@ -49,12 +49,12 @@ const loadOpenings = (signal: AbortSignal) => shopService.listOpenings({ size: P
 const loadTransactions = (signal: AbortSignal) => shopService.listShardTransactions({ size: PAGE_SIZE }, signal)
 
 /**
- * Purchase history screen: past pack openings and Shard transactions, newest first, one list per tab (?tab=shards for the transactions).
+ * Purchase history screen: Shard transactions and past pack openings, newest first, one list per tab (?tab=packs for the openings).
  * A purchase opens the pack at once, so every opening is also a purchase.
  */
 export function ShopHistoryPage() {
   const [params] = useUrlParams()
-  const shards = params.get('tab') === 'shards'
+  const packs = params.get('tab') === 'packs'
 
   return (
     <div className={`column gap-m ${styles.page}`}>
@@ -62,14 +62,14 @@ export function ShopHistoryPage() {
         label="History sections"
         tone="shop"
         tabs={[
-          { label: 'Opened packs', to: { search: '' }, current: !shards },
-          { label: 'Shard transactions', to: { search: '?tab=shards' }, current: shards },
+          { label: 'Shard transactions', to: { search: '' }, current: !packs },
+          { label: 'Opened packs', to: { search: '?tab=packs' }, current: packs },
         ]}
       />
 
-      {shards ? <TransactionList /> : <OpeningList />}
+      {packs ? <OpeningList /> : <TransactionList />}
 
-      <p className={styles.note}>Your 30-card starter deck was granted at registration. It is not a purchased starter pack.</p>
+      <p className={`glass ${styles.note}`}>Your 30-card starter deck was granted at registration. It is not a purchased starter pack.</p>
     </div>
   )
 }
@@ -87,9 +87,9 @@ function OpeningList() {
       {data && (
         <>
           {openings.items.length === 0 ? (
-            <p className={styles.empty}>No packs opened yet.</p>
+            <p className={`glass ${styles.empty}`}>No packs opened yet.</p>
           ) : (
-            <ul className={styles.rows}>
+            <ul className={`glass ${styles.rows}`}>
               {openings.items.map((opening) => (
                 <li key={opening.id} className={styles.row}>
                   <div className={styles.text}>
@@ -128,9 +128,9 @@ function TransactionList() {
       {data && (
         <>
           {transactions.items.length === 0 ? (
-            <p className={styles.empty}>No transactions yet.</p>
+            <p className={`glass ${styles.empty}`}>No transactions yet.</p>
           ) : (
-            <ul className={styles.rows}>
+            <ul className={`glass ${styles.rows}`}>
               {transactions.items.map((transaction) => (
                 <li key={transaction.id} className={styles.row}>
                   <div className={styles.text}>

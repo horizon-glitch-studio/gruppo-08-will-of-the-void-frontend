@@ -18,17 +18,17 @@ import styles from './Notifications.module.css'
 
 const PAGE_SIZE = 20
 
-/** The screen a notification is about. The ids say which battle, trade or card; without one, the list of that area. */
+/** The screen a notification is about. The ids say which battle or trade; without one, the list of that area. A departed Wanderer leads to the memory archive. */
 function target(notification: Notification): string {
-  const { type, battle, trade, card } = notification
+  const { type, battle, trade } = notification
   if (type === 'ATTACK_RECEIVED' || type === 'CHALLENGE_ACCEPTED') return battle ? paths.battle(battle) : paths.battleHistory
   if (type.startsWith('CHALLENGE_')) return paths.challenges
   if (type.startsWith('TRADE_')) return trade ? paths.trade(trade) : paths.trades
   if (type.startsWith('FRIEND_')) return paths.friends
-  if (type === 'WANDERER_DEPARTED') return card ? paths.card(card) : paths.cards
+  if (type === 'WANDERER_DEPARTED') return `${paths.cards}?tab=archive`
   if (type === 'DECK_INVALID') return paths.decks
   if (type === 'INVITE_BONUS') return paths.profile
-  if (type === 'COMEBACK_BONUS' || type === 'SEASON_REWARD' || type === 'ORBIT_REWARD') return `${paths.shopHistory}?tab=shards`
+  if (type === 'COMEBACK_BONUS' || type === 'SEASON_REWARD' || type === 'ORBIT_REWARD') return paths.shopHistory
   return paths.hub
 }
 

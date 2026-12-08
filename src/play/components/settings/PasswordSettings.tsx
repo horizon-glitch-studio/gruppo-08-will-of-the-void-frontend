@@ -1,4 +1,4 @@
-import { useEffect, useId, type FormEvent } from 'react'
+import { useEffect, type FormEvent } from 'react'
 import { authService } from '@/shared/api/auth'
 import { wrongPasswordAsFieldError } from '@/shared/api/error-message'
 import { usersService } from '@/shared/api/users'
@@ -23,7 +23,6 @@ export function PasswordSettings() {
   })
   const { fieldErrors, matches } = usePasswordConfirmation(change.fieldErrors, { password: 'newPassword', confirmation: 'newPasswordConfirmation' })
   const { formRef } = useFormErrorFocus({ ...change, fieldErrors })
-  const hintId = useId()
 
   // A saved password leaves the form: the fields empty out
   useEffect(() => {
@@ -46,10 +45,17 @@ export function PasswordSettings() {
         {/* Tells password managers which account the new password belongs to */}
         <input type="text" name="username" autoComplete="username" value={user.username} readOnly hidden />
         <Field name="currentPassword" label="Current password" type="password" autoComplete="current-password" required error={fieldErrors.currentPassword} />
-        <Field name="newPassword" label="New password" type="password" autoComplete="new-password" minLength={8} maxLength={72} required aria-describedby={hintId} error={fieldErrors.newPassword} />
-        <p id={hintId} className={styles.hint}>
-          At least 8 characters. Other devices will need to log in again.
-        </p>
+        <Field
+          name="newPassword"
+          label="New password"
+          type="password"
+          autoComplete="new-password"
+          minLength={8}
+          maxLength={72}
+          required
+          hint="8 to 72 characters. Other devices will need to log in again."
+          error={fieldErrors.newPassword}
+        />
         <Field name="newPasswordConfirmation" label="Confirm new password" type="password" autoComplete="new-password" maxLength={72} required error={fieldErrors.newPasswordConfirmation} />
         {/* A wrong password is already said on its field, where the focus goes */}
         {change.errorMessage && Object.keys(fieldErrors).length === 0 && <ErrorBox message={change.errorMessage} />}

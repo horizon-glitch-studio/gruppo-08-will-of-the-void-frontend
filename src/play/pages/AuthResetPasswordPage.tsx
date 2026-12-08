@@ -50,12 +50,12 @@ function ResetPasswordScreen({ token }: { token: string }) {
         <>
           <ErrorBox message={errorMessage ?? 'This reset link is incomplete. Request a new one to continue.'} />
           <ButtonLink ref={feedbackRef} className={styles.submit} to={paths.forgotPassword}>
-            Request a new link
+            Request new link
           </ButtonLink>
         </>
       ) : (
         <form ref={formRef} className="column gap-s" onSubmit={submit}>
-          <Field name="newPassword" label="New password" type="password" autoComplete="new-password" minLength={8} maxLength={72} required error={fieldErrors.newPassword} />
+          <Field name="newPassword" label="New password" type="password" autoComplete="new-password" minLength={8} maxLength={72} required hint="8 to 72 characters." error={fieldErrors.newPassword} />
           <Field name="newPasswordConfirmation" label="Confirm new password" type="password" autoComplete="new-password" maxLength={72} required error={fieldErrors.newPasswordConfirmation} />
           {errorMessage && <ErrorBox message={errorMessage} />}
           <Button className={styles.submit} variant="primary" type="submit" disabled={pending} pending={pending}>

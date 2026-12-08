@@ -3,7 +3,9 @@
  * The illustration of the Shop menu on top, out to the border and fading into the panel, as in the area menus.
  */
 
+/* The packs centered in the free height of the screen (.fill-height), above the bottom bar */
 .page {
+  justify-content: center;
   padding-block-end: var(--space-l);
 }
 
@@ -72,7 +74,6 @@
 
 .info {
   --round-color: var(--color-shop);
-  --round-fill: var(--color-surface);
   --round-hover-fill: color-mix(in oklch, var(--color-shop) 30%, var(--color-surface));
 
   flex: none;

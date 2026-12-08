@@ -107,7 +107,7 @@ export function ReplayControls({ playback, log, logPanel }: ReplayControlsProps)
           <IconButton
             className={`${styles.control} ${styles.logPanel}`}
             label="Event log"
-            title={logPanel.open ? 'Hide the event log' : 'Show the event log'}
+            title={logPanel.open ? 'Hide event log' : 'Show event log'}
             aria-expanded={logPanel.open}
             aria-controls={logPanel.id}
             disabled={disabled}

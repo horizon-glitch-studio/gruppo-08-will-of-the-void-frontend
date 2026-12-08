@@ -7,7 +7,7 @@ import { apiErrorMessage } from '@/shared/api/error-message'
 import { usersService } from '@/shared/api/users'
 import { Button } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
-import { Skeleton, SkeletonBlock, SkeletonEntry, SkeletonList, SkeletonPanel } from '@/shared/components/Loading'
+import { Skeleton, SkeletonBlock, SkeletonEntry, SkeletonField, SkeletonList, SkeletonPanel } from '@/shared/components/Loading'
 import { Panel } from '@/shared/components/Panel'
 import { formatDateTime } from '@/shared/dates'
 import { useApiAction } from '@/shared/hooks/useApiAction'
@@ -17,6 +17,7 @@ import { applyPreferences } from '@/shared/preferences'
 import type { Battle } from '../api/arena'
 import { DeckSelect } from '../components/DeckSelect'
 import { SummonerName, SummonerNameSkeleton } from '../components/SummonerName'
+import { useAttackDeck } from '../hooks/useAttackDeck'
 import { battleModeLabel } from '../labels'
 import { paths } from '../routes/paths'
 import { timeUntil } from '../timeLeft'
@@ -26,7 +27,7 @@ const AUTOMATIC_DEFENSE_HINT = 'When off, Friend and Quick attacks always arrive
 
 /**
  * Loads the pending challenges and the decks of the Summoner. Declared outside the component so the function stays stable.
- * now is the time of the answer: the expiry times count from the last load.
+ * now is the time of the answer: the expiry times count from it, and from the page clock after it.
  */
 async function load(signal: AbortSignal) {
   const [battles, decks] = await Promise.all([arenaService.history({ status: 'PENDING', size: 50 }, signal), decksService.list(signal)])
@@ -121,10 +122,17 @@ export function ArenaChallengesPage() {
   const navigate = useNavigate()
   const { user, reload: reloadUser } = useCurrentUser()
   const { status, data, errorMessage, refreshing, reload } = useApiQuery(load)
-  // Deck chosen for each received challenge (battle id -> deck id). The first valid deck is used until the Summoner chooses.
+  // Deck chosen for each received challenge (battle id -> deck id). The preferred attack deck is used until the Summoner chooses.
   const [chosen, setChosen] = useState<Record<number, number>>({})
+  const attackDeck = useAttackDeck()
   // The challenge the last action was about, so its error appears next to it.
   const [actingOn, setActingOn] = useState<number>()
+  // Clock for the expiry of the challenges on screen, every 30 seconds: a challenge that expires while the page is open turns Expired and its Accept goes off
+  const [tick, setTick] = useState(Date.now)
+  useEffect(() => {
+    const timer = setInterval(() => setTick(Date.now()), 30_000)
+    return () => clearInterval(timer)
+  }, [])
 
   const answer = useApiAction(async (action: 'accept' | 'reject' | 'cancel', battleId: number, deckId?: number) => {
     setActingOn(battleId)
@@ -142,13 +150,29 @@ export function ArenaChallengesPage() {
     await reloadUser()
   })
 
-  if (status === 'loading') return <ChallengesSkeleton />
-  if (status === 'error') return <ErrorBox message={errorMessage} onRetry={reload} />
+  // The switch has the same place in every state, so React keeps it mounted: it loads its setting once, not again when the challenges arrive
+  if (status === 'loading')
+    return (
+      <div className="column gap-m">
+        <AutomaticDefenseSwitch />
+        <ChallengesSkeleton />
+      </div>
+    )
+  if (status === 'error')
+    return (
+      <div className="column gap-m">
+        <AutomaticDefenseSwitch />
+        <ErrorBox message={errorMessage} onRetry={reload} />
+      </div>
+    )
 
   const busy = answer.pending || refreshing
   const validDecks = data.decks.filter((deck) => deck.status === 'VALID')
   const received = data.battles.items.filter((battle) => battle.opponent.id === user.id)
   const sent = data.battles.items.filter((battle) => battle.challenger.id === user.id)
+  // The later of the last load and the clock (Date.now() is not allowed during render)
+  const now = Math.max(data.now, tick)
+  const expired = (battle: Battle) => battle.expiresAt !== null && new Date(battle.expiresAt).getTime() <= now
 
   /** Mode and expiry of a challenge on one muted line. The expiry is a relative time, or "Expired" once past, with the full date in the tooltip in the Summoner's time zone. */
   const meta = (battle: Battle) => (
@@ -161,7 +185,7 @@ export function ArenaChallengesPage() {
         <span className={styles.item}>
           <HourglassMediumIcon size={16} weight="bold" aria-hidden="true" />
           <time dateTime={battle.expiresAt} title={formatDateTime(battle.expiresAt, user.timezone)}>
-            {new Date(battle.expiresAt).getTime() <= data.now ? 'Expired' : `Expires ${timeUntil(battle.expiresAt, data.now)}`}
+            {expired(battle) ? 'Expired' : `Expires ${timeUntil(battle.expiresAt, now)}`}
           </time>
         </span>
       )}
@@ -170,48 +194,63 @@ export function ArenaChallengesPage() {
 
   return (
     <div className="column gap-m">
+      <AutomaticDefenseSwitch />
+
       {/* A failed reload keeps the old data on screen: the error is shown here, above the lists. */}
       {errorMessage && <ErrorBox message={errorMessage} onRetry={reload} />}
 
-      <AutomaticDefenseSwitch />
-
-      <section aria-labelledby="received-challenges" className="column gap-s">
+      {/* Each list on frosted glass over the Challenges image, one row per challenge */}
+      <section aria-labelledby="received-challenges" className="glass glass-box column gap-s">
         <h2 id="received-challenges" className="h3">
           Received
         </h2>
         {received.length === 0 ? (
           <p>No challenges waiting for you.</p>
         ) : (
-          <ul className="list-plain column gap-s" data-refreshing={refreshing || undefined} aria-busy={refreshing}>
+          <ul className="list-rows" data-refreshing={refreshing || undefined} aria-busy={refreshing}>
             {received.map((battle) => {
-              const deckId = chosen[battle.id] ?? validDecks[0]?.id
+              const deckId = attackDeck.pick(validDecks, chosen[battle.id])?.id
               return (
-                <li key={battle.id}>
-                  <Panel as="div" tone="arena">
-                    <div className="column gap-s">
-                      <SummonerName username={battle.challenger.username} avatar={battle.challenger.avatar} heading="h3" detail={meta(battle)} />
+                <li key={battle.id} className="column gap-s">
+                  {/* The Summoner, the deck to answer with and the actions on one row on wide screens */}
+                  <div className={`entry-row ${styles.answer}`}>
+                    <SummonerName username={battle.challenger.username} avatar={battle.challenger.avatar} heading="h3" detail={meta(battle)} />
 
-                      {/* Not having a valid deck is not an alarm: a normal text with a link, like in Ranked and Quick. */}
+                    {/* Not having a valid deck is not an alarm: a normal text with a link, like in Ranked and Quick. */}
+                    <div className={styles.deck}>
                       {deckId === undefined ? (
                         <p>
-                          You have no valid deck. <Link to={paths.decks}>Fix or create a deck</Link> to accept.
+                          You have no valid deck. <Link to={paths.decks}>Fix or create deck</Link> to accept.
                         </p>
                       ) : (
-                        <DeckSelect label="Your deck" decks={validDecks} value={deckId} onChange={(id) => setChosen((previous) => ({ ...previous, [battle.id]: id }))} />
+                        <DeckSelect
+                          label="Your deck"
+                          decks={validDecks}
+                          value={deckId}
+                          onChange={(id) => {
+                            // Saving the preferred deck would move the challenges without a choice to it: they keep the deck they show
+                            const shown = received.flatMap((item) => {
+                              const deck = attackDeck.pick(validDecks, chosen[item.id])
+                              return deck ? [[item.id, deck.id] as const] : []
+                            })
+                            setChosen({ ...Object.fromEntries(shown), [battle.id]: id })
+                            attackDeck.save(id)
+                          }}
+                        />
                       )}
-
-                      <div className="row gap-s">
-                        <Button tone="arena" disabled={busy || deckId === undefined} onClick={() => deckId !== undefined && void answer.run('accept', battle.id, deckId)}>
-                          Accept<span className="visually-hidden"> challenge from {battle.challenger.username}</span>
-                        </Button>
-                        <Button tone="arena" disabled={busy} onClick={() => void answer.run('reject', battle.id)}>
-                          Reject<span className="visually-hidden"> challenge from {battle.challenger.username}</span>
-                        </Button>
-                      </div>
-
-                      {actingOn === battle.id && answer.errorMessage && <ErrorBox message={answer.errorMessage} />}
                     </div>
-                  </Panel>
+
+                    <div className="row gap-s">
+                      <Button tone="arena" disabled={busy || deckId === undefined || expired(battle)} onClick={() => deckId !== undefined && void answer.run('accept', battle.id, deckId)}>
+                        Accept<span className="visually-hidden"> challenge from {battle.challenger.username}</span>
+                      </Button>
+                      <Button tone="arena" disabled={busy} onClick={() => void answer.run('reject', battle.id)}>
+                        Reject<span className="visually-hidden"> challenge from {battle.challenger.username}</span>
+                      </Button>
+                    </div>
+                  </div>
+
+                  {actingOn === battle.id && answer.errorMessage && <ErrorBox message={answer.errorMessage} />}
                 </li>
               )
             })}
@@ -219,25 +258,23 @@ export function ArenaChallengesPage() {
         )}
       </section>
 
-      <section aria-labelledby="sent-challenges" className="column gap-s">
+      <section aria-labelledby="sent-challenges" className="glass glass-box column gap-s">
         <h2 id="sent-challenges" className="h3">
           Sent
         </h2>
         {sent.length === 0 ? (
           <p>You have no challenges waiting for an answer.</p>
         ) : (
-          <ul className="list-plain column gap-s" data-refreshing={refreshing || undefined} aria-busy={refreshing}>
+          <ul className="list-rows" data-refreshing={refreshing || undefined} aria-busy={refreshing}>
             {sent.map((battle) => (
-              <li key={battle.id}>
-                <Panel as="div" tone="arena">
-                  <div className="column gap-s">
-                    <SummonerName username={battle.opponent.username} avatar={battle.opponent.avatar} heading="h3" detail={meta(battle)} />
-                    <Button tone="arena" disabled={busy} onClick={() => void answer.run('cancel', battle.id)}>
-                      Cancel<span className="visually-hidden"> challenge to {battle.opponent.username}</span>
-                    </Button>
-                    {actingOn === battle.id && answer.errorMessage && <ErrorBox message={answer.errorMessage} />}
-                  </div>
-                </Panel>
+              <li key={battle.id} className="column gap-s">
+                <div className="entry-row">
+                  <SummonerName username={battle.opponent.username} avatar={battle.opponent.avatar} heading="h3" detail={meta(battle)} />
+                  <Button tone="arena" disabled={busy} onClick={() => void answer.run('cancel', battle.id)}>
+                    Cancel<span className="visually-hidden"> challenge to {battle.opponent.username}</span>
+                  </Button>
+                </div>
+                {actingOn === battle.id && answer.errorMessage && <ErrorBox message={answer.errorMessage} />}
               </li>
             ))}
           </ul>
@@ -247,34 +284,43 @@ export function ArenaChallengesPage() {
   )
 }
 
-/** While the challenges load: the switch and the two headings are known, each list gets panels with the real deck label and actions. */
+/** While the challenges load: the two headings are known, each list gets rows with the real deck label and actions. The switch stays outside, in the page. */
 function ChallengesSkeleton() {
   return (
-    <div className="column gap-m">
-      <AutomaticDefenseSwitch />
-      <section className="column gap-s">
+    <>
+      <section className="glass glass-box column gap-s">
         <h2 className="h3">Received</h2>
         <Skeleton
           loading
           label="Loading challenges…"
           fallback={
-            <SkeletonList count={1} className="list-plain column gap-s">
-              <SkeletonEntry summoner={<SummonerNameSkeleton heading="h3" />} field="Your deck" actions={['Accept', 'Reject']} />
+            <SkeletonList count={1} className="list-rows">
+              {/* The same row as a received challenge, so the deck field keeps its width */}
+              <div className={`entry-row ${styles.answer}`}>
+                <SummonerNameSkeleton heading="h3" />
+                <div className={styles.deck}>
+                  <SkeletonField label="Your deck" />
+                </div>
+                <div className="row gap-s">
+                  <SkeletonBlock shape="button" label="Accept" />
+                  <SkeletonBlock shape="button" label="Reject" />
+                </div>
+              </div>
             </SkeletonList>
           }
         />
       </section>
-      <section className="column gap-s">
+      <section className="glass glass-box column gap-s">
         <h2 className="h3">Sent</h2>
         <Skeleton
           loading
           fallback={
-            <SkeletonList count={1} className="list-plain column gap-s">
-              <SkeletonEntry summoner={<SummonerNameSkeleton heading="h3" />} actions={['Cancel']} />
+            <SkeletonList count={1} className="list-rows">
+              <SkeletonEntry summoner={<SummonerNameSkeleton heading="h3" />} actions={['Cancel']} panel={false} />
             </SkeletonList>
           }
         />
       </section>
-    </div>
+    </>
   )
 }

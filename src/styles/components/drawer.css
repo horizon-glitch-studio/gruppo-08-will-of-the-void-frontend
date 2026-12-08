@@ -107,7 +107,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-s);
-  min-block-size: 2.75rem;
+  min-block-size: var(--target-min);
   padding: var(--space-2xs) var(--space-xs);
   border-radius: var(--radius-m);
   color: var(--color-text);
