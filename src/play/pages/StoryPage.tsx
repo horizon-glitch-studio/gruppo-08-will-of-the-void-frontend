@@ -92,7 +92,7 @@ export function StoryPage() {
   )
 
   return (
-    <article className={styles.story} aria-label={`Chapter ${number} of ${story.length}`}>
+    <article className={`fill-height ${styles.story}`} aria-label={`Chapter ${number} of ${story.length}`}>
       {/* Above the image, never over it: the way back and the way past the story */}
       <div className={styles.links}>
         <Link to={paths.hub} className={styles.link}>

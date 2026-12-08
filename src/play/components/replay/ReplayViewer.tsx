@@ -49,7 +49,7 @@ export function ReplayViewer({ doc, catalog, battleId }: { doc: BattleViewer; ca
   const log = <ReplayLog doc={doc} events={events.slice(0, shown)} mine={mine} current={stepEvents} />
 
   return (
-    <section aria-label="Battle replay" className={styles.viewer} style={{ '--replay-duration': `calc(var(--duration-slow) / ${playback.speed})` } as CSSProperties}>
+    <section aria-label="Battle replay" className={`fill-height ${styles.viewer}`} style={{ '--replay-duration': `calc(var(--duration-slow) / ${playback.speed})` } as CSSProperties}>
       <ReplayHeader mode={doc.mode} threshold={doc.rules.energyWinThreshold} clash={state.clash} round={state.round} you={you} opponent={opponent} />
 
       <div className={styles.stage}>
@@ -126,7 +126,7 @@ export function ReplayViewerSkeleton() {
     )
   }
   return (
-    <section aria-label="Battle replay" className={styles.viewer}>
+    <section aria-label="Battle replay" className={`fill-height ${styles.viewer}`}>
       <ReplayHeaderSkeleton />
       <div className={styles.stage}>
         <div className={styles.play}>

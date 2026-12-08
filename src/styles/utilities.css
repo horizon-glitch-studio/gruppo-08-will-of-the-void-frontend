@@ -46,6 +46,15 @@
   align-items: center;
 }
 
+/*
+ * Takes the free height of the screen, from the page header to the bottom bar (or to the screen bottom where there is none), and grows only when its content needs more: then the page scrolls.
+ * For a direct child of main, which is a flex column as tall as the space between the bars (PlatformLayout).
+ * A child of its own can take that height in turn (flex: 1) or center in it (margin-block: auto).
+ */
+.fill-height {
+  flex: 1 0 auto;
+}
+
 /* Gap between the children of .column and .row, one per spacing token */
 .gap-3xs {
   --gap: var(--space-3xs);

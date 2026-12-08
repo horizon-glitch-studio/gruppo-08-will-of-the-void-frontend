@@ -8,11 +8,10 @@
  * On the open sides the clip stays 2px outside the image: an edge drawn across the image would leave a thin line of its pixels.
  */
 
-/* Takes the free height of the page (main is a flex column), used by the wide layout. On narrow screens the content stays at the top */
+/* Takes the free height of the page (.fill-height), used by the wide layout. On narrow screens the content stays at the top */
 .menu {
   container: area-menu / inline-size;
   display: flex;
-  flex: 1;
   flex-direction: column;
   gap: var(--space-l);
   padding-block: var(--space-s);

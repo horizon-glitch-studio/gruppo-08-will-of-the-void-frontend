@@ -42,7 +42,7 @@ export function ShopPacksPage() {
   })
 
   return (
-    <div className={`column gap-m ${styles.page}`}>
+    <div className={`column gap-m fill-height ${styles.page}`}>
       <Skeleton loading={status === 'loading'} label="Loading packs…" fallback={<PackListSkeleton />}>
         {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
 

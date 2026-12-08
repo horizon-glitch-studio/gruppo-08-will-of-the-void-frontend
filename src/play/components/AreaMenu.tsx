@@ -49,7 +49,7 @@ export function AreaMenu({ tone, items }: AreaMenuProps) {
     // The sky stays outside the menu: the menu is a size container, which would confine a fixed background to its own box
     <>
       <Starfield />
-      <div className={styles.menu}>
+      <div className={`fill-height ${styles.menu}`}>
         <ul className={styles.list} data-featured={featured || undefined} style={{ '--_rows': rows } as CSSProperties}>
           {items.map((item) => (
             <li key={item.to} className={item.size ? styles[item.size] : undefined}>

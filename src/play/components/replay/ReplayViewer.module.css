@@ -1,10 +1,9 @@
-/* As tall as the space between the top bar and the screen bottom: the Arena takes what the other parts leave */
+/* As tall as the free height of the screen (.fill-height): the Arena takes what the other parts leave */
 .viewer {
   /* The Arena image behind the replay: text sits on frosted glass (.glass) */
   --replay-background-opacity: 0.5;
 
   display: flex;
-  flex: 1;
   flex-direction: column;
   gap: var(--space-m);
 }
