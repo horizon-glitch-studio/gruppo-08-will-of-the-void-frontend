@@ -20,6 +20,8 @@ export function ArenaFriendPage() {
   const navigate = useNavigate()
   const [chosenId, setChosenId] = useDeckParam()
   const [sentTo, setSentTo] = useState<string>()
+  // Friends challenged in this visit: their button stays off, as "Challenge sent"
+  const [sent, setSent] = useState<ReadonlySet<string>>(new Set())
   const [challenged, setChallenged] = useState<string>()
 
   const load = useCallback(async (signal: AbortSignal) => {
@@ -34,7 +36,10 @@ export function ArenaFriendPage() {
     setChallenged(username)
     const battle = await arenaService.challengeFriend(username, deckId)
     if (battle.status === 'PLAYED') await navigate(paths.battle(battle.id))
-    else setSentTo(username)
+    else {
+      setSentTo(username)
+      setSent((previous) => new Set(previous).add(username))
+    }
   })
 
   const validDecks = data?.decks.filter((item) => item.status === 'VALID') ?? []
@@ -72,20 +77,32 @@ export function ArenaFriendPage() {
                       <Button
                         tone="arena"
                         pending={challenge.pending && challenged === friend.username}
-                        disabled={!deck || challenge.pending}
+                        disabled={!deck || challenge.pending || sent.has(friend.username)}
                         onClick={() => deck && void challenge.run(friend.username, deck.id)}
                       >
-                        {challenge.pending && challenged === friend.username ? 'Sending challenge…' : 'Challenge'}
+                        {challenge.pending && challenged === friend.username ? 'Sending challenge…' : sent.has(friend.username) ? 'Challenge sent' : 'Challenge'}
                       </Button>
                     </div>
-                    {sentTo === friend.username && <output>Challenge sent. Waiting for {friend.username} to accept.</output>}
+                    {/* The button already says it: the sentence is for screen readers */}
+                    <output className="visually-hidden">{sentTo === friend.username ? `Challenge sent. Waiting for ${friend.username} to accept.` : ''}</output>
+                    {/* The error of the last challenge, in its row. A challenge already pending, sent by either of you, waits in Challenges */}
+                    {challenged === friend.username &&
+                      challenge.errorMessage &&
+                      (challenge.errorCode === 'BATTLE_ALREADY_PENDING' ? (
+                        <div className="entry-row">
+                          <p role="alert">{challenge.errorMessage}</p>
+                          <ButtonLink to={paths.challenges} tone="arena">
+                            View challenge
+                          </ButtonLink>
+                        </div>
+                      ) : (
+                        <ErrorBox message={challenge.errorMessage} />
+                      ))}
                   </li>
                 ))}
               </ul>
             ))}
         </Skeleton>
-
-        {challenge.errorMessage && <ErrorBox message={challenge.errorMessage} />}
 
         <ButtonLink to={paths.challenges} tone="arena">
           Pending challenges
