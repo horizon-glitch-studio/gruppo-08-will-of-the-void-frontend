@@ -71,7 +71,7 @@ function State({ relationship, username, timeZone, pending, busy, run }: StatePr
     const id = relationship.request.friendshipId
     return (
       <div className="column gap-xs">
-        <p>{username} sent you a friend request.</p>
+        <p className="wrap-anywhere">{username} sent you a friend request.</p>
         <div className="row gap-s">
           <Button icon={<CheckIcon size={18} weight="bold" />} disabled={busy} pending={pending('accept')} onClick={() => run('accept', id)}>
             {pending('accept') ? 'Accepting…' : 'Accept'}

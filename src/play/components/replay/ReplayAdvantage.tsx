@@ -47,7 +47,7 @@ function Pair({ theirs, yours, title, note, state }: { theirs: FactionProps; you
         <Faction {...yours} />
       </div>
       <p>{title}</p>
-      <p className="versus-note">{note}</p>
+      <p className="versus-note wrap-anywhere">{note}</p>
     </div>
   )
 }

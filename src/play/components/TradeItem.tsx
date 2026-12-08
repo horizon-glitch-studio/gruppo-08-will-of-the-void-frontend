@@ -177,7 +177,7 @@ export function TradeItem({ trade, onRespond, pending = false, pendingAction, va
       {onRespond && !sent && (
         <Modal open={confirming} onClose={() => setConfirming(false)} title={answer === 'reject' ? 'Reject this trade?' : 'Accept this trade?'}>
           <div className="column gap-s">
-            <p>
+            <p className="wrap-anywhere">
               {answer === 'reject'
                 ? `The trade from ${other.username} closes and no cards move. A trade cannot be undone.`
                 : `The cards move between your Ship and the Ship of ${other.username}. A trade cannot be undone.`}

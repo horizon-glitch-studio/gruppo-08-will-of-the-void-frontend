@@ -204,7 +204,11 @@ export function ShipTradeNewPage() {
                     />
                     Only cards I don't own
                   </label>
-                  {requestRows.length === 0 ? <p className={styles.muted}>No cards of {recipient.username} match these filters.</p> : <TradeCardRows rows={requestRows} onChange={setRequest} />}
+                  {requestRows.length === 0 ? (
+                    <p className={`wrap-anywhere ${styles.muted}`}>No cards of {recipient.username} match these filters.</p>
+                  ) : (
+                    <TradeCardRows rows={requestRows} onChange={setRequest} />
+                  )}
                 </div>
               </details>
             </div>

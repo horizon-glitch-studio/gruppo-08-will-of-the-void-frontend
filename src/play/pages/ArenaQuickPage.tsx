@@ -162,7 +162,7 @@ export function ArenaQuickPage() {
                   </Button>
                 </div>
               </div>
-              {sentTo === entry.opponent.username && <output>Challenge sent. Waiting for {entry.opponent.username} to accept.</output>}
+              {sentTo === entry.opponent.username && <output className="wrap-anywhere">Challenge sent. Waiting for {entry.opponent.username} to accept.</output>}
             </li>
           ))}
         </ul>

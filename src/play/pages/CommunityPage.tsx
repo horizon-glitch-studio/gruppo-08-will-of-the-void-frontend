@@ -66,7 +66,7 @@ function Results({ username }: { username: string }) {
       {status === 'error' && <ErrorBox message={errorMessage} onRetry={reload} />}
       {data &&
         (data.length === 0 ? (
-          <p className={styles.empty}>No Summoner is called {username}.</p>
+          <p className={`wrap-anywhere ${styles.empty}`}>No Summoner is called {username}.</p>
         ) : (
           <SummonerRows label="Results">
             {data.map((player) => (
