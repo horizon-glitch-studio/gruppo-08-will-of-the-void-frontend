@@ -7,7 +7,6 @@ import { Panel } from '@/shared/components/Panel'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { communityService } from '../api/community'
-import { mockArenaEnabled, mockSummoner } from '../api/mock/arena'
 import { FriendshipActions } from '../components/FriendshipActions'
 import { BattleRecord, SummonerIdentity, SummonerProfileSkeleton } from '../components/SummonerProfile'
 
@@ -15,13 +14,7 @@ import { BattleRecord, SummonerIdentity, SummonerProfileSkeleton } from '../comp
 export function CommunitySummonerPage() {
   const { username = '' } = useParams()
   const { user } = useCurrentUser()
-  const load = useCallback(
-    (signal: AbortSignal) => {
-      const sample = mockArenaEnabled ? mockSummoner(username) : undefined
-      return sample ? Promise.resolve(sample) : communityService.getSummoner(username, signal)
-    },
-    [username],
-  )
+  const load = useCallback((signal: AbortSignal) => communityService.getSummoner(username, signal), [username])
   const { status, data, error, errorMessage, reload } = useApiQuery(load)
 
   return (
@@ -38,7 +31,7 @@ export function CommunitySummonerPage() {
         <div className="column gap-l">
           <SummonerIdentity player={data} timeZone={user.timezone} />
           <BattleRecord stats={data.stats} />
-          {data.id !== user.id && !mockArenaEnabled && <FriendshipActions username={data.username} />}
+          {data.id !== user.id && <FriendshipActions username={data.username} />}
         </div>
       )}
     </Skeleton>

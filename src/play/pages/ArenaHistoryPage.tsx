@@ -9,7 +9,6 @@ import { formatDateTime } from '@/shared/dates'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { arenaService, type Battle, type BattleMode } from '../api/arena'
-import { mockArenaEnabled, mockBattleHistory, mockPage } from '../api/mock/arena'
 import { Pagination } from '../components/Pagination'
 import { SummonerName, SummonerNameSkeleton } from '../components/SummonerName'
 import { battleOutcome, formatTrophyDelta } from '../content/battles'
@@ -80,14 +79,7 @@ export function ArenaHistoryPage() {
 function BattleList({ mode, result }: { mode?: BattleMode; result?: Outcome }) {
   const { user } = useCurrentUser()
   const [page, setPage] = useState(0)
-  const load = useCallback(
-    (signal: AbortSignal) => {
-      if (!mockArenaEnabled) return arenaService.history({ mode, result, status: 'PLAYED', page, size: pageSize }, signal)
-      const battles = mockBattleHistory(user).filter((entry) => (!mode || entry.mode === mode) && (!result || battleSummary(entry, user.id).outcome === result))
-      return Promise.resolve(mockPage(battles, page, pageSize))
-    },
-    [mode, result, page, user],
-  )
+  const load = useCallback((signal: AbortSignal) => arenaService.history({ mode, result, status: 'PLAYED', page, size: pageSize }, signal), [mode, result, page])
   const { status, data, errorMessage, reload } = useApiQuery(load)
 
   return (

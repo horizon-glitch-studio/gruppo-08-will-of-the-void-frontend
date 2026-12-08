@@ -2,7 +2,6 @@ import { LightningIcon, TrophyIcon, UsersThreeIcon } from '@phosphor-icons/react
 import { useCallback, useEffect } from 'react'
 import { useParams } from 'react-router'
 import { arenaService, type BattleResult } from '@/play/api/arena'
-import { mockArenaEnabled, mockBattleResult } from '@/play/api/mock/arena'
 import { ButtonLink } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Skeleton, SkeletonBlock, SkeletonPanel, SkeletonText } from '@/shared/components/Loading'
@@ -25,22 +24,14 @@ export function ArenaBattlePage() {
   const { battleId = '' } = useParams()
   const { user, reload: reloadUser } = useCurrentUser()
 
-  const mockUser = mockArenaEnabled && battleId.startsWith('-') ? user : undefined
-  const sample = mockUser !== undefined
-  const load = useCallback(
-    (signal: AbortSignal) => {
-      const fixture = mockUser ? mockBattleResult(mockUser, battleId) : undefined
-      return fixture ? Promise.resolve(fixture) : arenaService.result(battleId, signal)
-    },
-    [battleId, mockUser],
-  )
+  const load = useCallback((signal: AbortSignal) => arenaService.result(battleId, signal), [battleId])
   const { status, data: result, errorMessage, reload } = useApiQuery(load)
 
   const ranked = status === 'success' && result.mode === 'RANKED'
 
   useEffect(() => {
-    if (ranked && !sample) void reloadUser().catch(() => undefined)
-  }, [ranked, reloadUser, sample])
+    if (ranked) void reloadUser().catch(() => undefined)
+  }, [ranked, reloadUser])
 
   return (
     <Skeleton loading={status === 'loading'} label="Loading the battle result…" fallback={<BattleResultSkeleton />}>
@@ -56,7 +47,7 @@ export function ArenaBattlePage() {
     const outcome = battleOutcome(battle.outcome, isChallenger)
     const delta = mine.trophiesDelta
     // A rematch only exists after Quick and Friend matches: the backend refuses it in Ranked (REMATCH_NOT_ALLOWED).
-    const canRematch = !sample && (battle.mode === 'QUICK' || battle.mode === 'FRIEND')
+    const canRematch = battle.mode === 'QUICK' || battle.mode === 'FRIEND'
 
     const ModeIcon = MODE_ICONS[battle.mode]
     const trophies = ranked && delta !== null
@@ -91,21 +82,16 @@ export function ArenaBattlePage() {
                 </dd>
               </div>
             </dl>
-            {sample && <p className={styles.note}>Sample battle result.</p>}
-            {(!sample || ranked) && (
-              <div className={`row gap-s ${styles.actions}`}>
-                {!sample && (
-                  <ButtonLink to={paths.replay(battleId)} variant="primary" tone="arena">
-                    Watch replay
-                  </ButtonLink>
-                )}
-                {ranked && (
-                  <ButtonLink to={paths.leaderboard} tone="arena">
-                    View leaderboard
-                  </ButtonLink>
-                )}
-              </div>
-            )}
+            <div className={`row gap-s ${styles.actions}`}>
+              <ButtonLink to={paths.replay(battleId)} variant="primary" tone="arena">
+                Watch replay
+              </ButtonLink>
+              {ranked && (
+                <ButtonLink to={paths.leaderboard} tone="arena">
+                  View leaderboard
+                </ButtonLink>
+              )}
+            </div>
           </div>
         </Panel>
 
