@@ -6,7 +6,7 @@ import styles from './FactionBalancePanel.module.css'
 /** Shows the balance thresholds and any outliers for a faction. */
 export function FactionBalancePanel({ balance, heading }: { balance: FactionBalance; heading: string }) {
   return (
-    <Panel as="section">
+    <Panel as="section" tone="ship">
       <div className="column gap-xs">
         <h2 className="h3">{heading}</h2>
         <p>

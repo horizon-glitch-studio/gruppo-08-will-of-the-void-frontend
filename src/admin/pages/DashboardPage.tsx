@@ -19,7 +19,7 @@ export function DashboardPage() {
   return (
     <section className="column gap-m">
       <AdminPageHeader title="Play backoffice" />
-      <Panel as="section">
+      <Panel as="section" tone="ship">
         <div className="column gap-s">
           <h2 className="h3">Card catalog</h2>
           {counts.status === 'loading' && <output>Loading catalog counts…</output>}
@@ -31,10 +31,10 @@ export function DashboardPage() {
             </div>
           )}
           <div className="row gap-xs">
-            <ButtonLink to="/cards" icon={<CardsIcon size={20} />}>
+            <ButtonLink to="/cards" tone="ship" icon={<CardsIcon size={20} />}>
               Open catalog
             </ButtonLink>
-            <ButtonLink to="/cards/new" icon={<PlusIcon size={20} />}>
+            <ButtonLink to="/cards/new" tone="ship" icon={<PlusIcon size={20} />}>
               New card
             </ButtonLink>
           </div>

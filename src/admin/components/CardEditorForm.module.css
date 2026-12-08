@@ -16,6 +16,10 @@
   min-inline-size: 0;
 }
 
+.save {
+  align-self: flex-start;
+}
+
 .preview {
   inline-size: min(100%, 16rem);
 }

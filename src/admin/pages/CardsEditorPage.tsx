@@ -7,6 +7,7 @@ import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { adminCardsService } from '../api/cards'
 import { AdminPageHeader } from '../components/AdminPageHeader'
 import { CardEditorForm } from '../components/CardEditorForm'
+import styles from './CardsPage.module.css'
 
 /** Loads the card and form options for creating or editing a catalog entry. */
 export function CardsEditorPage() {
@@ -18,7 +19,7 @@ export function CardsEditorPage() {
   const gameData = useApiQuery(cardsService.getGameData)
 
   return (
-    <section className="column gap-m">
+    <section className={`column gap-m ${styles.ship}`}>
       <div className="column gap-2xs">
         <div>
           <Link className="row gap-3xs" to={catalog}>

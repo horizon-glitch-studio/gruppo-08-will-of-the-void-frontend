@@ -81,6 +81,15 @@
   color: var(--color-text);
 }
 
+.navigation a[data-tone='ship'][aria-current='page'] {
+  border-color: var(--color-ship);
+}
+
+.navigation a[data-tone='ship'][aria-current='page'] svg {
+  color: var(--color-ship);
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--color-ship) 60%, transparent));
+}
+
 @media (hover: hover) {
   .navigation a:hover {
     background: var(--color-surface-raised);

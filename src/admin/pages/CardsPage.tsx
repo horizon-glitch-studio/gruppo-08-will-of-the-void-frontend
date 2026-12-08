@@ -58,17 +58,19 @@ export function CardsPage() {
   }
 
   return (
-    <section className="column gap-m">
+    <section className={`column gap-m ${styles.ship}`}>
       <AdminPageHeader title="Cards">
-        <ButtonLink to="/cards/new" state={editorState} variant="primary" icon={<PlusIcon size={20} />}>
+        <ButtonLink to="/cards/new" state={editorState} variant="primary" tone="ship" icon={<PlusIcon size={20} />}>
           New card
         </ButtonLink>
       </AdminPageHeader>
-      <Panel as="section" aria-label="Catalog filters" className={styles.filters}>
+      <Panel as="section" aria-label="Catalog filters" tone="ship" className={styles.filters}>
         <div className="column gap-xs">
           <form className={styles.search} onSubmit={submitSearch}>
             <Field key={search} name="search" label="Card name" type="search" defaultValue={search} />
-            <Button type="submit">Search</Button>
+            <Button type="submit" tone="ship">
+              Search
+            </Button>
           </form>
           {gameData.errorMessage && <ErrorBox message={gameData.errorMessage} onRetry={gameData.reload} />}
           <div className={styles.selects}>
@@ -113,10 +115,12 @@ export function CardsPage() {
           {query.data.items.length > 0 ? <CardsTable cards={query.data.items} editorState={editorState} /> : <p>No cards on this page.</p>}
           {page >= Math.max(1, query.data.totalPages) ? (
             <div>
-              <Button onClick={() => update({ page: undefined })}>Go to first page</Button>
+              <Button tone="ship" onClick={() => update({ page: undefined })}>
+                Go to first page
+              </Button>
             </div>
           ) : (
-            <Pagination page={page} totalPages={query.data.totalPages} tone="accent" onChange={(next) => update({ page: String(next) })} />
+            <Pagination page={page} totalPages={query.data.totalPages} tone="ship" onChange={(next) => update({ page: String(next) })} />
           )}
         </div>
       )}

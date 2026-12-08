@@ -13,7 +13,7 @@ import styles from './AdminLayout.module.css'
 
 const sections = [
   { to: '/', label: 'Overview', icon: HouseIcon },
-  { to: '/cards', label: 'Cards', icon: CardsIcon },
+  { to: '/cards', label: 'Cards', icon: CardsIcon, tone: 'ship' },
   { to: '/packs', label: 'Packs', icon: PackageIcon },
   { to: '/events', label: 'Events', icon: CalendarIcon },
   { to: '/shards', label: 'Grant Shards', icon: CurrencyEthIcon },
@@ -35,8 +35,8 @@ function isDesktop() {
 function AdminNavigation({ inDrawer = false }: { inDrawer?: boolean }) {
   return (
     <nav className={styles.navigation} aria-label="Backoffice">
-      {sections.map(({ to, label, icon: Icon }) => (
-        <NavLink key={to} to={to} end={to === '/'} onClick={inDrawer ? () => document.getElementById(menuId)?.hidePopover() : undefined}>
+      {sections.map(({ to, label, icon: Icon, tone }) => (
+        <NavLink key={to} to={to} end={to === '/'} data-tone={tone} onClick={inDrawer ? () => document.getElementById(menuId)?.hidePopover() : undefined}>
           <Icon size={20} aria-hidden="true" />
           {label}
         </NavLink>
