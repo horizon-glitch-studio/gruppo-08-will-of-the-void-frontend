@@ -1,4 +1,4 @@
-import { CardsIcon, CurrencyEthIcon, HouseIcon, ListIcon, PackageIcon, PlayIcon, SignOutIcon } from '@phosphor-icons/react'
+import { CalendarIcon, CardsIcon, CurrencyEthIcon, HouseIcon, ListIcon, PackageIcon, PlayIcon, SignOutIcon } from '@phosphor-icons/react'
 import { useSyncExternalStore } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
 import { Starfield } from '@/play/components/Starfield'
@@ -15,6 +15,7 @@ const sections = [
   { to: '/', label: 'Overview', icon: HouseIcon },
   { to: '/cards', label: 'Cards', icon: CardsIcon },
   { to: '/packs', label: 'Packs', icon: PackageIcon },
+  { to: '/events', label: 'Events', icon: CalendarIcon },
   { to: '/shards', label: 'Grant Shards', icon: CurrencyEthIcon },
 ]
 

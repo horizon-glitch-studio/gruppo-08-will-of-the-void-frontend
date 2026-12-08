@@ -7,8 +7,11 @@ function formatOdds(probability: number) {
   return `${Number(probability.toFixed(1))}%`
 }
 
-/** Drop rates per slot and guarantees of one pack. */
-export function PackOdds({ pack }: { pack: Pack }) {
+type PackOddsData = Pick<Pack, 'name' | 'slots'> & Partial<Pick<Pack, 'guarantees'>>
+
+/** Drop rates per slot and any guarantees of one pack. */
+export function PackOdds({ pack }: { pack: PackOddsData }) {
+  const guarantees = pack.guarantees ?? []
   return (
     <div className="column gap-m">
       <table className={styles.odds}>
@@ -36,11 +39,11 @@ export function PackOdds({ pack }: { pack: Pack }) {
           )}
         </tbody>
       </table>
-      {pack.guarantees.length > 0 && (
+      {guarantees.length > 0 && (
         <div className="column gap-2xs">
           <h3 className={styles.oddsTitle}>Guarantees</h3>
           <ul className={styles.guarantees}>
-            {pack.guarantees.map((guarantee) => (
+            {guarantees.map((guarantee) => (
               <li key={guarantee.type}>
                 {guaranteeLabel(guarantee.type)} at least every {guarantee.everyPacks} packs
               </li>

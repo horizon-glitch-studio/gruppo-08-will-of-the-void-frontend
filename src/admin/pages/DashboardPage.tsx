@@ -1,4 +1,4 @@
-import { CardsIcon, CurrencyEthIcon, PackageIcon, PlusIcon } from '@phosphor-icons/react'
+import { CalendarIcon, CardsIcon, CurrencyEthIcon, PackageIcon, PlusIcon } from '@phosphor-icons/react'
 import { ButtonLink } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Panel } from '@/shared/components/Panel'
@@ -43,6 +43,9 @@ export function DashboardPage() {
       <div className="row gap-xs">
         <ButtonLink to="/packs" tone="shop" icon={<PackageIcon size={20} />}>
           View packs on sale
+        </ButtonLink>
+        <ButtonLink to="/events" tone="shop" icon={<CalendarIcon size={20} />}>
+          Event packs
         </ButtonLink>
         <ButtonLink to="/shards" tone="shop" icon={<CurrencyEthIcon size={20} />}>
           Grant Shards

@@ -1,6 +1,8 @@
+import { CalendarIcon } from '@phosphor-icons/react'
 import { Link } from 'react-router'
 import { shopService } from '@/play/api/shop'
 import { PackOdds } from '@/play/components/PackOdds'
+import { ButtonLink } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Panel } from '@/shared/components/Panel'
 import { formatDateTime } from '@/shared/dates'
@@ -16,7 +18,11 @@ export function PacksPage() {
 
   return (
     <section className="column gap-m">
-      <AdminPageHeader title="Packs on sale" />
+      <AdminPageHeader title="Packs on sale">
+        <ButtonLink to="/events" tone="shop" icon={<CalendarIcon size={20} />}>
+          Event packs
+        </ButtonLink>
+      </AdminPageHeader>
       {status === 'loading' && <output>Loading packs…</output>}
       {errorMessage && <ErrorBox message={errorMessage} onRetry={reload} />}
       {packs?.length === 0 && <p>No packs are on sale.</p>}
