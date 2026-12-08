@@ -73,10 +73,22 @@ export function PlayerRegistrationForm({ register, pending, errorMessage, fieldE
             maxLength={20}
             pattern="[A-Za-z0-9_]+"
             required
+            hint="3 to 20 characters: letters, numbers and _."
             error={fieldErrors.username}
           />
           <Field name="email" label="Email" placeholder="name@example.com" type="email" autoComplete="email" maxLength={255} required error={fieldErrors.email} />
-          <Field name="password" label="Password" placeholder="Create a password" type="password" autoComplete="new-password" minLength={8} maxLength={72} required error={fieldErrors.password} />
+          <Field
+            name="password"
+            label="Password"
+            placeholder="Create a password"
+            type="password"
+            autoComplete="new-password"
+            minLength={8}
+            maxLength={72}
+            required
+            hint="8 to 72 characters."
+            error={fieldErrors.password}
+          />
           <Field
             name="passwordConfirmation"
             label="Confirm password"
