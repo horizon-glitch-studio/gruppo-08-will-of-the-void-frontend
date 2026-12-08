@@ -80,7 +80,7 @@
   );
 }
 
-.panel[data-shape='chamfered'] .panel-shape {
+.panel[data-shape='chamfered'] > .panel-shape {
   padding: var(--_padding);
 }
 
