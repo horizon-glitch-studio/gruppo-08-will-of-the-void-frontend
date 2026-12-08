@@ -40,11 +40,6 @@
   gap: var(--space-l);
 }
 
-.sectionTitle {
-  margin: 0;
-  font-size: var(--text-h4);
-}
-
 .muted {
   margin: 0;
   color: var(--color-text-muted);
