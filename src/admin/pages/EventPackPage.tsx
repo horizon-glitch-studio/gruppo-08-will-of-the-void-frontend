@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { PackOdds } from '@/play/components/PackOdds'
 import { UnsavedChangesModal } from '@/play/components/UnsavedChangesModal'
 import { useUnsavedChanges } from '@/play/hooks/useUnsavedChanges'
+import { deviceClockBehind } from '@/shared/api/error-message'
 import { Button } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Field } from '@/shared/components/Field'
@@ -126,9 +127,9 @@ function EventEditor({ initialEvent, events, created }: { initialEvent: EventPac
       setEvent({ ...event, status: 'CANCELLED' })
       setNotice('Event pack cancelled.')
     } else {
-      // The API clamps recent past times to its own clock. Allow for client clock skew.
+      // The API reads an end up to one minute in the past as its own now. Half of that allows for a device clock off by 30 seconds either way
       const availableUntil = new Date(Date.now() - 30_000).toISOString()
-      const result = await adminEventsService.update(event.id, { availableUntil })
+      const result = await adminEventsService.update(event.id, { availableUntil }).catch(deviceClockBehind)
       setEvent(result)
       setDraft(draftFrom(result))
       setNotice(result.status === 'ENDED' ? 'Event pack sale ended.' : 'Event pack end time updated.')
