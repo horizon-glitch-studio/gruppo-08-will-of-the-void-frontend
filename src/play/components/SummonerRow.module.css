@@ -27,6 +27,11 @@
   gap: var(--space-xs);
 }
 
+/* An action that shows nothing for this Summoner (Add friend for a friend) leaves no empty space in the row */
+.actions:empty {
+  display: none;
+}
+
 /* Under the whole row */
 .more {
   flex-basis: 100%;
