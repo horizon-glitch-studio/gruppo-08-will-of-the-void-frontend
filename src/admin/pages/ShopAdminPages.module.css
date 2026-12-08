@@ -1,18 +1,16 @@
+.shop {
+  --color-link: var(--color-shop);
+  --color-link-hover: color-mix(in srgb, var(--color-shop) 75%, var(--color-text));
+}
+
+.shop summary {
+  color: var(--color-link);
+}
+
 .formPanel {
-  --_padding: clamp(1rem, 3vw, 1.5rem);
-  --_glow-strength: 15%;
-  inline-size: min(100%, 33rem);
+  inline-size: min(100%, 32rem);
 }
 
 .receipt {
   color: var(--color-success);
-}
-
-.odds {
-  max-inline-size: 32rem;
-}
-
-.odds summary {
-  cursor: pointer;
-  margin-block-end: var(--space-2xs);
 }

@@ -1,12 +1,15 @@
+import { CalendarIcon } from '@phosphor-icons/react'
 import { Link } from 'react-router'
 import { shopService } from '@/play/api/shop'
-import { PackOdds } from '@/play/components/PackOdds'
+import { ButtonLink } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
+import { LoadingStatus } from '@/shared/components/Loading'
 import { Panel } from '@/shared/components/Panel'
 import { formatDateTime } from '@/shared/dates'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { AdminPageHeader } from '../components/AdminPageHeader'
+import { PackOddsDetails } from '../components/PackOddsDetails'
 import styles from './ShopAdminPages.module.css'
 
 /** Shows the packs and event cards currently available in the Play shop. */
@@ -15,9 +18,13 @@ export function PacksPage() {
   const { user } = useCurrentUser()
 
   return (
-    <section className="column gap-m">
-      <AdminPageHeader title="Packs on sale" />
-      {status === 'loading' && <output>Loading packs…</output>}
+    <section className={`column gap-m ${styles.shop}`}>
+      <AdminPageHeader title="Packs on sale">
+        <ButtonLink to="/events" tone="shop" icon={<CalendarIcon size={20} />}>
+          Event packs
+        </ButtonLink>
+      </AdminPageHeader>
+      {status === 'loading' && <LoadingStatus label="Loading packs…" />}
       {errorMessage && <ErrorBox message={errorMessage} onRetry={reload} />}
       {packs?.length === 0 && <p>No packs are on sale.</p>}
       {packs?.map((pack) => (
@@ -44,12 +51,7 @@ export function PacksPage() {
                 </ul>
               </div>
             )}
-            {pack.slots.length > 0 && (
-              <details className={styles.odds}>
-                <summary>Drop rates and guarantees</summary>
-                <PackOdds pack={pack} />
-              </details>
-            )}
+            {pack.slots.length > 0 && <PackOddsDetails pack={pack} summary="Drop rates and guarantees" />}
           </div>
         </Panel>
       ))}

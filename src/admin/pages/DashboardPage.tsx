@@ -1,6 +1,7 @@
-import { CardsIcon, CurrencyEthIcon, PackageIcon, PlusIcon } from '@phosphor-icons/react'
+import { CalendarIcon, CardsIcon, CurrencyEthIcon, PackageIcon, PlusIcon } from '@phosphor-icons/react'
 import { ButtonLink } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
+import { LoadingStatus } from '@/shared/components/Loading'
 import { Panel } from '@/shared/components/Panel'
 import { Stat } from '@/shared/components/Stat'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
@@ -19,10 +20,10 @@ export function DashboardPage() {
   return (
     <section className="column gap-m">
       <AdminPageHeader title="Play backoffice" />
-      <Panel as="section">
+      <Panel as="section" tone="ship">
         <div className="column gap-s">
           <h2 className="h3">Card catalog</h2>
-          {counts.status === 'loading' && <output>Loading catalog counts…</output>}
+          {counts.status === 'loading' && <LoadingStatus label="Loading catalog counts…" />}
           {counts.errorMessage && <ErrorBox message={counts.errorMessage} onRetry={counts.reload} />}
           {counts.data && (
             <div className="row gap-m">
@@ -31,10 +32,10 @@ export function DashboardPage() {
             </div>
           )}
           <div className="row gap-xs">
-            <ButtonLink to="/cards" icon={<CardsIcon size={20} />}>
+            <ButtonLink to="/cards" tone="ship" icon={<CardsIcon size={20} />}>
               Open catalog
             </ButtonLink>
-            <ButtonLink to="/cards/new" icon={<PlusIcon size={20} />}>
+            <ButtonLink to="/cards/new" tone="ship" icon={<PlusIcon size={20} />}>
               New card
             </ButtonLink>
           </div>
@@ -43,6 +44,9 @@ export function DashboardPage() {
       <div className="row gap-xs">
         <ButtonLink to="/packs" tone="shop" icon={<PackageIcon size={20} />}>
           View packs on sale
+        </ButtonLink>
+        <ButtonLink to="/events" tone="shop" icon={<CalendarIcon size={20} />}>
+          Event packs
         </ButtonLink>
         <ButtonLink to="/shards" tone="shop" icon={<CurrencyEthIcon size={20} />}>
           Grant Shards

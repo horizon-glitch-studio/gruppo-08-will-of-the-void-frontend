@@ -140,7 +140,7 @@ export function CardEditorForm({ card, factions, rarities, catalog, created }: E
     <>
       {notice && <output className={styles.success}>{notice}</output>}
       <div className={styles.editor}>
-        <Panel className={styles.formPanel}>
+        <Panel tone="ship" className={styles.formPanel}>
           <form ref={formRef} className="column gap-s" onSubmit={submit}>
             <fieldset disabled={busy} className="column gap-s">
               <legend className="visually-hidden">Card details</legend>
@@ -246,11 +246,9 @@ export function CardEditorForm({ card, factions, rarities, catalog, created }: E
             {validation.data && (
               <output className={validation.data.valid ? styles.success : styles.muted}>{validation.data.valid ? 'Card passes validation.' : 'Review the highlighted fields before saving.'}</output>
             )}
-            <div className="row gap-xs">
-              <Button type="submit" variant="primary" disabled={!canSave}>
-                {save.pending ? 'Saving…' : current ? 'Save changes' : 'Create card'}
-              </Button>
-            </div>
+            <Button className={styles.save} type="submit" variant="primary" tone="ship" disabled={!canSave}>
+              {save.pending ? 'Saving…' : current ? 'Save changes' : 'Create card'}
+            </Button>
           </form>
         </Panel>
 
@@ -277,13 +275,13 @@ export function CardEditorForm({ card, factions, rarities, catalog, created }: E
               </section>
             )}
             {current && (
-              <Panel as="section">
+              <Panel as="section" tone="ship">
                 <div className="column gap-xs">
                   <h2 className="h3">Catalog status</h2>
                   <p>{current.active ? 'Active' : 'Inactive'}</p>
                   {!statusOpen && changeStatus.errorMessage && <ErrorBox message={changeStatus.errorMessage} />}
                   <div>
-                    <Button tone={current.active ? 'danger' : 'accent'} disabled={busy} onClick={() => setStatusOpen(true)}>
+                    <Button tone={current.active ? 'danger' : 'ship'} disabled={busy} onClick={() => setStatusOpen(true)}>
                       {action} card
                     </Button>
                   </div>
@@ -306,8 +304,10 @@ export function CardEditorForm({ card, factions, rarities, catalog, created }: E
             </p>
             {changeStatus.errorMessage && <ErrorBox message={changeStatus.errorMessage} />}
             <div className="row gap-xs">
-              <Button onClick={() => setStatusOpen(false)}>Cancel</Button>
-              <Button variant="primary" tone={current.active ? 'danger' : 'accent'} disabled={changeStatus.pending} onClick={changeStatus.run}>
+              <Button tone="ship" onClick={() => setStatusOpen(false)}>
+                Cancel
+              </Button>
+              <Button variant="primary" tone={current.active ? 'danger' : 'ship'} disabled={changeStatus.pending} onClick={changeStatus.run}>
                 {changeStatus.pending ? 'Updating…' : action}
               </Button>
             </div>

@@ -11,9 +11,11 @@
 }
 
 .formPanel {
-  --_padding: clamp(1rem, 3vw, 1.5rem);
-  --_glow-strength: 15%;
   min-inline-size: 0;
+}
+
+.save {
+  align-self: flex-start;
 }
 
 .preview {

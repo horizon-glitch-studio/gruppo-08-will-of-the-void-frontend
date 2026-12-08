@@ -1,0 +1,92 @@
+.filter {
+  inline-size: min(100%, 16rem);
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  align-items: start;
+  gap: var(--space-m);
+}
+
+.panel {
+  min-inline-size: 0;
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+.status {
+  align-self: flex-start;
+  padding: var(--space-3xs) var(--space-xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.status[data-status='SCHEDULED'] {
+  color: var(--color-shop);
+}
+
+.status[data-status='ON_SALE'] {
+  color: var(--color-success);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+
+.facts dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.schedule,
+.wanderers {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.schedule {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+
+.wanderers {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-block-size: var(--target-min);
+  padding: var(--space-3xs) var(--space-xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-s);
+  background: var(--color-surface-raised);
+  cursor: pointer;
+}
+
+.choice input {
+  flex: none;
+}
+
+.choice > :last-child {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.choice:has(input:checked) {
+  border-color: var(--color-shop);
+}
+
+.success {
+  color: var(--color-success);
+  font-weight: var(--weight-semibold);
+}

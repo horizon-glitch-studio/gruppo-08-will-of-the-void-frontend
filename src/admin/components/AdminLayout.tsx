@@ -1,4 +1,4 @@
-import { CardsIcon, CurrencyEthIcon, HouseIcon, ListIcon, PackageIcon, PlayIcon, SignOutIcon } from '@phosphor-icons/react'
+import { CalendarIcon, CardsIcon, CurrencyEthIcon, HouseIcon, ListIcon, PackageIcon, PlayIcon, SignOutIcon } from '@phosphor-icons/react'
 import { useSyncExternalStore } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
 import { Starfield } from '@/play/components/Starfield'
@@ -13,9 +13,10 @@ import styles from './AdminLayout.module.css'
 
 const sections = [
   { to: '/', label: 'Overview', icon: HouseIcon },
-  { to: '/cards', label: 'Cards', icon: CardsIcon },
-  { to: '/packs', label: 'Packs', icon: PackageIcon },
-  { to: '/shards', label: 'Grant Shards', icon: CurrencyEthIcon },
+  { to: '/cards', label: 'Cards', icon: CardsIcon, tone: 'ship' },
+  { to: '/packs', label: 'Packs', icon: PackageIcon, tone: 'shop' },
+  { to: '/events', label: 'Events', icon: CalendarIcon, tone: 'shop' },
+  { to: '/shards', label: 'Grant Shards', icon: CurrencyEthIcon, tone: 'shop' },
 ]
 
 const menuId = 'backoffice-menu'
@@ -34,8 +35,8 @@ function isDesktop() {
 function AdminNavigation({ inDrawer = false }: { inDrawer?: boolean }) {
   return (
     <nav className={styles.navigation} aria-label="Backoffice">
-      {sections.map(({ to, label, icon: Icon }) => (
-        <NavLink key={to} to={to} end={to === '/'} onClick={inDrawer ? () => document.getElementById(menuId)?.hidePopover() : undefined}>
+      {sections.map(({ to, label, icon: Icon, tone }) => (
+        <NavLink key={to} to={to} end={to === '/'} data-tone={tone} onClick={inDrawer ? () => document.getElementById(menuId)?.hidePopover() : undefined}>
           <Icon size={20} aria-hidden="true" />
           {label}
         </NavLink>
@@ -67,24 +68,26 @@ export function AdminLayout() {
       <a className="skip-link" href="#admin-main">
         Skip to content
       </a>
-      <Panel as="header" className={styles.top}>
-        <div className={`container ${styles.topContent}`}>
-          {!desktop && (
-            <IconButton className={styles.menuButton} label="Backoffice menu" popoverTarget={menuId}>
-              <ListIcon size={28} weight="bold" />
-            </IconButton>
-          )}
-          <Link to="/" className={`logo-glow ${styles.brand}`} aria-label="Will of the Void backoffice home">
-            <span className={`logo ${styles.wordmark}`} />
-          </Link>
-          <div className="row gap-xs">
-            <span className={styles.account}>{user.username}</span>
-            <Button icon={<SignOutIcon size={18} />} onClick={logout.run} disabled={logout.pending} pending={logout.pending}>
-              {logout.pending ? 'Logging out…' : 'Log out'}
-            </Button>
+      <div className={styles.topBar}>
+        <Panel as="header" className={styles.top}>
+          <div className={styles.topContent}>
+            {!desktop && (
+              <IconButton className={styles.menuButton} label="Backoffice menu" popoverTarget={menuId}>
+                <ListIcon size={28} weight="bold" />
+              </IconButton>
+            )}
+            <Link to="/" className={`logo-glow ${styles.brand}`} aria-label="Will of the Void backoffice home">
+              <span className={`logo ${styles.wordmark}`} />
+            </Link>
+            <div className="row gap-xs">
+              <span className={styles.account}>{user.username}</span>
+              <Button icon={<SignOutIcon size={18} />} onClick={logout.run} disabled={logout.pending} pending={logout.pending}>
+                {logout.pending ? 'Logging out…' : 'Log out'}
+              </Button>
+            </div>
           </div>
-        </div>
-      </Panel>
+        </Panel>
+      </div>
       <div className={`container ${styles.workspace}`}>
         {desktop && (
           <div className={styles.sidebar}>

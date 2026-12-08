@@ -2,9 +2,15 @@
   min-block-size: 100dvh;
 }
 
+.topBar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-header);
+  padding: var(--space-s) var(--space-2xs) 0;
+}
+
 .top {
-  --_padding: var(--space-xs);
-  --_cut: 0.75rem;
+  --_fill: var(--color-surface-raised);
 }
 
 .topContent {
@@ -12,7 +18,6 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-xs);
-  padding-inline: var(--space-2xs);
 }
 
 .menuButton {
@@ -20,17 +25,18 @@
   min-block-size: var(--target-min);
 }
 
+.topContent > :last-child {
+  justify-self: end;
+}
+
+/* Wordmark: from 40rem only, as in Play */
 .brand {
-  inline-size: min(100%, 13rem);
+  display: none;
   justify-self: center;
 }
 
-.brand .wordmark {
-  inline-size: 100%;
-}
-
 .wordmark {
-  inline-size: clamp(8rem, 27vw, 13rem);
+  height: 2.25rem;
   aspect-ratio: 2944 / 512;
   mask-image: var(--logo-wordmark);
 }
@@ -55,6 +61,8 @@
 }
 
 .navigation a {
+  --_tone: var(--color-accent);
+
   display: flex;
   align-items: center;
   gap: var(--space-2xs);
@@ -68,9 +76,22 @@
 }
 
 .navigation a[aria-current='page'] {
-  border-color: var(--color-accent);
+  border-color: var(--_tone);
   background: var(--color-surface-raised);
   color: var(--color-text);
+}
+
+.navigation a[data-tone='ship'] {
+  --_tone: var(--color-ship);
+}
+
+.navigation a[data-tone='shop'] {
+  --_tone: var(--color-shop);
+}
+
+.navigation a[data-tone][aria-current='page'] svg {
+  color: var(--_tone);
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--_tone) 60%, transparent));
 }
 
 @media (hover: hover) {
@@ -98,7 +119,20 @@
   min-inline-size: 0;
 }
 
+@media (width > 24rem) {
+  .topBar {
+    padding-inline: var(--space-s);
+  }
+}
+
+@media (max-height: 28em) {
+  .topBar {
+    position: relative;
+  }
+}
+
 @media (min-width: 40rem) {
+  .brand,
   .account {
     display: block;
   }

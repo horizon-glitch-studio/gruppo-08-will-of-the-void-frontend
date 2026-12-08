@@ -1,6 +1,6 @@
-.filters {
-  --_padding: var(--space-m);
-  --_glow-strength: 15%;
+.ship {
+  --color-link: var(--color-ship);
+  --color-link-hover: color-mix(in srgb, var(--color-ship) 75%, var(--color-text));
 }
 
 .search,
@@ -15,7 +15,7 @@
 }
 
 .selects {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
 }
 
 .tableFrame {
@@ -57,7 +57,7 @@
 }
 
 .card {
-  min-inline-size: 9rem;
+  min-inline-size: 8rem;
 }
 
 .status {

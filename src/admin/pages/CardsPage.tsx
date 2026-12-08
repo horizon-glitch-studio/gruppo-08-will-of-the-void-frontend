@@ -9,6 +9,7 @@ import { Button, ButtonLink } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { FactionIcon } from '@/shared/components/FactionIcon'
 import { Field } from '@/shared/components/Field'
+import { LoadingStatus } from '@/shared/components/Loading'
 import { Panel } from '@/shared/components/Panel'
 import { formatDate } from '@/shared/dates'
 import { factionKey } from '@/shared/factions'
@@ -58,17 +59,19 @@ export function CardsPage() {
   }
 
   return (
-    <section className="column gap-m">
+    <section className={`column gap-m ${styles.ship}`}>
       <AdminPageHeader title="Cards">
-        <ButtonLink to="/cards/new" state={editorState} variant="primary" icon={<PlusIcon size={20} />}>
+        <ButtonLink to="/cards/new" state={editorState} variant="primary" tone="ship" icon={<PlusIcon size={20} />}>
           New card
         </ButtonLink>
       </AdminPageHeader>
-      <Panel as="section" aria-label="Catalog filters" className={styles.filters}>
+      <Panel as="section" aria-label="Catalog filters" tone="ship">
         <div className="column gap-xs">
           <form className={styles.search} onSubmit={submitSearch}>
             <Field key={search} name="search" label="Card name" type="search" defaultValue={search} />
-            <Button type="submit">Search</Button>
+            <Button type="submit" tone="ship">
+              Search
+            </Button>
           </form>
           {gameData.errorMessage && <ErrorBox message={gameData.errorMessage} onRetry={gameData.reload} />}
           <div className={styles.selects}>
@@ -103,7 +106,7 @@ export function CardsPage() {
           </div>
         </div>
       </Panel>
-      {query.status === 'loading' && <output className="pulse">Loading cards…</output>}
+      {query.status === 'loading' && <LoadingStatus label="Loading cards…" />}
       {query.errorMessage && <ErrorBox message={query.errorMessage} onRetry={query.reload} />}
       {query.data && (
         <div className="column gap-s" aria-busy={query.refreshing}>
@@ -113,10 +116,12 @@ export function CardsPage() {
           {query.data.items.length > 0 ? <CardsTable cards={query.data.items} editorState={editorState} /> : <p>No cards on this page.</p>}
           {page >= Math.max(1, query.data.totalPages) ? (
             <div>
-              <Button onClick={() => update({ page: undefined })}>Go to first page</Button>
+              <Button tone="ship" onClick={() => update({ page: undefined })}>
+                Go to first page
+              </Button>
             </div>
           ) : (
-            <Pagination page={page} totalPages={query.data.totalPages} tone="accent" onChange={(next) => update({ page: String(next) })} />
+            <Pagination page={page} totalPages={query.data.totalPages} tone="ship" onChange={(next) => update({ page: String(next) })} />
           )}
         </div>
       )}
@@ -196,7 +201,7 @@ function CurrentBalance({ factionId }: { factionId: number }) {
 
   return (
     <>
-      {status === 'loading' && <output>Loading faction balance…</output>}
+      {status === 'loading' && <LoadingStatus label="Loading faction balance…" />}
       {errorMessage && <ErrorBox message={errorMessage} onRetry={reload} />}
       {data && <FactionBalancePanel balance={data} heading={`${data.faction.name} balance`} />}
     </>

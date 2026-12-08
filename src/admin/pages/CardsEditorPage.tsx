@@ -3,10 +3,12 @@ import { useCallback } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { cardsService } from '@/shared/api/cards'
 import { ErrorBox } from '@/shared/components/ErrorBox'
+import { LoadingStatus } from '@/shared/components/Loading'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { adminCardsService } from '../api/cards'
 import { AdminPageHeader } from '../components/AdminPageHeader'
 import { CardEditorForm } from '../components/CardEditorForm'
+import styles from './CardsPage.module.css'
 
 /** Loads the card and form options for creating or editing a catalog entry. */
 export function CardsEditorPage() {
@@ -18,7 +20,7 @@ export function CardsEditorPage() {
   const gameData = useApiQuery(cardsService.getGameData)
 
   return (
-    <section className="column gap-m">
+    <section className={`column gap-m ${styles.ship}`}>
       <div className="column gap-2xs">
         <div>
           <Link className="row gap-3xs" to={catalog}>
@@ -28,7 +30,7 @@ export function CardsEditorPage() {
         </div>
         <AdminPageHeader title={cardId ? 'Edit card' : 'New card'} />
       </div>
-      {(card.status === 'loading' || gameData.status === 'loading') && <output>Loading card editor…</output>}
+      {(card.status === 'loading' || gameData.status === 'loading') && <LoadingStatus label="Loading card editor…" />}
       {card.errorMessage && <ErrorBox message={card.errorMessage} onRetry={card.reload} />}
       {gameData.errorMessage && <ErrorBox message={gameData.errorMessage} onRetry={gameData.reload} />}
       {card.status === 'success' && gameData.data && (

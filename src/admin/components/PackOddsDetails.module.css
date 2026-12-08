@@ -1,0 +1,9 @@
+/* As wide as the odds table needs, not the whole panel */
+.odds {
+  max-inline-size: 32rem;
+}
+
+.odds summary {
+  cursor: pointer;
+  margin-block-end: var(--space-xs);
+}

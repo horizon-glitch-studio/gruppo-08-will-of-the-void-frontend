@@ -5,6 +5,8 @@ import { AdminLayout } from '../components/AdminLayout'
 import { CardsEditorPage } from '../pages/CardsEditorPage'
 import { CardsPage } from '../pages/CardsPage'
 import { DashboardPage } from '../pages/DashboardPage'
+import { EventPackPage } from '../pages/EventPackPage'
+import { EventPacksPage } from '../pages/EventPacksPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { PacksPage } from '../pages/PacksPage'
 import { ShardsPage } from '../pages/ShardsPage'
@@ -30,6 +32,9 @@ export const router = createBrowserRouter(
             { path: 'cards/new', element: <CardsEditorPage /> },
             { path: 'cards/:cardId', element: <CardsEditorPage /> },
             { path: 'packs', element: <PacksPage /> },
+            { path: 'events', element: <EventPacksPage /> },
+            { path: 'events/new', element: <EventPackPage /> },
+            { path: 'events/:eventId', element: <EventPackPage /> },
             { path: 'shards', element: <ShardsPage /> },
             { path: '*', element: <NotFoundPage /> },
           ],
