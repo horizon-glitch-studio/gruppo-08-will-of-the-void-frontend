@@ -178,20 +178,6 @@
   mask-repeat: no-repeat;
 }
 
-/* Navigation of the old pages (admin): symbol on mobile, horizontal wordmark from 40rem */
-.logo-nav {
-  height: 4rem;
-  aspect-ratio: 1;
-  mask-image: url('../assets/brand/symbol-simple.svg');
-}
-
-@media (min-width: 40rem) {
-  .logo-nav {
-    aspect-ratio: 2944 / 512;
-    mask-image: var(--logo-wordmark);
-  }
-}
-
 /* Footer and home hero: stacked wordmark */
 .logo-stacked {
   height: 6rem;
