@@ -3,7 +3,8 @@
  * Without JavaScript it stays open and no link is marked.
  */
 
-const narrow = window.matchMedia('(max-width: 63.99rem)')
+// Exactly the screens without the wide layout of site.css (min-width: 64rem)
+const narrow = window.matchMedia('not all and (min-width: 64rem)')
 
 /**
  * Contents: closed by default on small screens, closed again after jumping to a section.
