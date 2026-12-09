@@ -1,13 +1,20 @@
 import { useId } from 'react'
-import symbol from '@/assets/brand/symbol-color-512w.webp'
+import symbol256 from '@/assets/brand/symbol-color-256w.webp'
+import symbol512 from '@/assets/brand/symbol-color-512w.webp'
+import symbol1024 from '@/assets/brand/symbol-color-1024w.webp'
 import { CardFrame } from './CardFrame'
 
 /** Props of {@link CardBack}. */
 interface CardBackProps {
   /** Accessible name when the back is shown on its own ("Unrevealed card"). Leave it out inside CardFlip, where the back is decorative. */
   label?: string
+  /** sizes attribute of the symbol, 62% as wide as the card (card.css). The default fits the default CardFace: 16rem from 40rem, else 45vw. */
+  sizes?: string
   className?: string
 }
+
+/** The Void symbol in three widths: the browser picks one from sizes and the screen density. */
+const SYMBOL_SRCSET = `${symbol256} 256w, ${symbol512} 512w, ${symbol1024} 1024w`
 
 /** The four-point stars of the back: four corners, top and bottom middle. */
 const SPARKLES = ['top-start', 'top', 'top-end', 'bottom-start', 'bottom', 'bottom-end'] as const
@@ -54,7 +61,7 @@ const STARS = (() => {
  * the Void symbol in the middle, four-point stars, a thin inner frame and the wordmark.
  * Border in the primary panel gradient. Same size rules as CardFace: width from the outside, height follows (2:3).
  */
-export function CardBack({ label, className }: CardBackProps) {
+export function CardBack({ label, sizes = '(min-width: 40rem) 10rem, 28vw', className }: CardBackProps) {
   const id = useId()
   const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true }
   return (
@@ -83,7 +90,7 @@ export function CardBack({ label, className }: CardBackProps) {
         {SPARKLES.map((place) => (
           <span key={place} className="game-card-back-sparkle" data-place={place} />
         ))}
-        <img className="game-card-back-symbol" src={symbol} alt="" width={512} height={512} draggable={false} decoding="async" />
+        <img className="game-card-back-symbol" src={symbol512} srcSet={SYMBOL_SRCSET} sizes={sizes} alt="" width={512} height={512} draggable={false} decoding="async" />
         <span className="game-card-back-wordmark" />
       </div>
     </div>

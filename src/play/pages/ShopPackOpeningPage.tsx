@@ -20,6 +20,8 @@ const NUMBER_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven
 
 /** Width of a card: two columns on a phone, 12rem from 40rem (five in a row on wide screens). */
 const CARD_SIZES = '(min-width: 40rem) 12rem, calc(50vw - 1.5rem)'
+/** The symbol on the card back: 62% of the card. */
+const BACK_SIZES = '(min-width: 40rem) 7.5rem, calc(31vw - 1rem)'
 
 /** Time between two cards turning, after a purchase. */
 const REVEAL_STEP = 400
@@ -141,7 +143,7 @@ export function ShopPackOpeningPage() {
               const shown = index < revealed
               return (
                 <li key={`${card.id}-${index}`} className={styles.slot}>
-                  <CardFlip revealed={shown}>
+                  <CardFlip revealed={shown} backSizes={BACK_SIZES}>
                     <CardFace card={card} headingLevel={2} sizes={CARD_SIZES} loading="eager" />
                   </CardFlip>
                   {/* Shown when the card turns, so nobody reads it before */}

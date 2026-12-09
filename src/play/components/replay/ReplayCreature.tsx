@@ -20,7 +20,7 @@ function DrawnCard({ delay, children }: { delay: number; children: ReactNode }) 
     return () => clearTimeout(timer)
   }, [wait])
   return (
-    <CardFlip className={styles.drawn} revealed={revealed}>
+    <CardFlip className={styles.drawn} revealed={revealed} backSizes="12.5rem">
       {children}
     </CardFlip>
   )

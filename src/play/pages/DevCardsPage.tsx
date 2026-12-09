@@ -23,6 +23,7 @@ export function DevCardsPage() {
   const [width, setWidth] = useState(() => Number(new URLSearchParams(location.search).get('width')) || 240)
   const [revealed, setRevealed] = useState(0)
   const grid = { '--_card': `${width}px` } as React.CSSProperties
+  const backSizes = `${Math.ceil(width * 0.62)}px`
 
   return (
     <main className={`container column gap-l ${styles.page}`}>
@@ -45,7 +46,7 @@ export function DevCardsPage() {
         <ul className={styles.grid} style={grid}>
           {pack.map((card, index) => (
             <li key={card.id}>
-              <CardFlip revealed={index < revealed}>
+              <CardFlip revealed={index < revealed} backSizes={backSizes}>
                 <CardFace card={card} sizes={`${width}px`} loading="eager" />
               </CardFlip>
             </li>
@@ -57,7 +58,7 @@ export function DevCardsPage() {
         <h2>Back</h2>
         <ul className={styles.grid} style={grid}>
           <li>
-            <CardBack label="Unrevealed card" />
+            <CardBack label="Unrevealed card" sizes={backSizes} />
           </li>
         </ul>
       </section>

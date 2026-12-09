@@ -34,7 +34,7 @@ function ringSlots() {
             <CardFace card={card} headingLevel={4} sizes="15.5rem" />
           </div>
           <div className="ring-face ring-back" aria-hidden="true">
-            <CardBack />
+            <CardBack sizes="9.75rem" />
           </div>
         </li>
       ))}

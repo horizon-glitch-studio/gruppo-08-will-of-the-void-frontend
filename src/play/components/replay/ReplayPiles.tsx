@@ -44,7 +44,7 @@ function Pile({ cards, arrive }: { cards: { id: number; node: ReactNode }[]; arr
  */
 export function ReplayPiles({ deck, state, deckSize, catalog }: ReplayPilesProps) {
   const remaining = deckSize - state.deployed
-  const backs = Array.from({ length: Math.min(remaining, VISIBLE) }, (_, index) => ({ id: index, node: <CardBack /> }))
+  const backs = Array.from({ length: Math.min(remaining, VISIBLE) }, (_, index) => ({ id: index, node: <CardBack sizes="2.5rem" /> }))
   const faces = state.defeated.slice(-VISIBLE).map((card) => ({ id: card.deckPosition, node: <CardFace card={replayCard(card, catalog)} artOnly sizes="4rem" /> }))
 
   return (
