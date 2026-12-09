@@ -79,7 +79,12 @@ export function ShipDecksPage() {
     <div className={`column gap-m ${styles.page}`}>
       {/* At the limit the action is replaced by a text, because the API refuses a new deck (DECK_LIMIT_REACHED) */}
       <div className={`glass glass-box ${styles.toolbar}`}>
-        <Field as="select" label="Sort by" value={sort} onChange={(event) => setSearchParams(event.target.value === 'edited' ? {} : { sort: event.target.value }, { replace: true })}>
+        <Field
+          as="select"
+          label="Sort by"
+          value={sort}
+          onChange={(event) => setSearchParams(event.target.value === 'edited' ? {} : { sort: event.target.value }, { replace: true, preventScrollReset: true })}
+        >
           {Object.entries(SORTS).map(([value, { label }]) => (
             <option key={value} value={value}>
               {label}

@@ -1,11 +1,11 @@
 /*
- * Time zones of a Summoner. The backend accepts only IANA names of a region (Europe/Rome, Etc/UTC) and refuses
- * abbreviations such as UTC or CET (TimezoneRules.isIana checks for a "/"), so plain UTC always becomes Etc/UTC here.
+ * Time zones of a Summoner. The backend accepts IANA names of a region (Europe/Rome, Etc/UTC) and plain UTC, which it stores as Etc/UTC;
+ * it refuses offsets and other abbreviations such as CET. Plain UTC always becomes Etc/UTC here too, so a select shows the zone the account has.
  */
 
 export const UTC = 'Etc/UTC'
 
-/** The name the backend accepts for a zone of the browser. */
+/** The name the account stores for a zone of the browser. */
 function accepted(zone: string) {
   return zone.includes('/') ? zone : UTC
 }
@@ -52,7 +52,7 @@ function offsetName(zone: string) {
  * extra adds zones the browser may not list, such as the zone saved in the account.
  */
 export function timeZoneGroups(...extra: string[]): TimeZoneGroup[] {
-  // Chrome and Firefox also list plain names such as UTC, which the backend refuses: Etc/UTC comes first instead
+  // Chrome and Firefox also list plain UTC: Etc/UTC, the name the account stores, comes first instead
   browserZones ??= (Intl.supportedValuesOf?.('timeZone') ?? []).filter((zone) => zone.includes('/'))
   const zones = [...new Set([deviceTimeZone, ...extra.map(accepted), ...browserZones])].filter((zone) => zone !== UTC).sort()
   const groups = new Map<string, TimeZoneOption[]>()

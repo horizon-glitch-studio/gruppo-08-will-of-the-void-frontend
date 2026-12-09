@@ -193,6 +193,7 @@
   /* ---------- Layout ---------- */
 
   --content-max: 72rem; /* Max width of the page content. On wider screens the content stays centered and the background keeps the full width. Used by .container. */
+  --content-narrow: 48rem; /* Max width of the content of the reading pages, in one centered column: profile and settings in /play (PlatformLayout), About and the policies on the site (.container[data-narrow]). */
   --measure: 65ch; /* Max line length of running text (lore, rulebook): about 65 characters, within the 45–75 range for comfortable reading. ch = width of the "0" in the current font. */
   --card-min: 15.5rem; /* Smallest card in the card grids on wide screens (Cards, deck editor; pack opening keeps 12rem, five in a row): the longest description (Embervix, 248 px) fits in 4 lines. Phones keep two columns. Also the width of the cards in the home ring. If it changes, update the sizes of those grids and of the ring (src/static/cards.tsx). */
   --header-height: 5.75rem; /* Height of the top bar. Keep it equal to the real header height: :target uses it so anchored sections are not hidden under the sticky header. /play overrides it with the height of its own top bar (src/play/components/TopBar.module.css). */

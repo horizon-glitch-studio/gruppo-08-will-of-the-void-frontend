@@ -156,7 +156,7 @@
 }
 
 /* Phones: Trophies and Orbit, then the win rate, each on a full row, so their two halves have room */
-@media (max-width: 35.99rem) {
+@media (width < 36rem) {
   .stats[data-standing] > .rate,
   .stats > .standing {
     grid-column: 1 / -1;

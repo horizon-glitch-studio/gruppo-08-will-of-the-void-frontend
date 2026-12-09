@@ -11,7 +11,7 @@ interface LinkTab {
 
 /**
  * Views of the same page kept in the URL (Cards and Archive, Received and Sent): links, so a view can be linked and reloaded.
- * The current one is filled and marked with aria-current.
+ * The current one is filled and marked with aria-current. Changing view keeps the scroll position.
  */
 export function LinkTabs({ label, tone, tabs }: { label: string; tone: Tone; tabs: LinkTab[] }) {
   return (
@@ -19,7 +19,7 @@ export function LinkTabs({ label, tone, tabs }: { label: string; tone: Tone; tab
       <ul className={styles.tabs}>
         {tabs.map((tab) => (
           <li key={tab.label}>
-            <ButtonLink to={tab.to} tone={tone} variant={tab.current ? 'primary' : 'secondary'} aria-current={tab.current ? 'page' : undefined}>
+            <ButtonLink to={tab.to} preventScrollReset tone={tone} variant={tab.current ? 'primary' : 'secondary'} aria-current={tab.current ? 'page' : undefined}>
               {tab.label}
             </ButtonLink>
           </li>

@@ -46,7 +46,7 @@
  * Low screens (phones held sideways, small phones): the text box would cover the middle of the image.
  * The image ends halfway down the text box (--_box: its height, set by StoryPage), so its middle stays in view, and its bottom edge always fades
  */
-@media (max-height: 47.99rem) {
+@media (max-height: 48rem) {
   .scene {
     inset-block-end: calc(var(--_box, 0px) / 2);
   }
@@ -150,7 +150,7 @@
 }
 
 /* Very low screens (phones held sideways): smaller text, so more of the image shows above it */
-@media (max-height: 27.99rem) {
+@media (max-height: 28rem) {
   .words {
     font-size: var(--text-base);
   }

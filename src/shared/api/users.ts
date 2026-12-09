@@ -1,6 +1,6 @@
 import type { Orbit } from '@/shared/orbits'
 import type { PlayerRole } from './auth'
-import { apiRequest, setSession } from './client'
+import { apiRequest, replaceSessionTokens, setSession, type Tokens } from './client'
 
 /** Battle record. winRate is a percentage with one decimal (wins / matches played × 100), 0 without battles. */
 export interface BattleStats {
@@ -31,6 +31,8 @@ export interface CurrentUser extends PublicProfile {
   attackDeckId: number | null
   protectedUntil: string | null
   timezone: string
+  /** When the time zone can change again (one change every 30 days), null when it can change now. */
+  timezoneChangeAvailableAt: string | null
   inviteCode: string
   invitedBy: string | null
   /** Avatar key of the Summoner in invitedBy, null when they have none or nobody invited this player. */
@@ -77,7 +79,10 @@ export const usersService = {
   getInvites: (signal?: AbortSignal) => apiRequest<Invite[]>('/users/me/invites', { authenticated, signal }),
   getSettings: (signal?: AbortSignal) => apiRequest<Settings>('/users/me/settings', { authenticated, signal }),
   updateSettings: (json: Partial<Settings>) => apiRequest<Settings>('/users/me/settings', { authenticated, method: 'PATCH', json }),
-  changePassword: (currentPassword: string, newPassword: string) => apiRequest<void>('/users/me/password', { authenticated, method: 'PUT', json: { currentPassword, newPassword } }),
+  /** The backend revokes every refresh token and answers with new tokens: this device keeps its session with them, the others log in again. */
+  async changePassword(currentPassword: string, newPassword: string) {
+    replaceSessionTokens(await apiRequest<Tokens>('/users/me/password', { authenticated, method: 'PUT', json: { currentPassword, newPassword } }))
+  },
   async deleteAccount(password: string) {
     await apiRequest<void>('/users/me', { authenticated, method: 'DELETE', json: { password } })
     setSession(null)

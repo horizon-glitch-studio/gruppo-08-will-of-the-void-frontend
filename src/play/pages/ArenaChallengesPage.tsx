@@ -1,10 +1,8 @@
 import { HourglassMediumIcon, SwordIcon } from '@phosphor-icons/react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { arenaService } from '@/play/api/arena'
 import { decksService } from '@/play/api/decks'
-import { apiErrorMessage } from '@/shared/api/error-message'
-import { usersService } from '@/shared/api/users'
 import { Button } from '@/shared/components/Button'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Skeleton, SkeletonBlock, SkeletonEntry, SkeletonField, SkeletonList, SkeletonPanel } from '@/shared/components/Loading'
@@ -13,10 +11,10 @@ import { formatDateTime } from '@/shared/dates'
 import { useApiAction } from '@/shared/hooks/useApiAction'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
-import { applyPreferences } from '@/shared/preferences'
 import type { Battle } from '../api/arena'
 import { ArenaDeckSelect } from '../components/ArenaDeckSelect'
 import { SummonerName, SummonerNameSkeleton } from '../components/SummonerName'
+import { useAccountSettings } from '../hooks/useAccountSettings'
 import { useAttackDeck } from '../hooks/useAttackDeck'
 import { battleModeLabel } from '../labels'
 import { paths } from '../routes/paths'
@@ -35,46 +33,12 @@ async function load(signal: AbortSignal) {
 }
 
 /**
- * Automatic defense switch, saved to the account settings (GET/PATCH /users/me/settings) like the switches in Settings.
- * Every answer goes to applyPreferences, so the settings kept for the whole platform stay the ones the server has.
+ * Automatic defense switch, saved to the account settings like the switches in Settings (useAccountSettings).
  * The switch moves at once; saves run one at a time, and if one fails the switch goes back and says so.
  */
 function AutomaticDefenseSwitch() {
   const id = useId()
-  const query = useApiQuery(usersService.getSettings)
-  const [shown, setShown] = useState<boolean>()
-  const [status, setStatus] = useState<{ saved: true } | { error: string }>()
-  // Last value the server confirmed, and the first error since the last answer shown
-  const confirmed = useRef<boolean>(undefined)
-  const failure = useRef<string>(undefined)
-  const queue = useRef(Promise.resolve())
-  const latest = useRef(0)
-  const checked = shown ?? query.data?.automaticDefense
-
-  // The account may have changed on another device since the platform loaded the settings
-  useEffect(() => {
-    if (query.data) applyPreferences(query.data)
-  }, [query.data])
-
-  function toggle(value: boolean) {
-    const request = ++latest.current
-    const loaded = query.data?.automaticDefense ?? value
-    setShown(value)
-    setStatus(undefined)
-    queue.current = queue.current.then(async () => {
-      try {
-        const settings = await usersService.updateSettings({ automaticDefense: value })
-        applyPreferences(settings)
-        confirmed.current = settings.automaticDefense
-      } catch (error) {
-        failure.current ??= apiErrorMessage(error)
-      }
-      if (request !== latest.current) return
-      setShown(confirmed.current ?? loaded)
-      setStatus(failure.current ? { error: failure.current } : { saved: true })
-      failure.current = undefined
-    })
-  }
+  const { query, settings, status, change } = useAccountSettings()
 
   // The label and the hint are known: only the switch state waits for the server
   if (query.status === 'loading')
@@ -102,9 +66,9 @@ function AutomaticDefenseSwitch() {
           // No aria-checked: the browser exposes the checked state of the native checkbox (ARIA in HTML)
           // oxlint-disable-next-line jsx-a11y/role-has-required-aria-props
           role="switch"
-          checked={checked}
+          checked={settings?.automaticDefense}
           aria-describedby={`${id}-hint`}
-          onChange={(event) => toggle(event.currentTarget.checked)}
+          onChange={(event) => change('automaticDefense', event.currentTarget.checked)}
         />
         <p id={`${id}-hint`} className={styles.hint}>
           {AUTOMATIC_DEFENSE_HINT}

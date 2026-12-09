@@ -10,7 +10,7 @@ export function toInt(value: string | null) {
 /**
  * URL parameters of a screen that keeps its view in the URL (tab, filters, page).
  * update() changes some of them and keeps the others: a value of undefined removes the parameter.
- * It replaces the history entry instead of adding one.
+ * It replaces the history entry instead of adding one, and the page keeps its scroll position.
  */
 export function useUrlParams({ flushSync = false }: { flushSync?: boolean } = {}) {
   const [params, setParams] = useSearchParams()
@@ -25,7 +25,7 @@ export function useUrlParams({ flushSync = false }: { flushSync?: boolean } = {}
         }
         return next
       },
-      { replace: true, flushSync },
+      { replace: true, flushSync, preventScrollReset: true },
     )
   }
 

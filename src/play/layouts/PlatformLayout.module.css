@@ -25,7 +25,7 @@
 .layout[data-narrow] .main > :not(output),
 .layout[data-narrow] .main > output > * {
   inline-size: 100%;
-  max-inline-size: 48rem;
+  max-inline-size: var(--content-narrow);
   margin-inline: auto;
 }
 

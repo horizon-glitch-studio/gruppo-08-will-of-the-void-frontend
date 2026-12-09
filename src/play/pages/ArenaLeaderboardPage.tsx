@@ -36,7 +36,7 @@ export function ArenaLeaderboardPage() {
       <SeasonPanel />
       {/* The ranking to show and how ranks are counted, on frosted glass over the Leaderboard image */}
       <div className={`glass glass-box column gap-xs ${styles.filter}`}>
-        <Field as="select" label="Ranking" value={orbit ?? ''} onChange={(event) => setParams(event.target.value ? { orbit: event.target.value } : {})}>
+        <Field as="select" label="Ranking" value={orbit ?? ''} onChange={(event) => setParams(event.target.value ? { orbit: event.target.value } : {}, { preventScrollReset: true })}>
           <option value="">Global</option>
           {orbits.map(({ code, range }) => (
             <option key={code} value={code}>
