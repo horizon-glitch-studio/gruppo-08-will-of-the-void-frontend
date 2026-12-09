@@ -11,8 +11,8 @@ import featured from './featured-cards.json'
 /*
  * Cards of the static pages, rendered to HTML at build time (and on each dev request) by the static-cards plugin in vite.config.ts.
  * Same components as the platform, so the markup always matches card.css. Runs in Node only: never imported by the pages.
- * Card data: cards.json, a copy of the catalog made from the card CSV (npm run cards-json), the same data as the backend
- * migration V5. The build never calls the API, so it works while the backend sleeps. Names to show: featured-cards.json. Images: from the backend.
+ * Card data: cards.json, a copy of the API catalog (npm run cards-json). The build never calls the API, so it works while the backend sleeps.
+ * Names to show: featured-cards.json. Images: from the backend.
  */
 
 const catalog = cards as Card[]
