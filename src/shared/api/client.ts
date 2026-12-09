@@ -117,7 +117,7 @@ export function setSession(value: Tokens | null) {
 
 /**
  * Gives the current session new tokens and keeps its id, so the pages stay mounted (RequireAuth remounts on a new session).
- * For a password change: the backend revokes every refresh token, this device's included, and a new login replaces them.
+ * For a password change: the backend revokes every refresh token, this device's included, and answers with new ones.
  */
 export function replaceSessionTokens(value: Tokens) {
   syncSession()

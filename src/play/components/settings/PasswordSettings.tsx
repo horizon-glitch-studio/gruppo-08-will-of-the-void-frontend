@@ -1,5 +1,4 @@
 import { useEffect, type FormEvent } from 'react'
-import { authService } from '@/shared/api/auth'
 import { wrongPasswordAsFieldError } from '@/shared/api/error-message'
 import { usersService } from '@/shared/api/users'
 import { Button } from '@/shared/components/Button'
@@ -12,14 +11,13 @@ import { usePasswordConfirmation } from '@/shared/hooks/usePasswordConfirmation'
 import styles from './Settings.module.css'
 
 /**
- * PUT /users/me/password. The backend logs out every device, this one included (all refresh tokens revoked):
- * a new login with the new password keeps this device signed in, without leaving the page.
+ * PUT /users/me/password. The backend logs out every other device (all refresh tokens revoked) and answers with new tokens:
+ * this device stays signed in with them, without leaving the page.
  */
 export function PasswordSettings() {
   const { user } = useCurrentUser()
   const change = useApiAction(async (currentPassword: string, newPassword: string) => {
     await usersService.changePassword(currentPassword, newPassword).catch(wrongPasswordAsFieldError('currentPassword'))
-    await authService.renewSession(user.username, newPassword)
   })
   const { fieldErrors, matches } = usePasswordConfirmation(change.fieldErrors, { password: 'newPassword', confirmation: 'newPasswordConfirmation' })
   const { formRef } = useFormErrorFocus({ ...change, fieldErrors })

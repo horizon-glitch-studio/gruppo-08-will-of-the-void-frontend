@@ -1,10 +1,8 @@
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
-import { apiErrorMessage } from '@/shared/api/error-message'
-import { usersService, type Settings } from '@/shared/api/users'
+import { useId, useSyncExternalStore } from 'react'
+import type { Settings } from '@/shared/api/users'
 import { ErrorBox } from '@/shared/components/ErrorBox'
 import { Skeleton, SkeletonBlock } from '@/shared/components/Loading'
-import { useApiQuery } from '@/shared/hooks/useApiQuery'
-import { applyPreferences } from '@/shared/preferences'
+import { useAccountSettings } from '../../hooks/useAccountSettings'
 import styles from './Settings.module.css'
 
 const switches: { setting: keyof Settings; label: string; hint: string; media?: string; deviceHint?: string }[] = [
@@ -43,52 +41,11 @@ function useMediaQuery(query: string | undefined) {
 }
 
 /**
- * Three switches saved to the account (GET/PATCH /users/me/settings), so they follow the player on every device.
+ * Three switches saved to the account (useAccountSettings), so they follow the player on every device.
  * A switch applies at once, before the API answers; if the save fails it goes back and says so.
  */
 export function AccessibilitySettings() {
-  const query = useApiQuery(usersService.getSettings)
-  const [shown, setShown] = useState<Settings>()
-  const [status, setStatus] = useState<{ saved: true } | { error: string }>()
-  const current = useRef<Settings>(undefined)
-  // Last state the server confirmed, and the first error since the last answer shown
-  const confirmed = useRef<Settings>(undefined)
-  const failure = useRef<string>(undefined)
-  const queue = useRef(Promise.resolve())
-  const latest = useRef(0)
-  const settings = shown ?? query.data
-
-  // The account may have changed on another device since the last visit
-  useEffect(() => {
-    if (query.data) applyPreferences(query.data)
-  }, [query.data])
-
-  function show(value: Settings) {
-    current.current = value
-    setShown(value)
-    applyPreferences(value)
-  }
-
-  function toggle(key: keyof Settings, value: boolean) {
-    if (!settings) return
-    const request = ++latest.current
-    show({ ...(current.current ?? settings), [key]: value })
-    setStatus(undefined)
-    const loaded = query.data ?? settings
-    // One save at a time, in order: each answer is the whole state after that save. When the last one ends,
-    // the switches show what the server has, so a failed save goes back even if later saves were queued
-    queue.current = queue.current.then(async () => {
-      try {
-        confirmed.current = await usersService.updateSettings({ [key]: value })
-      } catch (error) {
-        failure.current ??= apiErrorMessage(error)
-      }
-      if (request !== latest.current) return
-      show(confirmed.current ?? loaded)
-      setStatus(failure.current ? { error: failure.current } : { saved: true })
-      failure.current = undefined
-    })
-  }
+  const { query, settings, status, change } = useAccountSettings()
 
   return (
     <section id="accessibility" aria-labelledby="settings-accessibility" className={`column gap-s ${styles.section}`}>
@@ -116,7 +73,7 @@ export function AccessibilitySettings() {
           <>
             <ul className={`list-plain ${styles.switches}`}>
               {switches.map((item) => (
-                <SettingSwitch {...item} key={item.setting} checked={settings[item.setting]} onChange={(value) => toggle(item.setting, value)} />
+                <SettingSwitch {...item} key={item.setting} checked={settings[item.setting]} onChange={(value) => change(item.setting, value)} />
               ))}
             </ul>
             {/* Read by screen readers when it changes. The switch itself already says on or off */}
