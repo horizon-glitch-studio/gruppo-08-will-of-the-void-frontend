@@ -595,7 +595,7 @@
   }
 }
 
-/* ---------- Back: after the design mockup. Border: primary panel gradient. No glows: flat lines and stars ---------- */
+/* ---------- Back. Border: primary panel gradient. No glows: flat lines and stars ---------- */
 
 .game-card-back {
   --_from: var(--color-accent);

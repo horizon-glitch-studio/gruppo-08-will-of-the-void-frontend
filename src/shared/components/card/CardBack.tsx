@@ -50,7 +50,7 @@ const STARS = (() => {
 })()
 
 /**
- * Back of a card, after the design team mockup: a starry sky, orbits with a crosshair between the inner and the outer orbit,
+ * Back of a card: a starry sky, orbits with a crosshair between the inner and the outer orbit,
  * the Void symbol in the middle, four-point stars, a thin inner frame and the wordmark.
  * Border in the primary panel gradient. Same size rules as CardFace: width from the outside, height follows (2:3).
  */
