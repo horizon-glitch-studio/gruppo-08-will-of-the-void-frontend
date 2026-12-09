@@ -1,3 +1,11 @@
+/*
+ * Height of the bottom navigation, for sticky elements that end above it (the contents of the Tutorial).
+ * From what makes it: the padding and the gap of a link, its 28px icon, one line of its label, the safe area at the bottom.
+ */
+:global(:root) {
+  --nav-height: calc(2 * var(--space-2xs) + 28px + var(--space-3xs) + var(--text-sm) * var(--leading-normal) + env(safe-area-inset-bottom, 0px));
+}
+
 /* box-shadow: Safari on iOS can leave a hairline of the page visible under the bar while its toolbar resizes; the shadow carries the background past the edge without making the page taller */
 .nav {
   position: sticky;
@@ -9,7 +17,7 @@
 }
 
 /* Short screens (phone in landscape, large text): the navigation waits at the end of the page, as the top bar scrolls away */
-@media (max-height: 28em) {
+@media (max-height: 28rem) {
   .nav {
     position: relative;
   }

@@ -1,4 +1,4 @@
-import { Outlet, useSearchParams } from 'react-router'
+import { Outlet, ScrollRestoration, useSearchParams } from 'react-router'
 import { BonusNotice } from '../components/BonusNotice'
 import { BottomNav } from '../components/BottomNav'
 import { PageHeader } from '../components/PageHeader'
@@ -21,6 +21,8 @@ export function PlatformLayout() {
   return (
     <div className={styles.layout} data-narrow={meta?.narrow || undefined}>
       <PreferencesSync />
+      {/* A new screen opens at the top, Back and Forward return to where the page was. Changes of the URL parameters on the same screen (filters, tabs, pages) keep the position: they pass preventScrollReset */}
+      <ScrollRestoration />
       {backgroundName && <ScreenBackground name={backgroundName} />}
       <a className="skip-link" href="#main">
         Skip to content

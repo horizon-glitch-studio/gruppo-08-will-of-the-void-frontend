@@ -125,7 +125,7 @@
   }
 }
 
-@media (max-height: 28em) {
+@media (max-height: 28rem) {
   .topBar {
     position: relative;
   }

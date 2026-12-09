@@ -16,9 +16,9 @@ const sizes = 'max(min(100vw, (100vh - 5.25rem) * 4 / 3), min(100vh - 5.25rem, 1
 
 /*
  * Chapters replace each other in the browser history: Back leaves the story at once instead of going through nine pages.
- * One address per chapter still lets a reload keep the chapter. Chapters change at once, with no transition.
+ * One address per chapter still lets a reload keep the chapter. Chapters change at once, with no transition, and the page keeps its scroll position.
  */
-const go = { replace: true } as const
+const go = { replace: true, preventScrollReset: true } as const
 
 /** The story before the game: one chapter per address (/story/1 to /story/9), then the tutorial. */
 export function StoryPage() {

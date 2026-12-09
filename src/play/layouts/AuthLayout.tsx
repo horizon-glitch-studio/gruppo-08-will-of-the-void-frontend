@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router'
+import { Outlet, ScrollRestoration } from 'react-router'
 import { Starfield } from '../components/Starfield'
 import { GuestTopBar } from '../components/TopBar'
 import styles from './AuthLayout.module.css'
@@ -7,6 +7,8 @@ import styles from './AuthLayout.module.css'
 export function AuthLayout() {
   return (
     <div className={styles.layout}>
+      {/* A new screen opens at the top, Back and Forward return to where the page was */}
+      <ScrollRestoration />
       <Starfield />
       <a className="skip-link" href="#main">
         Skip to content

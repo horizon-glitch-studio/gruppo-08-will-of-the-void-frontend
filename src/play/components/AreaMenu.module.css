@@ -165,7 +165,8 @@
     mask-image: linear-gradient(to top, transparent, black 45%);
   }
 
-  .text {
+  /* Only under an illustration: a small card has none, and the overlap would push its heading out of the card */
+  .card .text {
     position: relative;
     margin-top: calc(-1 * var(--space-l));
   }
