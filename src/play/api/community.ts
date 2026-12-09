@@ -34,7 +34,7 @@ const authenticated = true
 /** Public profiles, Summoner lookup and friendships. Lists are newest first. */
 export const communityService = {
   getSummoner: usersService.getPublic,
-  // The partial search endpoint is pending (G14): exact-username lookup
+  // Exact-username lookup: the API has no search by partial name
   async searchSummoners(username: string, signal?: AbortSignal) {
     if (!username) return []
     try {

@@ -18,7 +18,7 @@ import styles from './CommunityPage.module.css'
 /**
  * Community screen: find a Summoner by name, send a friend request from the result or open the profile; the way to the friends list.
  * The name searched stays in the URL (?name=), so the back link of the profile returns to the result.
- * The API finds only the exact name for now (G14): the results are that Summoner or none.
+ * The API finds only the exact name: the results are that Summoner or none.
  */
 export function CommunityPage() {
   const [params, update] = useUrlParams()

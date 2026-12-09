@@ -9,20 +9,21 @@ import { CardFlip } from '@/shared/components/card/CardFlip'
 import { useApiQuery } from '@/shared/hooks/useApiQuery'
 import styles from './DevCardsPage.module.css'
 
-/** The whole slot 1 in one page (66 cards, the API allows up to 100). */
-const loadCatalog = (signal: AbortSignal) => cardsService.list({ size: 100, sort: 'id' }, signal)
-/** A pack-sized sample for the flip: one card per rarity step up to Elect. */
-const packNames = ['Sparkit', 'Kobblor', 'Wolfrost', 'Magnetark', 'Adamantis']
+/** The whole active catalog, every page of the API, by id. */
+const loadCatalog = async (signal: AbortSignal) => (await cardsService.listAll(signal)).sort((a, b) => a.id - b.id)
+/** Cards turned by Reveal next, in this order: Mewtant, Shockotter, Firemane, Adamantis, Oganellion. */
+const packIds = [26, 74, 67, 55, 100]
 
 /** Development only (/play/dev/cards?width=240): front, back and flip of the cards of the catalog API, at a chosen width. */
 export function DevCardsPage() {
   const query = useApiQuery(loadCatalog)
-  const catalog = query.data?.items ?? []
-  const pack = packNames.map((name) => catalog.find((card) => card.name === name)).filter((card) => card !== undefined)
+  const catalog = query.data ?? []
+  const pack = packIds.map((id) => catalog.find((card) => card.id === id)).filter((card) => card !== undefined)
   // ?width=300 sets the starting width, to compare sizes or share a view
   const [width, setWidth] = useState(() => Number(new URLSearchParams(location.search).get('width')) || 240)
   const [revealed, setRevealed] = useState(0)
   const grid = { '--_card': `${width}px` } as React.CSSProperties
+  const backSizes = `${Math.ceil(width * 0.62)}px`
 
   return (
     <main className={`container column gap-l ${styles.page}`}>
@@ -45,7 +46,7 @@ export function DevCardsPage() {
         <ul className={styles.grid} style={grid}>
           {pack.map((card, index) => (
             <li key={card.id}>
-              <CardFlip revealed={index < revealed}>
+              <CardFlip revealed={index < revealed} backSizes={backSizes}>
                 <CardFace card={card} sizes={`${width}px`} loading="eager" />
               </CardFlip>
             </li>
@@ -57,7 +58,7 @@ export function DevCardsPage() {
         <h2>Back</h2>
         <ul className={styles.grid} style={grid}>
           <li>
-            <CardBack label="Unrevealed card" />
+            <CardBack label="Unrevealed card" sizes={backSizes} />
           </li>
         </ul>
       </section>

@@ -11,7 +11,6 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc -b",
-    "precommit": "prettier --write . && sed -i -E '/^\\|/{s/ {2,}/ /g; s/-{3,}/---/g}' DEPENDENCIES.md docs/*.md && npm run lint && npm run typecheck",
     "images": "node scripts/images.mjs",
     "favicons": "node scripts/favicons.mjs",
     "og-image": "node scripts/og-image.mjs",

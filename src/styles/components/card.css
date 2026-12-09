@@ -4,7 +4,7 @@
  *
  * Card front. Shapes are in cqi (1% of the card width): the card is a size container, so it scales as one piece.
  * Text is clamp(rem, rem + cqi, rem), like the heading tokens with vw: the rem part follows the text size setting
- * of the browser, the cqi part follows the card width. Values match the prototype at 320px (1cqi = 3.2px).
+ * of the browser, the cqi part follows the card width. Values are set at 320px (1cqi = 3.2px).
  * Badges are in em, so they grow with their numbers. Borders keep at least 1px.
  * With a much larger text setting the description box grows and the card gets taller than 2:3.
  */
@@ -595,7 +595,7 @@
   }
 }
 
-/* ---------- Back: after the design mockup. Border: primary panel gradient. No glows: flat lines and stars ---------- */
+/* ---------- Back. Border: primary panel gradient. No glows: flat lines and stars ---------- */
 
 .game-card-back {
   --_from: var(--color-accent);

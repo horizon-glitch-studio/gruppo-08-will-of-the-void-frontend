@@ -44,7 +44,7 @@ import { StoryPage } from '../pages/StoryPage'
 import { TutorialPage } from '../pages/TutorialPage'
 import { meta } from './meta'
 
-/** Development only: card preview with the mock catalog, no session needed. Left out of the production build. */
+/** Development only: card preview with the catalog API, no session needed. Left out of the production build. */
 const devRoutes: RouteObject[] = []
 
 if (import.meta.env.DEV) {

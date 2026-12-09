@@ -7,7 +7,7 @@ import { createServer, defineConfig, type Plugin, type ViteDevServer } from 'vit
 import { siteLinks, type SiteLink } from './src/shared/site-links.ts'
 
 const root = import.meta.dirname
-const SKIP = new Set(['node_modules', 'dist', 'public', 'src', 'docs', '.git', '.vscode', 'card-prototype'])
+const SKIP = new Set(['node_modules', 'dist', 'public', 'src', 'docs', '.git', '.vscode'])
 
 /** Collects every HTML page of the site (multi-page app): one build entry per page. */
 function htmlEntries(dir = root): Record<string, string> {

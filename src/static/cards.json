@@ -1,72 +1,72 @@
 [
   {
     "id": 1,
-    "name": "Salabladder",
-    "description": "Its skin is thinner than paper. It hits hard, but it breaks at the very first blow it takes.",
-    "imageUrl": "/cards/lava/salabladder",
-    "imageAlt": "A salamander with a thin black crust over glowing molten rock, crawling low across a lava field with bright yellow eyes.",
+    "name": "Varagma",
+    "description": "Its scales cool and crack with every step. Its heat is so intense that even the Void can feel it.",
+    "imageUrl": "/cards/lava/varagma",
+    "imageAlt": "A colossal Komodo dragon of cracked molten rock with green eyes, standing on a lava field and breathing out a burst of flame.",
     "faction": {
       "id": 1,
       "name": "Lava",
       "inert": false
     },
     "rarity": {
-      "id": 1,
-      "name": "Captive",
-      "sortOrder": 1,
-      "maxCopiesPerDeck": 3,
-      "maxPerDeck": null,
+      "id": 4,
+      "name": "Champion",
+      "sortOrder": 4,
+      "maxCopiesPerDeck": 1,
+      "maxPerDeck": 3,
       "durationDays": null,
       "tradeable": true
     },
-    "attack": 8,
-    "defense": 4
+    "attack": 13,
+    "defense": 11
   },
   {
     "id": 2,
-    "name": "Scorpyro",
-    "description": "It hides under the cooling crust and strikes only once, then withdraws to recharge. It fights for gratitude, not glory.",
-    "imageUrl": "/cards/lava/scorpyro",
-    "imageAlt": "A scorpion of dark rock with lava glowing through its cracks, its stinger raised high above its back, on a field of molten rock.",
+    "name": "Plumewyrm",
+    "description": "Trained to dive from above, it breathes fire as it swoops and lands only where the ground is already burning.",
+    "imageUrl": "/cards/lava/plumewyrm",
+    "imageAlt": "A wyvern of dark rock and glowing magma diving from a red sky, breathing a stream of fire onto the burning ground below.",
     "faction": {
       "id": 1,
       "name": "Lava",
       "inert": false
     },
     "rarity": {
-      "id": 1,
-      "name": "Captive",
-      "sortOrder": 1,
-      "maxCopiesPerDeck": 3,
-      "maxPerDeck": null,
+      "id": 3,
+      "name": "Soldier",
+      "sortOrder": 3,
+      "maxCopiesPerDeck": 2,
+      "maxPerDeck": 8,
       "durationDays": null,
       "tradeable": true
     },
-    "attack": 5,
-    "defense": 7
+    "attack": 10,
+    "defense": 10
   },
   {
     "id": 3,
-    "name": "Murlash",
-    "description": "It grows only on ash still warm from an eruption, hurling glowing spores. Wherever it walks, life comes back.",
-    "imageUrl": "/cards/lava/murlash",
-    "imageAlt": "A mushroom creature with a glowing orange cap, walking on twisted roots across volcanic ash and holding a flaming spear, glowing spores floating around it.",
+    "name": "Basaltaur",
+    "description": "Slow to start, it cracks the ground beneath its hooves once it charges. Once it runs, nothing can stop it.",
+    "imageUrl": "/cards/lava/basaltaur",
+    "imageAlt": "A huge bull of black basalt plates veined with glowing lava, with curved golden horns, charging head down as rocks burst from under its hooves.",
     "faction": {
       "id": 1,
       "name": "Lava",
       "inert": false
     },
     "rarity": {
-      "id": 1,
-      "name": "Captive",
-      "sortOrder": 1,
-      "maxCopiesPerDeck": 3,
-      "maxPerDeck": null,
+      "id": 3,
+      "name": "Soldier",
+      "sortOrder": 3,
+      "maxCopiesPerDeck": 2,
+      "maxPerDeck": 8,
       "durationDays": null,
       "tradeable": true
     },
-    "attack": 4,
-    "defense": 8
+    "attack": 9,
+    "defense": 11
   },
   {
     "id": 4,
@@ -139,82 +139,13 @@
   },
   {
     "id": 7,
-    "name": "Plumewyrm",
-    "description": "Trained to dive from above, it breathes fire as it swoops and lands only where the ground is already burning.",
-    "imageUrl": "/cards/lava/plumewyrm",
-    "imageAlt": "A wyvern of dark rock and glowing magma diving from a red sky, breathing a stream of fire onto the burning ground below.",
+    "name": "Salabladder",
+    "description": "Its skin is thinner than paper. It hits hard, but it breaks at the very first blow it takes.",
+    "imageUrl": "/cards/lava/salabladder",
+    "imageAlt": "A salamander with a thin black crust over glowing molten rock, crawling low across a lava field with bright yellow eyes.",
     "faction": {
       "id": 1,
       "name": "Lava",
-      "inert": false
-    },
-    "rarity": {
-      "id": 3,
-      "name": "Soldier",
-      "sortOrder": 3,
-      "maxCopiesPerDeck": 2,
-      "maxPerDeck": 8,
-      "durationDays": null,
-      "tradeable": true
-    },
-    "attack": 10,
-    "defense": 10
-  },
-  {
-    "id": 8,
-    "name": "Basaltaur",
-    "description": "Slow to start, it cracks the ground beneath its hooves once it charges. Once it runs, nothing can stop it.",
-    "imageUrl": "/cards/lava/basaltaur",
-    "imageAlt": "A huge bull of black basalt plates veined with glowing lava, with curved golden horns, charging head down as rocks burst from under its hooves.",
-    "faction": {
-      "id": 1,
-      "name": "Lava",
-      "inert": false
-    },
-    "rarity": {
-      "id": 3,
-      "name": "Soldier",
-      "sortOrder": 3,
-      "maxCopiesPerDeck": 2,
-      "maxPerDeck": 8,
-      "durationDays": null,
-      "tradeable": true
-    },
-    "attack": 9,
-    "defense": 11
-  },
-  {
-    "id": 9,
-    "name": "Varagma",
-    "description": "Its scales cool and crack with every step. Its heat is so intense that even the Void can feel it.",
-    "imageUrl": "/cards/lava/varagma",
-    "imageAlt": "A colossal Komodo dragon of cracked molten rock with green eyes, standing on a lava field and breathing out a burst of flame.",
-    "faction": {
-      "id": 1,
-      "name": "Lava",
-      "inert": false
-    },
-    "rarity": {
-      "id": 4,
-      "name": "Champion",
-      "sortOrder": 4,
-      "maxCopiesPerDeck": 1,
-      "maxPerDeck": 3,
-      "durationDays": null,
-      "tradeable": true
-    },
-    "attack": 13,
-    "defense": 11
-  },
-  {
-    "id": 10,
-    "name": "Sparkit",
-    "description": "Hyperactive and noisy, it bites, then shocks you: its way of saying sorry. It never holds back, not even for a second.",
-    "imageUrl": "/cards/electro/sparkit",
-    "imageAlt": "A small ferret with fur of crackling yellow lightning, leaping forward with its mouth open and claws out.",
-    "faction": {
-      "id": 2,
-      "name": "Electro",
       "inert": false
     },
     "rarity": {
@@ -230,14 +161,14 @@
     "defense": 4
   },
   {
-    "id": 11,
-    "name": "Molver",
-    "description": "It lives in copper veins and senses their currents. It surfaces where the enemy is weakest, sparking with every blow.",
-    "imageUrl": "/cards/electro/molver",
-    "imageAlt": "A mole with a pink snout and long whiskers, its huge claws glowing orange like hot copper as it breaks out of dark rock.",
+    "id": 8,
+    "name": "Scorpyro",
+    "description": "It hides under the cooling crust and strikes only once, then withdraws to recharge. It fights for gratitude, not glory.",
+    "imageUrl": "/cards/lava/scorpyro",
+    "imageAlt": "A scorpion of dark rock with lava glowing through its cracks, its stinger raised high above its back, on a field of molten rock.",
     "faction": {
-      "id": 2,
-      "name": "Electro",
+      "id": 1,
+      "name": "Lava",
       "inert": false
     },
     "rarity": {
@@ -253,14 +184,14 @@
     "defense": 7
   },
   {
-    "id": 12,
-    "name": "Ohmlet",
-    "description": "It charges up by rolling across the ground, then releases a small jolt on impact.",
-    "imageUrl": "/cards/electro/ohmlet",
-    "imageAlt": "A battery-shaped beetle wound with copper coils and capped with metal, crawling across wet ground as yellow sparks crackle around it.",
+    "id": 9,
+    "name": "Murlash",
+    "description": "It grows only on ash still warm from an eruption, hurling glowing spores. Wherever it walks, life comes back.",
+    "imageUrl": "/cards/lava/murlash",
+    "imageAlt": "A mushroom creature with a glowing orange cap, walking on twisted roots across volcanic ash and holding a flaming spear, glowing spores floating around it.",
     "faction": {
-      "id": 2,
-      "name": "Electro",
+      "id": 1,
+      "name": "Lava",
       "inert": false
     },
     "rarity": {
@@ -274,6 +205,75 @@
     },
     "attack": 4,
     "defense": 8
+  },
+  {
+    "id": 10,
+    "name": "Xendrax",
+    "description": "Powered by a storm that never ends, it leaps faster than the eye. When you see the flash, the fight is already over.",
+    "imageUrl": "/cards/electro/xendrax",
+    "imageAlt": "A dark hare traced with violet light, leaping through rings of yellow lightning across a stormy plain.",
+    "faction": {
+      "id": 2,
+      "name": "Electro",
+      "inert": false
+    },
+    "rarity": {
+      "id": 4,
+      "name": "Champion",
+      "sortOrder": 4,
+      "maxCopiesPerDeck": 1,
+      "maxPerDeck": 3,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 13,
+    "defense": 11
+  },
+  {
+    "id": 11,
+    "name": "Arctalon",
+    "description": "With lightning running along its feathers, it flies and hunts in sync with its allies. Every dive is calculated.",
+    "imageUrl": "/cards/electro/arctalon",
+    "imageAlt": "An eagle with a white head and dark purple-tinged wings crackling with yellow lightning, diving with its talons outstretched.",
+    "faction": {
+      "id": 2,
+      "name": "Electro",
+      "inert": false
+    },
+    "rarity": {
+      "id": 3,
+      "name": "Soldier",
+      "sortOrder": 3,
+      "maxCopiesPerDeck": 2,
+      "maxPerDeck": 8,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 10,
+    "defense": 10
+  },
+  {
+    "id": 12,
+    "name": "Movolth",
+    "description": "It follows magnetic fields to find its way and hunts down anyone who flees, its trail of lightning lighting up the sky.",
+    "imageUrl": "/cards/electro/movolth",
+    "imageAlt": "A large moth with black and purple wings patterned with eye-like circles, flying through a storm of yellow lightning.",
+    "faction": {
+      "id": 2,
+      "name": "Electro",
+      "inert": false
+    },
+    "rarity": {
+      "id": 3,
+      "name": "Soldier",
+      "sortOrder": 3,
+      "maxCopiesPerDeck": 2,
+      "maxPerDeck": 8,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 9,
+    "defense": 11
   },
   {
     "id": 13,
@@ -346,82 +346,13 @@
   },
   {
     "id": 16,
-    "name": "Arctalon",
-    "description": "With lightning running along its feathers, it flies and hunts in sync with its allies. Every dive is calculated.",
-    "imageUrl": "/cards/electro/arctalon",
-    "imageAlt": "An eagle with a white head and dark purple-tinged wings crackling with yellow lightning, diving with its talons outstretched.",
+    "name": "Sparkit",
+    "description": "Hyperactive and noisy, it bites, then shocks you: its way of saying sorry. It never holds back, not even for a second.",
+    "imageUrl": "/cards/electro/sparkit",
+    "imageAlt": "A small ferret with fur of crackling yellow lightning, leaping forward with its mouth open and claws out.",
     "faction": {
       "id": 2,
       "name": "Electro",
-      "inert": false
-    },
-    "rarity": {
-      "id": 3,
-      "name": "Soldier",
-      "sortOrder": 3,
-      "maxCopiesPerDeck": 2,
-      "maxPerDeck": 8,
-      "durationDays": null,
-      "tradeable": true
-    },
-    "attack": 10,
-    "defense": 10
-  },
-  {
-    "id": 17,
-    "name": "Movolth",
-    "description": "It follows magnetic fields to find its way and hunts down anyone who flees, its trail of lightning lighting up the sky.",
-    "imageUrl": "/cards/electro/movolth",
-    "imageAlt": "A large moth with black and purple wings patterned with eye-like circles, flying through a storm of yellow lightning.",
-    "faction": {
-      "id": 2,
-      "name": "Electro",
-      "inert": false
-    },
-    "rarity": {
-      "id": 3,
-      "name": "Soldier",
-      "sortOrder": 3,
-      "maxCopiesPerDeck": 2,
-      "maxPerDeck": 8,
-      "durationDays": null,
-      "tradeable": true
-    },
-    "attack": 9,
-    "defense": 11
-  },
-  {
-    "id": 18,
-    "name": "Xendrax",
-    "description": "Powered by a storm that never ends, it leaps faster than the eye. When you see the flash, the fight is already over.",
-    "imageUrl": "/cards/electro/xendrax",
-    "imageAlt": "A dark hare traced with violet light, leaping through rings of yellow lightning across a stormy plain.",
-    "faction": {
-      "id": 2,
-      "name": "Electro",
-      "inert": false
-    },
-    "rarity": {
-      "id": 4,
-      "name": "Champion",
-      "sortOrder": 4,
-      "maxCopiesPerDeck": 1,
-      "maxPerDeck": 3,
-      "durationDays": null,
-      "tradeable": true
-    },
-    "attack": 13,
-    "defense": 11
-  },
-  {
-    "id": 19,
-    "name": "Bicefex",
-    "description": "Its two heads never get along: one attacks while the other watches. They argue mid-fight, so it is hard to predict.",
-    "imageUrl": "/cards/radio/bicefex",
-    "imageAlt": "A radioactive worm with two fanged heads, one roaring with its jaws wide open while the other keeps watch, rising from a glowing green swamp.",
-    "faction": {
-      "id": 3,
-      "name": "Radio",
       "inert": false
     },
     "rarity": {
@@ -433,18 +364,18 @@
       "durationDays": null,
       "tradeable": true
     },
-    "attack": 6,
-    "defense": 6
+    "attack": 8,
+    "defense": 4
   },
   {
-    "id": 20,
-    "name": "Mewtant",
-    "description": "Its antennae sense the enemy's energy. Wary and unpredictable, it fights only when someone invades its space.",
-    "imageUrl": "/cards/radio/mewtant",
-    "imageAlt": "A dark purple striped cat with two glowing pink antennae and yellow eyes, stalking warily through radioactive ruins.",
+    "id": 17,
+    "name": "Molver",
+    "description": "It lives in copper veins and senses their currents. It surfaces where the enemy is weakest, sparking with every blow.",
+    "imageUrl": "/cards/electro/molver",
+    "imageAlt": "A mole with a pink snout and long whiskers, its huge claws glowing orange like hot copper as it breaks out of dark rock.",
     "faction": {
-      "id": 3,
-      "name": "Radio",
+      "id": 2,
+      "name": "Electro",
       "inert": false
     },
     "rarity": {
@@ -460,14 +391,14 @@
     "defense": 7
   },
   {
-    "id": 21,
-    "name": "Uranura",
-    "description": "Every drop it sheds is toxic. It never starts a fight, but nobody has ever touched it twice.",
-    "imageUrl": "/cards/radio/uranura",
-    "imageAlt": "A fat toad covered in glowing green spots, toxic slime dripping from its skin, sitting on a rock in a radioactive swamp.",
+    "id": 18,
+    "name": "Ohmlet",
+    "description": "It charges up by rolling across the ground, then releases a small jolt on impact.",
+    "imageUrl": "/cards/electro/ohmlet",
+    "imageAlt": "A battery-shaped beetle wound with copper coils and capped with metal, crawling across wet ground as yellow sparks crackle around it.",
     "faction": {
-      "id": 3,
-      "name": "Radio",
+      "id": 2,
+      "name": "Electro",
       "inert": false
     },
     "rarity": {
@@ -481,6 +412,75 @@
     },
     "attack": 4,
     "defense": 8
+  },
+  {
+    "id": 19,
+    "name": "Isodile",
+    "description": "Every hit seems to tear a piece away, but the missing piece keeps fighting on its own.",
+    "imageUrl": "/cards/radio/isodile",
+    "imageAlt": "A colossal crocodile, half covered in scales and half bare skeleton, its jaws wide open as it wades through a radioactive swamp.",
+    "faction": {
+      "id": 3,
+      "name": "Radio",
+      "inert": false
+    },
+    "rarity": {
+      "id": 4,
+      "name": "Champion",
+      "sortOrder": 4,
+      "maxCopiesPerDeck": 1,
+      "maxPerDeck": 3,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 11,
+    "defense": 13
+  },
+  {
+    "id": 20,
+    "name": "Pluthorn",
+    "description": "Its first blow wounds. The second comes later, when the radiation takes effect.",
+    "imageUrl": "/cards/radio/pluthorn",
+    "imageAlt": "An armored rhino of cracked gray plates with a large glowing green plutonium horn, lowering its head to charge.",
+    "faction": {
+      "id": 3,
+      "name": "Radio",
+      "inert": false
+    },
+    "rarity": {
+      "id": 3,
+      "name": "Soldier",
+      "sortOrder": 3,
+      "maxCopiesPerDeck": 2,
+      "maxPerDeck": 8,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 10,
+    "defense": 10
+  },
+  {
+    "id": 21,
+    "name": "Cnidion",
+    "description": "Powered by endless fission, it fights without moving. Its filaments fry anything that drifts into reach.",
+    "imageUrl": "/cards/radio/cnidion",
+    "imageAlt": "A purple jellyfish glowing green from within, floating above a radioactive swamp, long purple and green filaments trailing below it.",
+    "faction": {
+      "id": 3,
+      "name": "Radio",
+      "inert": false
+    },
+    "rarity": {
+      "id": 3,
+      "name": "Soldier",
+      "sortOrder": 3,
+      "maxCopiesPerDeck": 2,
+      "maxPerDeck": 8,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 9,
+    "defense": 11
   },
   {
     "id": 22,
@@ -553,82 +553,13 @@
   },
   {
     "id": 25,
-    "name": "Pluthorn",
-    "description": "Its first blow wounds. The second comes later, when the radiation takes effect.",
-    "imageUrl": "/cards/radio/pluthorn",
-    "imageAlt": "An armored rhino of cracked gray plates with a large glowing green plutonium horn, lowering its head to charge.",
+    "name": "Bicefex",
+    "description": "Its two heads never get along: one attacks while the other watches. They argue mid-fight, so it is hard to predict.",
+    "imageUrl": "/cards/radio/bicefex",
+    "imageAlt": "A radioactive worm with two fanged heads, one roaring with its jaws wide open while the other keeps watch, rising from a glowing green swamp.",
     "faction": {
       "id": 3,
       "name": "Radio",
-      "inert": false
-    },
-    "rarity": {
-      "id": 3,
-      "name": "Soldier",
-      "sortOrder": 3,
-      "maxCopiesPerDeck": 2,
-      "maxPerDeck": 8,
-      "durationDays": null,
-      "tradeable": true
-    },
-    "attack": 10,
-    "defense": 10
-  },
-  {
-    "id": 26,
-    "name": "Cnidion",
-    "description": "Powered by endless fission, it fights without moving. Its filaments fry anything that drifts into reach.",
-    "imageUrl": "/cards/radio/cnidion",
-    "imageAlt": "A purple jellyfish glowing green from within, floating above a radioactive swamp, long purple and green filaments trailing below it.",
-    "faction": {
-      "id": 3,
-      "name": "Radio",
-      "inert": false
-    },
-    "rarity": {
-      "id": 3,
-      "name": "Soldier",
-      "sortOrder": 3,
-      "maxCopiesPerDeck": 2,
-      "maxPerDeck": 8,
-      "durationDays": null,
-      "tradeable": true
-    },
-    "attack": 9,
-    "defense": 11
-  },
-  {
-    "id": 27,
-    "name": "Isodile",
-    "description": "Every hit seems to tear a piece away, but the missing piece keeps fighting on its own.",
-    "imageUrl": "/cards/radio/isodile",
-    "imageAlt": "A colossal crocodile, half covered in scales and half bare skeleton, its jaws wide open as it wades through a radioactive swamp.",
-    "faction": {
-      "id": 3,
-      "name": "Radio",
-      "inert": false
-    },
-    "rarity": {
-      "id": 4,
-      "name": "Champion",
-      "sortOrder": 4,
-      "maxCopiesPerDeck": 1,
-      "maxPerDeck": 3,
-      "durationDays": null,
-      "tradeable": true
-    },
-    "attack": 11,
-    "defense": 13
-  },
-  {
-    "id": 28,
-    "name": "Shardskitter",
-    "description": "It runs with no set direction, always at full speed. It comes from the icy comets farthest from any star.",
-    "imageUrl": "/cards/ice/shardskitter",
-    "imageAlt": "A small dark comet shard scuttling on crystal legs across the ice, trailing a long glowing golden tail.",
-    "faction": {
-      "id": 4,
-      "name": "Ice",
       "inert": false
     },
     "rarity": {
@@ -644,14 +575,14 @@
     "defense": 6
   },
   {
-    "id": 29,
-    "name": "Azotol",
-    "description": "Everything it touches freezes instantly. Fragile, but hard to hit: in its own mist, it is almost invisible.",
-    "imageUrl": "/cards/ice/azotol",
-    "imageAlt": "A translucent white axolotl with golden feathery gills, its body dissolving into white vapor as it glides over icy cliffs.",
+    "id": 26,
+    "name": "Mewtant",
+    "description": "Its antennae sense the enemy's energy. Wary and unpredictable, it fights only when someone invades its space.",
+    "imageUrl": "/cards/radio/mewtant",
+    "imageAlt": "A dark purple striped cat with two glowing pink antennae and yellow eyes, stalking warily through radioactive ruins.",
     "faction": {
-      "id": 4,
-      "name": "Ice",
+      "id": 3,
+      "name": "Radio",
       "inert": false
     },
     "rarity": {
@@ -667,14 +598,14 @@
     "defense": 7
   },
   {
-    "id": 30,
-    "name": "Sleetseal",
-    "description": "It slides across the ice at full speed and freezes all it touches. Underestimate it, and you end up stuck to the ice.",
-    "imageUrl": "/cards/ice/sleetseal",
-    "imageAlt": "A frost-covered gray seal with icy whiskers, sliding fast across purple-lit ice with its mouth open in a snarl.",
+    "id": 27,
+    "name": "Uranura",
+    "description": "Every drop it sheds is toxic. It never starts a fight, but nobody has ever touched it twice.",
+    "imageUrl": "/cards/radio/uranura",
+    "imageAlt": "A fat toad covered in glowing green spots, toxic slime dripping from its skin, sitting on a rock in a radioactive swamp.",
     "faction": {
-      "id": 4,
-      "name": "Ice",
+      "id": 3,
+      "name": "Radio",
       "inert": false
     },
     "rarity": {
@@ -688,6 +619,75 @@
     },
     "attack": 4,
     "defense": 8
+  },
+  {
+    "id": 28,
+    "name": "Kryngeon",
+    "description": "It strikes in silence, then rises, its jagged scales shattering the surface into a thousand blades.",
+    "imageUrl": "/cards/ice/kryngeon",
+    "imageAlt": "A sea serpent made of jagged ice shards with glowing purple eyes, bursting out of a frozen sea as the surface shatters around it.",
+    "faction": {
+      "id": 4,
+      "name": "Ice",
+      "inert": false
+    },
+    "rarity": {
+      "id": 4,
+      "name": "Champion",
+      "sortOrder": 4,
+      "maxCopiesPerDeck": 1,
+      "maxPerDeck": 3,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 11,
+    "defense": 13
+  },
+  {
+    "id": 29,
+    "name": "Wolfrost",
+    "description": "It chases its prey for weeks, in no hurry at all. It knows every crack in the ice.",
+    "imageUrl": "/cards/ice/wolfrost",
+    "imageAlt": "A white ice wolf with spiky crystal fur, running across a frozen plain and kicking up a spray of frost.",
+    "faction": {
+      "id": 4,
+      "name": "Ice",
+      "inert": false
+    },
+    "rarity": {
+      "id": 3,
+      "name": "Soldier",
+      "sortOrder": 3,
+      "maxCopiesPerDeck": 2,
+      "maxPerDeck": 8,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 10,
+    "defense": 10
+  },
+  {
+    "id": 30,
+    "name": "Chelonice",
+    "description": "It advances very slowly, and it is hard to scratch. Its breath freezes the ground ahead.",
+    "imageUrl": "/cards/ice/chelonice",
+    "imageAlt": "A gigantic tortoise carrying an entire glacier on its back, frozen breath streaming from its mouth across a cracked ice field.",
+    "faction": {
+      "id": 4,
+      "name": "Ice",
+      "inert": false
+    },
+    "rarity": {
+      "id": 3,
+      "name": "Soldier",
+      "sortOrder": 3,
+      "maxCopiesPerDeck": 2,
+      "maxPerDeck": 8,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 9,
+    "defense": 11
   },
   {
     "id": 31,
@@ -760,82 +760,13 @@
   },
   {
     "id": 34,
-    "name": "Wolfrost",
-    "description": "It chases its prey for weeks, in no hurry at all. It knows every crack in the ice.",
-    "imageUrl": "/cards/ice/wolfrost",
-    "imageAlt": "A white ice wolf with spiky crystal fur, running across a frozen plain and kicking up a spray of frost.",
+    "name": "Shardskitter",
+    "description": "It runs with no set direction, always at full speed. It comes from the icy comets farthest from any star.",
+    "imageUrl": "/cards/ice/shardskitter",
+    "imageAlt": "A small dark comet shard scuttling on crystal legs across the ice, trailing a long glowing golden tail.",
     "faction": {
       "id": 4,
       "name": "Ice",
-      "inert": false
-    },
-    "rarity": {
-      "id": 3,
-      "name": "Soldier",
-      "sortOrder": 3,
-      "maxCopiesPerDeck": 2,
-      "maxPerDeck": 8,
-      "durationDays": null,
-      "tradeable": true
-    },
-    "attack": 10,
-    "defense": 10
-  },
-  {
-    "id": 35,
-    "name": "Chelonice",
-    "description": "It advances very slowly, and it is hard to scratch. Its breath freezes the ground ahead.",
-    "imageUrl": "/cards/ice/chelonice",
-    "imageAlt": "A gigantic tortoise carrying an entire glacier on its back, frozen breath streaming from its mouth across a cracked ice field.",
-    "faction": {
-      "id": 4,
-      "name": "Ice",
-      "inert": false
-    },
-    "rarity": {
-      "id": 3,
-      "name": "Soldier",
-      "sortOrder": 3,
-      "maxCopiesPerDeck": 2,
-      "maxPerDeck": 8,
-      "durationDays": null,
-      "tradeable": true
-    },
-    "attack": 9,
-    "defense": 11
-  },
-  {
-    "id": 36,
-    "name": "Kryngeon",
-    "description": "It strikes in silence, then rises, its jagged scales shattering the surface into a thousand blades.",
-    "imageUrl": "/cards/ice/kryngeon",
-    "imageAlt": "A sea serpent made of jagged ice shards with glowing purple eyes, bursting out of a frozen sea as the surface shatters around it.",
-    "faction": {
-      "id": 4,
-      "name": "Ice",
-      "inert": false
-    },
-    "rarity": {
-      "id": 4,
-      "name": "Champion",
-      "sortOrder": 4,
-      "maxCopiesPerDeck": 1,
-      "maxPerDeck": 3,
-      "durationDays": null,
-      "tradeable": true
-    },
-    "attack": 11,
-    "defense": 13
-  },
-  {
-    "id": 37,
-    "name": "Antomator",
-    "description": "When it loses a piece, it replaces it with the first scrap of metal it finds. Small and stubborn, it takes huge blows.",
-    "imageUrl": "/cards/metal/antomator",
-    "imageAlt": "A mechanical ant of steel plates, gears and rivets, with a screw in place of one antenna, standing on a rocky red mining plain.",
-    "faction": {
-      "id": 5,
-      "name": "Metal",
       "inert": false
     },
     "rarity": {
@@ -851,14 +782,14 @@
     "defense": 6
   },
   {
-    "id": 38,
-    "name": "Leadlimbs",
-    "description": "It adapts to any terrain and any enemy. Its strength is modest.",
-    "imageUrl": "/cards/metal/leadlimbs",
-    "imageAlt": "A spider of liquid chrome on very long, curved legs, towering over a red mining crater.",
+    "id": 35,
+    "name": "Azotol",
+    "description": "Everything it touches freezes instantly. Fragile, but hard to hit: in its own mist, it is almost invisible.",
+    "imageUrl": "/cards/ice/azotol",
+    "imageAlt": "A translucent white axolotl with golden feathery gills, its body dissolving into white vapor as it glides over icy cliffs.",
     "faction": {
-      "id": 5,
-      "name": "Metal",
+      "id": 4,
+      "name": "Ice",
       "inert": false
     },
     "rarity": {
@@ -874,14 +805,14 @@
     "defense": 7
   },
   {
-    "id": 39,
-    "name": "Rustshell",
-    "description": "It raises its dented shell like a shield. It rarely strikes, but it withstands almost anything.",
-    "imageUrl": "/cards/metal/rustshell",
-    "imageAlt": "An old crab-shaped automaton covered in rust, with glowing yellow eyes, holding its dented domed shell over itself like a shield.",
+    "id": 36,
+    "name": "Sleetseal",
+    "description": "It slides across the ice at full speed and freezes all it touches. Underestimate it, and you end up stuck to the ice.",
+    "imageUrl": "/cards/ice/sleetseal",
+    "imageAlt": "A frost-covered gray seal with icy whiskers, sliding fast across purple-lit ice with its mouth open in a snarl.",
     "faction": {
-      "id": 5,
-      "name": "Metal",
+      "id": 4,
+      "name": "Ice",
       "inert": false
     },
     "rarity": {
@@ -895,6 +826,75 @@
     },
     "attack": 4,
     "defense": 8
+  },
+  {
+    "id": 37,
+    "name": "Magnetark",
+    "description": "It controls the magnetic fields of an entire planet. Metal obeys before it even knows it has been called.",
+    "imageUrl": "/cards/metal/magnetark",
+    "imageAlt": "A colossal metal kraken with a glowing magenta eye and tentacles lined with pink light, surrounded by an orbiting storm of metal shards.",
+    "faction": {
+      "id": 5,
+      "name": "Metal",
+      "inert": false
+    },
+    "rarity": {
+      "id": 4,
+      "name": "Champion",
+      "sortOrder": 4,
+      "maxCopiesPerDeck": 1,
+      "maxPerDeck": 3,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 13,
+    "defense": 11
+  },
+  {
+    "id": 38,
+    "name": "Hydrargus",
+    "description": "It studies the enemy at length, then strikes, leaving drops of silver behind.",
+    "imageUrl": "/cards/metal/hydrargus",
+    "imageAlt": "A great cat of polished liquid silver with glowing purple eyes, a crest of blades along its spine and a tail ending in a curved blade.",
+    "faction": {
+      "id": 5,
+      "name": "Metal",
+      "inert": false
+    },
+    "rarity": {
+      "id": 3,
+      "name": "Soldier",
+      "sortOrder": 3,
+      "maxCopiesPerDeck": 2,
+      "maxPerDeck": 8,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 10,
+    "defense": 10
+  },
+  {
+    "id": 39,
+    "name": "Steelink",
+    "description": "It coils up before every strike. Each ring of its body moves on its own.",
+    "imageUrl": "/cards/metal/steelink",
+    "imageAlt": "A steel serpent of jointed segments with blade-like fins and purple light between its plates, coiled and ready to strike.",
+    "faction": {
+      "id": 5,
+      "name": "Metal",
+      "inert": false
+    },
+    "rarity": {
+      "id": 3,
+      "name": "Soldier",
+      "sortOrder": 3,
+      "maxCopiesPerDeck": 2,
+      "maxPerDeck": 8,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 9,
+    "defense": 11
   },
   {
     "id": 40,
@@ -967,82 +967,13 @@
   },
   {
     "id": 43,
-    "name": "Hydrargus",
-    "description": "It studies the enemy at length, then strikes, leaving drops of silver behind.",
-    "imageUrl": "/cards/metal/hydrargus",
-    "imageAlt": "A great cat of polished liquid silver with glowing purple eyes, a crest of blades along its spine and a tail ending in a curved blade.",
+    "name": "Antomator",
+    "description": "When it loses a piece, it replaces it with the first scrap of metal it finds. Small and stubborn, it takes huge blows.",
+    "imageUrl": "/cards/metal/antomator",
+    "imageAlt": "A mechanical ant of steel plates, gears and rivets, with a screw in place of one antenna, standing on a rocky red mining plain.",
     "faction": {
       "id": 5,
       "name": "Metal",
-      "inert": false
-    },
-    "rarity": {
-      "id": 3,
-      "name": "Soldier",
-      "sortOrder": 3,
-      "maxCopiesPerDeck": 2,
-      "maxPerDeck": 8,
-      "durationDays": null,
-      "tradeable": true
-    },
-    "attack": 10,
-    "defense": 10
-  },
-  {
-    "id": 44,
-    "name": "Steelink",
-    "description": "It coils up before every strike. Each ring of its body moves on its own.",
-    "imageUrl": "/cards/metal/steelink",
-    "imageAlt": "A steel serpent of jointed segments with blade-like fins and purple light between its plates, coiled and ready to strike.",
-    "faction": {
-      "id": 5,
-      "name": "Metal",
-      "inert": false
-    },
-    "rarity": {
-      "id": 3,
-      "name": "Soldier",
-      "sortOrder": 3,
-      "maxCopiesPerDeck": 2,
-      "maxPerDeck": 8,
-      "durationDays": null,
-      "tradeable": true
-    },
-    "attack": 9,
-    "defense": 11
-  },
-  {
-    "id": 45,
-    "name": "Magnetark",
-    "description": "It controls the magnetic fields of an entire planet. Metal obeys before it even knows it has been called.",
-    "imageUrl": "/cards/metal/magnetark",
-    "imageAlt": "A colossal metal kraken with a glowing magenta eye and tentacles lined with pink light, surrounded by an orbiting storm of metal shards.",
-    "faction": {
-      "id": 5,
-      "name": "Metal",
-      "inert": false
-    },
-    "rarity": {
-      "id": 4,
-      "name": "Champion",
-      "sortOrder": 4,
-      "maxCopiesPerDeck": 1,
-      "maxPerDeck": 3,
-      "durationDays": null,
-      "tradeable": true
-    },
-    "attack": 13,
-    "defense": 11
-  },
-  {
-    "id": 46,
-    "name": "Lumivora",
-    "description": "Wherever it lands, darkness falls and enemies lose their bearings. It comes from forests no light has ever touched.",
-    "imageUrl": "/cards/matte/lumivora",
-    "imageAlt": "A moth with huge opaque black wings, resting on dark rock veined with faint golden light, almost invisible against the darkness.",
-    "faction": {
-      "id": 6,
-      "name": "Matte",
       "inert": false
     },
     "rarity": {
@@ -1054,18 +985,18 @@
       "durationDays": null,
       "tradeable": true
     },
-    "attack": 8,
-    "defense": 4
+    "attack": 6,
+    "defense": 6
   },
   {
-    "id": 47,
-    "name": "Sootling",
-    "description": "It slips into every crack and scratches with claws of ash. It annoys the enemy more than it hurts them.",
-    "imageUrl": "/cards/matte/sootling",
-    "imageAlt": "A small spirit of black soot drifting like smoke, with two glowing pink eyes and clawed hands of ash.",
+    "id": 44,
+    "name": "Leadlimbs",
+    "description": "It adapts to any terrain and any enemy. Its strength is modest.",
+    "imageUrl": "/cards/metal/leadlimbs",
+    "imageAlt": "A spider of liquid chrome on very long, curved legs, towering over a red mining crater.",
     "faction": {
-      "id": 6,
-      "name": "Matte",
+      "id": 5,
+      "name": "Metal",
       "inert": false
     },
     "rarity": {
@@ -1081,14 +1012,14 @@
     "defense": 7
   },
   {
-    "id": 48,
-    "name": "Coalcurl",
-    "description": "When threatened, it rolls up and waits. Hard to bring down, it wins by wearing the enemy out.",
-    "imageUrl": "/cards/matte/coalcurl",
-    "imageAlt": "An armadillo of raw black coal curled almost into a ball, purple embers glowing in the cracks between its plates.",
+    "id": 45,
+    "name": "Rustshell",
+    "description": "It raises its dented shell like a shield. It rarely strikes, but it withstands almost anything.",
+    "imageUrl": "/cards/metal/rustshell",
+    "imageAlt": "An old crab-shaped automaton covered in rust, with glowing yellow eyes, holding its dented domed shell over itself like a shield.",
     "faction": {
-      "id": 6,
-      "name": "Matte",
+      "id": 5,
+      "name": "Metal",
       "inert": false
     },
     "rarity": {
@@ -1102,6 +1033,75 @@
     },
     "attack": 4,
     "defense": 8
+  },
+  {
+    "id": 46,
+    "name": "Umbrodon",
+    "description": "It advances slowly but unstoppably. It reminds the Void of something familiar, and nobody knows why.",
+    "imageUrl": "/cards/matte/umbrodon",
+    "imageAlt": "A colossal mammoth of black stone and shadow, violet cracks glowing across its body and huge obsidian tusks rimmed with green light.",
+    "faction": {
+      "id": 6,
+      "name": "Matte",
+      "inert": false
+    },
+    "rarity": {
+      "id": 4,
+      "name": "Champion",
+      "sortOrder": 4,
+      "maxCopiesPerDeck": 1,
+      "maxPerDeck": 3,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 11,
+    "defense": 13
+  },
+  {
+    "id": 47,
+    "name": "Noctopus",
+    "description": "It comes from a world light never reached. It strikes before the enemy even knows it is being watched.",
+    "imageUrl": "/cards/matte/noctopus",
+    "imageAlt": "A shadow octopus emerging from the darkness, its black tentacles ending in curved golden hooks.",
+    "faction": {
+      "id": 6,
+      "name": "Matte",
+      "inert": false
+    },
+    "rarity": {
+      "id": 3,
+      "name": "Soldier",
+      "sortOrder": 3,
+      "maxCopiesPerDeck": 2,
+      "maxPerDeck": 8,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 10,
+    "defense": 10
+  },
+  {
+    "id": 48,
+    "name": "Murkpard",
+    "description": "It commands its kind without ever raising its voice. It stalks low and slow, and pounces only when sure to hit.",
+    "imageUrl": "/cards/matte/murkpard",
+    "imageAlt": "An armored black panther with golden markings and glowing magenta accents, stalking low across dark rocks.",
+    "faction": {
+      "id": 6,
+      "name": "Matte",
+      "inert": false
+    },
+    "rarity": {
+      "id": 3,
+      "name": "Soldier",
+      "sortOrder": 3,
+      "maxCopiesPerDeck": 2,
+      "maxPerDeck": 8,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 9,
+    "defense": 11
   },
   {
     "id": 49,
@@ -1174,72 +1174,72 @@
   },
   {
     "id": 52,
-    "name": "Noctopus",
-    "description": "It comes from a world light never reached. It strikes before the enemy even knows it is being watched.",
-    "imageUrl": "/cards/matte/noctopus",
-    "imageAlt": "A shadow octopus emerging from the darkness, its black tentacles ending in curved golden hooks.",
+    "name": "Lumivora",
+    "description": "Wherever it lands, darkness falls and enemies lose their bearings. It comes from forests no light has ever touched.",
+    "imageUrl": "/cards/matte/lumivora",
+    "imageAlt": "A moth with huge opaque black wings, resting on dark rock veined with faint golden light, almost invisible against the darkness.",
     "faction": {
       "id": 6,
       "name": "Matte",
       "inert": false
     },
     "rarity": {
-      "id": 3,
-      "name": "Soldier",
-      "sortOrder": 3,
-      "maxCopiesPerDeck": 2,
-      "maxPerDeck": 8,
+      "id": 1,
+      "name": "Captive",
+      "sortOrder": 1,
+      "maxCopiesPerDeck": 3,
+      "maxPerDeck": null,
       "durationDays": null,
       "tradeable": true
     },
-    "attack": 10,
-    "defense": 10
+    "attack": 8,
+    "defense": 4
   },
   {
     "id": 53,
-    "name": "Murkpard",
-    "description": "It commands its kind without ever raising its voice. It stalks low and slow, and pounces only when sure to hit.",
-    "imageUrl": "/cards/matte/murkpard",
-    "imageAlt": "An armored black panther with golden markings and glowing magenta accents, stalking low across dark rocks.",
+    "name": "Sootling",
+    "description": "It slips into every crack and scratches with claws of ash. It annoys the enemy more than it hurts them.",
+    "imageUrl": "/cards/matte/sootling",
+    "imageAlt": "A small spirit of black soot drifting like smoke, with two glowing pink eyes and clawed hands of ash.",
     "faction": {
       "id": 6,
       "name": "Matte",
       "inert": false
     },
     "rarity": {
-      "id": 3,
-      "name": "Soldier",
-      "sortOrder": 3,
-      "maxCopiesPerDeck": 2,
-      "maxPerDeck": 8,
+      "id": 1,
+      "name": "Captive",
+      "sortOrder": 1,
+      "maxCopiesPerDeck": 3,
+      "maxPerDeck": null,
       "durationDays": null,
       "tradeable": true
     },
-    "attack": 9,
-    "defense": 11
+    "attack": 5,
+    "defense": 7
   },
   {
     "id": 54,
-    "name": "Umbrodon",
-    "description": "It advances slowly but unstoppably. It reminds the Void of something familiar, and nobody knows why.",
-    "imageUrl": "/cards/matte/umbrodon",
-    "imageAlt": "A colossal mammoth of black stone and shadow, violet cracks glowing across its body and huge obsidian tusks rimmed with green light.",
+    "name": "Coalcurl",
+    "description": "When threatened, it rolls up and waits. Hard to bring down, it wins by wearing the enemy out.",
+    "imageUrl": "/cards/matte/coalcurl",
+    "imageAlt": "An armadillo of raw black coal curled almost into a ball, purple embers glowing in the cracks between its plates.",
     "faction": {
       "id": 6,
       "name": "Matte",
       "inert": false
     },
     "rarity": {
-      "id": 4,
-      "name": "Champion",
-      "sortOrder": 4,
-      "maxCopiesPerDeck": 1,
-      "maxPerDeck": 3,
+      "id": 1,
+      "name": "Captive",
+      "sortOrder": 1,
+      "maxCopiesPerDeck": 3,
+      "maxPerDeck": null,
       "durationDays": null,
       "tradeable": true
     },
-    "attack": 11,
-    "defense": 13
+    "attack": 4,
+    "defense": 8
   },
   {
     "id": 55,
@@ -1516,5 +1516,787 @@
     },
     "attack": 11,
     "defense": 21
+  },
+  {
+    "id": 67,
+    "name": "Firemane",
+    "description": "Its mane burns hotter than the lava it walks on. Wherever it sets foot, the ground melts and does not cool.",
+    "imageUrl": "/cards/lava/firemane",
+    "imageAlt": "A colossal lion with wings of flame, a blazing mane of fire and a tail of molten rock, standing on a lava field as the ground melts under its paws.",
+    "faction": {
+      "id": 1,
+      "name": "Lava",
+      "inert": false
+    },
+    "rarity": {
+      "id": 4,
+      "name": "Champion",
+      "sortOrder": 4,
+      "maxCopiesPerDeck": 1,
+      "maxPerDeck": 3,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 12,
+    "defense": 12
+  },
+  {
+    "id": 68,
+    "name": "Magmorilla",
+    "description": "It guards the forges of its world. It takes the blows without moving, then splits the ground beneath the enemy.",
+    "imageUrl": "/cards/lava/magmorilla",
+    "imageAlt": "A gigantic gorilla with skin of black basalt veined with magma, slamming its fists into the ground as lava pours from the cracks.",
+    "faction": {
+      "id": 1,
+      "name": "Lava",
+      "inert": false
+    },
+    "rarity": {
+      "id": 3,
+      "name": "Soldier",
+      "sortOrder": 3,
+      "maxCopiesPerDeck": 2,
+      "maxPerDeck": 8,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 8,
+    "defense": 12
+  },
+  {
+    "id": 69,
+    "name": "Kramell",
+    "description": "Its humps of magma keep it alive for months. It crosses deserts of burning rock where nothing else survives.",
+    "imageUrl": "/cards/lava/kramell",
+    "imageAlt": "A camel of dark volcanic rock with two cratered humps full of glowing magma, crossing a plain of ash and scorched stone.",
+    "faction": {
+      "id": 1,
+      "name": "Lava",
+      "inert": false
+    },
+    "rarity": {
+      "id": 2,
+      "name": "Conscript",
+      "sortOrder": 2,
+      "maxCopiesPerDeck": 3,
+      "maxPerDeck": null,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 8,
+    "defense": 8
+  },
+  {
+    "id": 70,
+    "name": "Sulphly",
+    "description": "It lives in the toxic fumes above the fumaroles. It rarely strikes, but few dare to follow it into the vapor.",
+    "imageUrl": "/cards/lava/sulphly",
+    "imageAlt": "A dragonfly of yellow sulphur crystals with glassy, sharp-edged wings, hovering in the vapor above a smoking fumarole on a lava field.",
+    "faction": {
+      "id": 1,
+      "name": "Lava",
+      "inert": false
+    },
+    "rarity": {
+      "id": 1,
+      "name": "Captive",
+      "sortOrder": 1,
+      "maxCopiesPerDeck": 3,
+      "maxPerDeck": null,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 3,
+    "defense": 9
+  },
+  {
+    "id": 71,
+    "name": "Chirphire",
+    "description": "Hatched in the still warm ash of an eruption, it is tiny and fearless. It never waits for the enemy to move first.",
+    "imageUrl": "/cards/lava/chirphire",
+    "imageAlt": "A small chick of glowing embers with scorched, ragged feathers, hopping across warm volcanic ash and leaving a trail of sparks.",
+    "faction": {
+      "id": 1,
+      "name": "Lava",
+      "inert": false
+    },
+    "rarity": {
+      "id": 1,
+      "name": "Captive",
+      "sortOrder": 1,
+      "maxCopiesPerDeck": 3,
+      "maxPerDeck": null,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 6,
+    "defense": 6
+  },
+  {
+    "id": 72,
+    "name": "Gryphorx",
+    "description": "When it spreads its wings, the lights of entire cities go out. It carries the storm with it into every Arena.",
+    "imageUrl": "/cards/electro/gryphorx",
+    "imageAlt": "A colossal griffin with an eagle's head and a lion's body, a storm raging under its spread wings and lightning crackling along its feathers.",
+    "faction": {
+      "id": 2,
+      "name": "Electro",
+      "inert": false
+    },
+    "rarity": {
+      "id": 4,
+      "name": "Champion",
+      "sortOrder": 4,
+      "maxCopiesPerDeck": 1,
+      "maxPerDeck": 3,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 12,
+    "defense": 12
+  },
+  {
+    "id": 73,
+    "name": "Joulephant",
+    "description": "It stores the energy of storms and releases it in slow, unstoppable discharges. It holds the line while others attack.",
+    "imageUrl": "/cards/electro/joulephant",
+    "imageAlt": "An elephant with copper tusks and a trunk coiled like a wire spool, storm energy crackling across its gray hide on a stormy plain.",
+    "faction": {
+      "id": 2,
+      "name": "Electro",
+      "inert": false
+    },
+    "rarity": {
+      "id": 3,
+      "name": "Soldier",
+      "sortOrder": 3,
+      "maxCopiesPerDeck": 2,
+      "maxPerDeck": 8,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 8,
+    "defense": 12
+  },
+  {
+    "id": 74,
+    "name": "Shockotter",
+    "description": "Curious and playful, it rides the currents faster than any swimmer and fights smoothly, flowing with the stream.",
+    "imageUrl": "/cards/electro/shockotter",
+    "imageAlt": "A sleek otter with fur traced in yellow lightning, swimming along a river of glowing electric current under a stormy sky.",
+    "faction": {
+      "id": 2,
+      "name": "Electro",
+      "inert": false
+    },
+    "rarity": {
+      "id": 2,
+      "name": "Conscript",
+      "sortOrder": 2,
+      "maxCopiesPerDeck": 3,
+      "maxPerDeck": null,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 8,
+    "defense": 8
+  },
+  {
+    "id": 75,
+    "name": "Ampereel",
+    "description": "It knows where the next bolt will fall and gets there first. It holds its charge, and releases it only when cornered.",
+    "imageUrl": "/cards/electro/ampereel",
+    "imageAlt": "An eel of dark blue skin crackling with yellow lightning, swimming through the air of a stormy sky as if it were water.",
+    "faction": {
+      "id": 2,
+      "name": "Electro",
+      "inert": false
+    },
+    "rarity": {
+      "id": 1,
+      "name": "Captive",
+      "sortOrder": 1,
+      "maxCopiesPerDeck": 3,
+      "maxPerDeck": null,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 3,
+    "defense": 9
+  },
+  {
+    "id": 76,
+    "name": "Dynamster",
+    "description": "It never stops running. The faster it goes, the more charge it stores, and it releases all of it in a single bite.",
+    "imageUrl": "/cards/electro/dynamster",
+    "imageAlt": "A small hamster with fur bristling with sparks, running inside a copper dynamo wheel as yellow lightning arcs around it.",
+    "faction": {
+      "id": 2,
+      "name": "Electro",
+      "inert": false
+    },
+    "rarity": {
+      "id": 1,
+      "name": "Captive",
+      "sortOrder": 1,
+      "maxCopiesPerDeck": 3,
+      "maxPerDeck": null,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 6,
+    "defense": 6
+  },
+  {
+    "id": 77,
+    "name": "Curiursa",
+    "description": "Slow and stubborn, it wears the remains of reactors as armor. It withstands blows that would bring down most.",
+    "imageUrl": "/cards/radio/curiursa",
+    "imageAlt": "A gigantic bear clad in scrap reactor plates worn like armor, unstable green light leaking through the gaps, standing in a radioactive wasteland.",
+    "faction": {
+      "id": 3,
+      "name": "Radio",
+      "inert": false
+    },
+    "rarity": {
+      "id": 4,
+      "name": "Champion",
+      "sortOrder": 4,
+      "maxCopiesPerDeck": 1,
+      "maxPerDeck": 3,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 10,
+    "defense": 14
+  },
+  {
+    "id": 78,
+    "name": "Glitchyena",
+    "description": "It flickers in and out like a broken signal and laughs before it strikes. Nobody can tell which side it will come from.",
+    "imageUrl": "/cards/radio/glitchyena",
+    "imageAlt": "A hyena made of green static and flickering light, its body breaking up like a corrupted signal, laughing with its jaws open.",
+    "faction": {
+      "id": 3,
+      "name": "Radio",
+      "inert": false
+    },
+    "rarity": {
+      "id": 3,
+      "name": "Soldier",
+      "sortOrder": 3,
+      "maxCopiesPerDeck": 2,
+      "maxPerDeck": 8,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 11,
+    "defense": 9
+  },
+  {
+    "id": 79,
+    "name": "Gammaroo",
+    "description": "It leaps between craters with surprising strength. It fights to protect its pouch, never to conquer.",
+    "imageUrl": "/cards/radio/gammaroo",
+    "imageAlt": "A kangaroo with a pouch of dark lead plates sheltering a small glowing joey, leaping between radioactive craters.",
+    "faction": {
+      "id": 3,
+      "name": "Radio",
+      "inert": false
+    },
+    "rarity": {
+      "id": 2,
+      "name": "Conscript",
+      "sortOrder": 2,
+      "maxCopiesPerDeck": 3,
+      "maxPerDeck": null,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 8,
+    "defense": 8
+  },
+  {
+    "id": 80,
+    "name": "Triturium",
+    "description": "It regrows any part it loses, so it does not fear a blow. It waits in the swamp and lets the enemy tire first.",
+    "imageUrl": "/cards/radio/triturium",
+    "imageAlt": "A crested newt glowing with tritium, its translucent green skin lit from within and a jagged crest along its back, resting in a radioactive swamp.",
+    "faction": {
+      "id": 3,
+      "name": "Radio",
+      "inert": false
+    },
+    "rarity": {
+      "id": 1,
+      "name": "Captive",
+      "sortOrder": 1,
+      "maxCopiesPerDeck": 3,
+      "maxPerDeck": null,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 3,
+    "defense": 9
+  },
+  {
+    "id": 81,
+    "name": "Decaltur",
+    "description": "It lands only on what is about to fall. Its beak eats through metal as slowly and surely as time.",
+    "imageUrl": "/cards/radio/decaltur",
+    "imageAlt": "A decaying vulture with glowing bones showing through its ragged feathers, perched on a crumbling ruin above a radioactive swamp.",
+    "faction": {
+      "id": 3,
+      "name": "Radio",
+      "inert": false
+    },
+    "rarity": {
+      "id": 1,
+      "name": "Captive",
+      "sortOrder": 1,
+      "maxCopiesPerDeck": 3,
+      "maxPerDeck": null,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 7,
+    "defense": 5
+  },
+  {
+    "id": 82,
+    "name": "Tuskberg",
+    "description": "It defends the colonies of the frozen coasts. It has never taken a step back, whatever charges at it.",
+    "imageUrl": "/cards/ice/tuskberg",
+    "imageAlt": "A giant walrus with slabs of pack ice on its back and long tusks of glacier ice, standing guard on a frozen shore.",
+    "faction": {
+      "id": 4,
+      "name": "Ice",
+      "inert": false
+    },
+    "rarity": {
+      "id": 4,
+      "name": "Champion",
+      "sortOrder": 4,
+      "maxCopiesPerDeck": 1,
+      "maxPerDeck": 3,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 10,
+    "defense": 14
+  },
+  {
+    "id": 83,
+    "name": "Frostiger",
+    "description": "It hunts inside blizzards, where nobody sees it coming. It always strikes first and leaves no way out.",
+    "imageUrl": "/cards/ice/frostiger",
+    "imageAlt": "A snow tiger with stripes of comet ice, its white fur dusted with frost, prowling through a blizzard.",
+    "faction": {
+      "id": 4,
+      "name": "Ice",
+      "inert": false
+    },
+    "rarity": {
+      "id": 3,
+      "name": "Soldier",
+      "sortOrder": 3,
+      "maxCopiesPerDeck": 2,
+      "maxPerDeck": 8,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 11,
+    "defense": 9
+  },
+  {
+    "id": 84,
+    "name": "Narvice",
+    "description": "It breaks through the pack ice from below and strikes before it is seen. Its tusk has never cracked.",
+    "imageUrl": "/cards/ice/narvice",
+    "imageAlt": "A narwhal with a long glowing crystal tusk, bursting up through a sheet of pack ice in a frozen sea.",
+    "faction": {
+      "id": 4,
+      "name": "Ice",
+      "inert": false
+    },
+    "rarity": {
+      "id": 2,
+      "name": "Conscript",
+      "sortOrder": 2,
+      "maxCopiesPerDeck": 3,
+      "maxPerDeck": null,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 8,
+    "defense": 8
+  },
+  {
+    "id": 85,
+    "name": "Lemmonium",
+    "description": "Its coat of frost grows back every night. It travels in endless swarms: alone it is small, but it is never truly alone.",
+    "imageUrl": "/cards/ice/lemmonium",
+    "imageAlt": "A small lemming with a thick coat of white ammonia frost and tiny crystal claws, scurrying across a frozen tundra.",
+    "faction": {
+      "id": 4,
+      "name": "Ice",
+      "inert": false
+    },
+    "rarity": {
+      "id": 1,
+      "name": "Captive",
+      "sortOrder": 1,
+      "maxCopiesPerDeck": 3,
+      "maxPerDeck": null,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 3,
+    "defense": 9
+  },
+  {
+    "id": 86,
+    "name": "Penglacia",
+    "description": "It looks clumsy until it starts sliding. Then it strikes before anyone can get out of the way.",
+    "imageUrl": "/cards/ice/penglacia",
+    "imageAlt": "A penguin with feathers of comet ice, sliding on its belly across the ice and leaving a glowing golden trail behind it.",
+    "faction": {
+      "id": 4,
+      "name": "Ice",
+      "inert": false
+    },
+    "rarity": {
+      "id": 1,
+      "name": "Captive",
+      "sortOrder": 1,
+      "maxCopiesPerDeck": 3,
+      "maxPerDeck": null,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 7,
+    "defense": 5
+  },
+  {
+    "id": 87,
+    "name": "Gearaffe",
+    "description": "It builds the walls of the metal cities, then defends them. It is slow, but its neck of gears never bends.",
+    "imageUrl": "/cards/metal/gearaffe",
+    "imageAlt": "A mechanical giraffe of steel plates, its long neck built from rotating gears, lifting a huge steel girder above a metal city.",
+    "faction": {
+      "id": 5,
+      "name": "Metal",
+      "inert": false
+    },
+    "rarity": {
+      "id": 4,
+      "name": "Champion",
+      "sortOrder": 4,
+      "maxCopiesPerDeck": 1,
+      "maxPerDeck": 3,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 12,
+    "defense": 12
+  },
+  {
+    "id": 88,
+    "name": "Anvilope",
+    "description": "Its horns ring at every clash. It runs in herds across the iron plains, as agile as it is sturdy.",
+    "imageUrl": "/cards/metal/anvilope",
+    "imageAlt": "An antelope of dark iron with anvil-shaped horns, running across a plain of magnetic iron under a red sky.",
+    "faction": {
+      "id": 5,
+      "name": "Metal",
+      "inert": false
+    },
+    "rarity": {
+      "id": 3,
+      "name": "Soldier",
+      "sortOrder": 3,
+      "maxCopiesPerDeck": 2,
+      "maxPerDeck": 8,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 8,
+    "defense": 12
+  },
+  {
+    "id": 89,
+    "name": "Chromeron",
+    "description": "It stands motionless for hours, then strikes with a beak like a blade. In the metal cities it stands for precision.",
+    "imageUrl": "/cards/metal/chromeron",
+    "imageAlt": "A heron of polished chrome with mirror-like feathers, standing still on long legs in a pool of molten metal.",
+    "faction": {
+      "id": 5,
+      "name": "Metal",
+      "inert": false
+    },
+    "rarity": {
+      "id": 2,
+      "name": "Conscript",
+      "sortOrder": 2,
+      "maxCopiesPerDeck": 3,
+      "maxPerDeck": null,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 8,
+    "defense": 8
+  },
+  {
+    "id": 90,
+    "name": "Squirrion",
+    "description": "It collects every scrap the workshops throw away and adds it to its tail. When threatened, it hides behind it.",
+    "imageUrl": "/cards/metal/squirrion",
+    "imageAlt": "A squirrel made of curled iron shavings, its huge bushy tail built from scrap metal, perched on a steel pylon over a red mining plain.",
+    "faction": {
+      "id": 5,
+      "name": "Metal",
+      "inert": false
+    },
+    "rarity": {
+      "id": 1,
+      "name": "Captive",
+      "sortOrder": 1,
+      "maxCopiesPerDeck": 3,
+      "maxPerDeck": null,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 3,
+    "defense": 9
+  },
+  {
+    "id": 91,
+    "name": "Platynnus",
+    "description": "It swims in rivers of mercury and digs through iron deposits. Strange to look at, and quick to bite.",
+    "imageUrl": "/cards/metal/platynnus",
+    "imageAlt": "A platypus with a steel bill and a tail as flat as a metal plate, swimming through a river of liquid mercury.",
+    "faction": {
+      "id": 5,
+      "name": "Metal",
+      "inert": false
+    },
+    "rarity": {
+      "id": 1,
+      "name": "Captive",
+      "sortOrder": 1,
+      "maxCopiesPerDeck": 3,
+      "maxPerDeck": null,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 7,
+    "defense": 5
+  },
+  {
+    "id": 92,
+    "name": "Obscuryak",
+    "description": "It leads caravans across highlands without light. No blow can push it off its path.",
+    "imageUrl": "/cards/matte/obscuryak",
+    "imageAlt": "A massive yak with a shaggy coat of black stone fibers, heavy as armor, its curved horns rimmed with violet light on a dark plateau.",
+    "faction": {
+      "id": 6,
+      "name": "Matte",
+      "inert": false
+    },
+    "rarity": {
+      "id": 4,
+      "name": "Champion",
+      "sortOrder": 4,
+      "maxCopiesPerDeck": 1,
+      "maxPerDeck": 3,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 10,
+    "defense": 14
+  },
+  {
+    "id": 93,
+    "name": "Jacklipse",
+    "description": "Wherever it passes, the stars seem to go out. It strikes the moment the enemy loses sight of it.",
+    "imageUrl": "/cards/matte/jacklipse",
+    "imageAlt": "A jackal with a body of pure shadow ringed by a thin glowing halo like an eclipse, prowling across dark rock under a starless sky.",
+    "faction": {
+      "id": 6,
+      "name": "Matte",
+      "inert": false
+    },
+    "rarity": {
+      "id": 3,
+      "name": "Soldier",
+      "sortOrder": 3,
+      "maxCopiesPerDeck": 2,
+      "maxPerDeck": 8,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 11,
+    "defense": 9
+  },
+  {
+    "id": 94,
+    "name": "Shalebadger",
+    "description": "It defends its burrow with stubborn patience. Its layers flake away, but there is always another beneath.",
+    "imageUrl": "/cards/matte/shalebadger",
+    "imageAlt": "A badger with a coat of layered dark shale, digging out of a burrow in black rock as flakes of stone peel off its back.",
+    "faction": {
+      "id": 6,
+      "name": "Matte",
+      "inert": false
+    },
+    "rarity": {
+      "id": 2,
+      "name": "Conscript",
+      "sortOrder": 2,
+      "maxCopiesPerDeck": 3,
+      "maxPerDeck": null,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 8,
+    "defense": 8
+  },
+  {
+    "id": 95,
+    "name": "Fuligmus",
+    "description": "It lives in cracks where light never reaches. It hides more than it fights, guarding the spark it stole.",
+    "imageUrl": "/cards/matte/fuligmus",
+    "imageAlt": "A tiny mouse of black soot with a stolen spark glowing in its mouth, slipping into a crack in dark rock.",
+    "faction": {
+      "id": 6,
+      "name": "Matte",
+      "inert": false
+    },
+    "rarity": {
+      "id": 1,
+      "name": "Captive",
+      "sortOrder": 1,
+      "maxCopiesPerDeck": 3,
+      "maxPerDeck": null,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 3,
+    "defense": 9
+  },
+  {
+    "id": 96,
+    "name": "Ravenshade",
+    "description": "It flies in total silence and is seen only when it is already there. It carries messages between hidden colonies.",
+    "imageUrl": "/cards/matte/ravenshade",
+    "imageAlt": "A raven with matte black feathers that swallow the light, flying silently along dark rock, its glowing neon cyan eyes the only bright spot.",
+    "faction": {
+      "id": 6,
+      "name": "Matte",
+      "inert": false
+    },
+    "rarity": {
+      "id": 1,
+      "name": "Captive",
+      "sortOrder": 1,
+      "maxCopiesPerDeck": 3,
+      "maxPerDeck": null,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 6,
+    "defense": 6
+  },
+  {
+    "id": 97,
+    "name": "Berybris",
+    "description": "Hard to catch and harder to hit, it hovers perfectly still, then vanishes in a flash of blue.",
+    "imageUrl": "/cards/gem/berybris",
+    "imageAlt": "A hummingbird of pale blue-green aquamarine with faceted wings and a needle-thin beak, hovering in a crystal cave.",
+    "faction": {
+      "id": 7,
+      "name": "Gem",
+      "inert": true
+    },
+    "rarity": {
+      "id": 5,
+      "name": "Elect",
+      "sortOrder": 5,
+      "maxCopiesPerDeck": 1,
+      "maxPerDeck": 2,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 11,
+    "defense": 17
+  },
+  {
+    "id": 98,
+    "name": "Opalhippus",
+    "description": "It drifts through the underground seas of planets. Calm and resilient, it protects every creature that swims near it.",
+    "imageUrl": "/cards/gem/opalhippus",
+    "imageAlt": "A seahorse of iridescent opal with flashes of every color across its curled body, drifting through an underground sea in a crystal cave.",
+    "faction": {
+      "id": 7,
+      "name": "Gem",
+      "inert": true
+    },
+    "rarity": {
+      "id": 5,
+      "name": "Elect",
+      "sortOrder": 5,
+      "maxCopiesPerDeck": 1,
+      "maxPerDeck": 2,
+      "durationDays": null,
+      "tradeable": true
+    },
+    "attack": 13,
+    "defense": 15
+  },
+  {
+    "id": 99,
+    "name": "Selantleris",
+    "description": "Carried by the solar wind, it rests on moons between journeys. It moves slowly and shields whoever stands near it.",
+    "imageUrl": "/cards/noble-gas/selantleris",
+    "imageAlt": "A deer made of glowing silver and pale blue helium-3 gas, with wide branching antlers, stepping through open space between galaxies.",
+    "faction": {
+      "id": 8,
+      "name": "Noble Gas",
+      "inert": true
+    },
+    "rarity": {
+      "id": 6,
+      "name": "Wanderer",
+      "sortOrder": 6,
+      "maxCopiesPerDeck": 1,
+      "maxPerDeck": 1,
+      "durationDays": 7,
+      "tradeable": false
+    },
+    "attack": 9,
+    "defense": 23
+  },
+  {
+    "id": 100,
+    "name": "Oganellion",
+    "description": "Heavy and unstable, it exists only in flashes. It strikes, vanishes, and reappears a moment later somewhere else.",
+    "imageUrl": "/cards/noble-gas/oganellion",
+    "imageAlt": "A horse made of dark gold and violet oganesson gas, its mane flickering in and out of sight as it gallops through open space.",
+    "faction": {
+      "id": 8,
+      "name": "Noble Gas",
+      "inert": true
+    },
+    "rarity": {
+      "id": 6,
+      "name": "Wanderer",
+      "sortOrder": 6,
+      "maxCopiesPerDeck": 1,
+      "maxPerDeck": 1,
+      "durationDays": 7,
+      "tradeable": false
+    },
+    "attack": 17,
+    "defense": 15
   }
 ]

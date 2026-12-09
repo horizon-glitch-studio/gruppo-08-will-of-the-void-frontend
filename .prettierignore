@@ -3,6 +3,4 @@ node_modules
 package-lock.json
 public
 *.svg
-card-prototype
-DEPENDENCIES.md
 docs/*.md
