@@ -935,13 +935,15 @@
                 <li>Friend and Quick matches give no Trophies and no rewards.</li>
                 <li>
                   In Friend and Quick, if the opponent has automatic defense on and a valid defense deck, the match is played right away. Otherwise it becomes a challenge: the opponent can accept,
-                  choosing a deck, or reject. A challenge expires after 48 hours.
+                  choosing a deck, or reject. The challenger can cancel it. A challenge expires after 48 hours.
                 </li>
+                <li>Between two Summoners there can be only one pending challenge. You can receive at most 10 pending challenges at a time.</li>
                 <li>Ranked matches are always played right away.</li>
-                <li>In Quick and Ranked the game offers 5 opponents. You can attack each of them once per list.</li>
+                <li>In Quick and Ranked the game offers 5 opponents. Quick opponents were active in the last 7 days. You can attack each of them once per list.</li>
                 <li>You can attack the same Summoner once every 24 hours in Ranked, 3 times in Quick.</li>
                 <li>Shield: after 5 Ranked attacks received in 24 hours, nobody can attack you in Ranked for 12 hours. If you attack in Ranked, the shield ends.</li>
                 <li>After a Friend or Quick match you can ask for a rematch. Not in Ranked.</li>
+                <li>You can have up to 100 friends and 10 friend requests waiting for an answer.</li>
               </ul>
             </section>
 
@@ -951,7 +953,9 @@
               <h2 id="ranking">Ranking</h2>
               <ul>
                 <li>You start with 0 Trophies, on the event horizon. Only Ranked matches change them.</li>
-                <li>Beating a Summoner with more Trophies gives more, beating one with fewer gives less. A draw counts as half a win. The loser loses what the winner gains.</li>
+                <li>
+                  Beating a Summoner with more Trophies gives more, beating one with fewer gives less. A draw counts as half a win. The loser loses what the winner gains, unless they are already at 0.
+                </li>
                 <li>Trophies never go below 0.</li>
                 <li>A season lasts 4 weeks. At the end, Trophies above 1000 are halved: from 1400 you restart at 1200.</li>
                 <li>At the end of a season, every Summoner who played at least one Ranked match receives Shards based on their Orbit.</li>
@@ -1067,7 +1071,7 @@
                   <tbody>
                     <tr>
                       <th scope="row">Daily bonus</th>
-                      <td>First login of the day, in your time zone</td>
+                      <td>The first time you are on the platform each day, in your time zone</td>
                       <td>100</td>
                     </tr>
                     <tr>
@@ -1082,12 +1086,12 @@
                     </tr>
                     <tr>
                       <th scope="row">Comeback bonus</th>
-                      <td>After 7 days without playing, at most once every 30 days</td>
+                      <td>After 7 days away, at most once every 30 days</td>
                       <td>300</td>
                     </tr>
                     <tr>
                       <th scope="row">Invite bonus</th>
-                      <td>When a Summoner you invited has verified their email and played 10 matches against different opponents</td>
+                      <td>When a Summoner you invited has verified their email and played against 10 different opponents</td>
                       <td>500</td>
                     </tr>
                     <tr>
@@ -1117,7 +1121,7 @@
                 <li>The receiver can accept or reject. The sender can cancel. A proposal expires after 48 hours.</li>
                 <li>Cards are checked when the trade is accepted. If a card is no longer there, the trade fails.</li>
                 <li>After a trade each Summoner must own at least 30 cards, not counting Wanderer cards.</li>
-                <li>If you trade away a card used in one of your decks, that deck becomes invalid until you update it.</li>
+                <li>If a trade leaves you with fewer copies of a card than one of your decks uses, that deck becomes invalid until you update it.</li>
               </ul>
             </section>
 
