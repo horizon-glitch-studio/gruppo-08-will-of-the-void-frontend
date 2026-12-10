@@ -23,6 +23,10 @@
   padding-block-start: 0;
 }
 
+.switch > .hint {
+  grid-column: 1 / -1;
+}
+
 .switchLabel {
   font-weight: var(--weight-semibold);
   cursor: pointer;

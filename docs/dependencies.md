@@ -24,4 +24,7 @@ Exact versions are in `package.json` and `package-lock.json`.
 | oxlint | Linter | Rules for React hooks, TypeScript, imports, accessibility (jsx-a11y) and JSDoc. Supports TypeScript 7. |
 | prettier | Formatter | One code style for the whole team, checked in CI. |
 | sharp | Image processing | Generates the lore and area images (WebP crops and widths), the card images, the favicons and the link preview image: scripts/images.mjs, scripts/cards-images.mjs, scripts/favicons.mjs, scripts/og-image.mjs. |
+| playwright-core | Screenshots | Full-page screenshots of every page in scripts/reports/screenshots.mjs, with the system Chrome (no browser download). |
+| @lhci/cli | Lighthouse reports | Runs Lighthouse on every page, mobile and desktop, and saves the HTML reports: scripts/reports/lighthouse.mjs. |
+| puppeteer-core | Login for Lighthouse | Lighthouse CI needs it to run scripts/reports/lighthouse-login.cjs, which gives the test session to the pages behind login. |
 
