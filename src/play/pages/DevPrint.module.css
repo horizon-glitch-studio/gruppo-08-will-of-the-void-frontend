@@ -28,6 +28,11 @@
     break-inside: avoid;
   }
 
+  /* Printed as an image: macOS Preview draws the masks and hard-stop gradients of the card back wrong. The empty filter makes Chrome flatten it */
+  .flat {
+    filter: drop-shadow(0 0 0 transparent);
+  }
+
   /* Each chapter after the first starts on a new page */
   .chapter + .chapter {
     break-before: page;

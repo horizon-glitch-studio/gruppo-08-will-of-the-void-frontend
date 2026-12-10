@@ -288,7 +288,7 @@ export function DevBrandPage() {
             </Skeleton>
           </li>
           <li>
-            <CardBack label="Card back" sizes="10rem" />
+            <CardBack label="Card back" sizes="10rem" className={print.flat} />
           </li>
         </ul>
       </section>
