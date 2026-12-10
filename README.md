@@ -181,7 +181,7 @@ Versions: first stable release with the feature, from [MDN browser compatibility
 - [Routes and API](docs/frontend-routes-and-api.md): site map, routes, data and endpoints of each screen.
 - [Local setup](docs/local-setup.md): run the backend locally with Docker, test accounts, troubleshooting.
 - [Images](docs/images.md): how the lore and area images are generated and used in HTML and React.
-- [Credits](docs/credits.md): origin and licenses of illustrations, fonts and other third-party assets.
+- [Credits](docs/credits.md): origin and licenses of fonts, icons, illustrations and audio.
 - [Reports](docs/reports/): Lighthouse, accessibility and usability test results.
 
 ## Links

@@ -1,10 +1,12 @@
-import { ArrowCounterClockwiseIcon, CaretLeftIcon, CaretRightIcon, ListBulletsIcon, PauseIcon, PlayIcon, SkipForwardIcon } from '@phosphor-icons/react'
+import { ArrowCounterClockwiseIcon, CaretLeftIcon, CaretRightIcon, ListBulletsIcon, PauseIcon, PlayIcon, SkipForwardIcon, SpeakerHighIcon, SpeakerSlashIcon } from '@phosphor-icons/react'
 import { useEffect, useEffectEvent, useId, type CSSProperties, type ReactNode } from 'react'
 import { Drawer } from '@/shared/components/Drawer'
 import { IconButton } from '@/shared/components/IconButton'
 import { RoundButton } from '@/shared/components/RoundButton'
 import { BottomBar } from '../BottomBar'
+import { soundSaved } from './replayAudio'
 import type { ReplayPlayback } from './useReplayPlayback'
+import type { ReplaySound } from './useReplaySound'
 import styles from './ReplayControls.module.css'
 
 const icon = { size: 24, weight: 'bold' } as const
@@ -23,6 +25,8 @@ function keyTaken(target: EventTarget | null, key: string) {
 interface ReplayControlsProps {
   /** Undefined while the replay loads: the bar is shown with every control disabled. */
   playback?: ReplayPlayback
+  /** Sound on or off. Undefined while the replay loads: the button shows the saved choice, disabled. */
+  sound?: ReplaySound
   /** The event log, for the drawer. */
   log: ReactNode
   /** Id of the side panel of the log, and whether it is open. */
@@ -31,13 +35,14 @@ interface ReplayControlsProps {
 
 /**
  * Bar at the bottom of the replay: playback controls (play and speed as round buttons, the others as icons),
- * the progress as a range input, and the event log button: on small screens it opens the log in a drawer,
+ * the progress as a range input, the Sound button (on or off, kept in this browser) and the event log button: on small screens it opens the log in a drawer,
  * from 76rem it opens and closes the side panel of ReplayViewer (two buttons, each shown at its own width).
  * Keyboard anywhere on the page, except where the key already does something: Space plays and pauses, the left and right arrows go to the previous and next step.
  */
-export function ReplayControls({ playback, log, logPanel }: ReplayControlsProps) {
+export function ReplayControls({ playback, sound, log, logPanel }: ReplayControlsProps) {
   const { step = 0, total = 0, running = false, speed = 1 } = playback ?? {}
   const disabled = playback === undefined
+  const soundOn = sound ? sound.on : soundSaved()
   const goTo = (target: number) => playback?.goTo(target)
   const togglePlay = () => playback?.togglePlay()
   const rangeId = useId()
@@ -101,6 +106,9 @@ export function ReplayControls({ playback, log, logPanel }: ReplayControlsProps)
             disabled={disabled}
             onChange={(event) => goTo(Number(event.target.value))}
           />
+          <IconButton className={styles.control} label="Sound" title={soundOn ? 'Turn sound off' : 'Turn sound on'} aria-pressed={soundOn} disabled={disabled} onClick={() => sound?.toggle()}>
+            {soundOn ? <SpeakerHighIcon {...icon} /> : <SpeakerSlashIcon {...icon} />}
+          </IconButton>
           <IconButton className={`${styles.control} ${styles.logDrawer}`} popoverTarget={logId} label="Event log" title="Event log" disabled={disabled}>
             <ListBulletsIcon {...icon} />
           </IconButton>
