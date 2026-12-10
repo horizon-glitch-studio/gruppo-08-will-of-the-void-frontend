@@ -1,0 +1,717 @@
+[
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/home.report.html",
+    "summary": {
+      "performance": 0.99,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1,
+      "agentic-browsing": 1
+    },
+    "page": "home"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/about/",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/about.report.html",
+    "summary": {
+      "performance": 1,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1,
+      "agentic-browsing": 1
+    },
+    "page": "about"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/lore/",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/lore.report.html",
+    "summary": {
+      "performance": 1,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1,
+      "agentic-browsing": 1
+    },
+    "page": "lore"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/rulebook/",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/rulebook.report.html",
+    "summary": {
+      "performance": 1,
+      "accessibility": 0.96,
+      "best-practices": 1,
+      "seo": 1,
+      "agentic-browsing": 1
+    },
+    "page": "rulebook"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/support/",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/support.report.html",
+    "summary": {
+      "performance": 1,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1,
+      "agentic-browsing": 1
+    },
+    "page": "support"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/privacy/",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/privacy.report.html",
+    "summary": {
+      "performance": 1,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1,
+      "agentic-browsing": 1
+    },
+    "page": "privacy"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/terms/",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/terms.report.html",
+    "summary": {
+      "performance": 1,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1,
+      "agentic-browsing": 1
+    },
+    "page": "terms"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/cookies/",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/cookies.report.html",
+    "summary": {
+      "performance": 1,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1,
+      "agentic-browsing": 1
+    },
+    "page": "cookies"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/login",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-login.report.html",
+    "summary": {
+      "performance": 0.97,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.54,
+      "agentic-browsing": 1
+    },
+    "page": "play-login"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/register",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-register.report.html",
+    "summary": {
+      "performance": 0.96,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.54,
+      "agentic-browsing": 1
+    },
+    "page": "play-register"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/forgot-password",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-forgot-password.report.html",
+    "summary": {
+      "performance": 0.97,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.54,
+      "agentic-browsing": 1
+    },
+    "page": "play-forgot-password"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/reset-password",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-reset-password.report.html",
+    "summary": {
+      "performance": 0.97,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.54,
+      "agentic-browsing": 1
+    },
+    "page": "play-reset-password"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/verify-email",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-verify-email.report.html",
+    "summary": {
+      "performance": 0.97,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.54,
+      "agentic-browsing": 1
+    },
+    "page": "play-verify-email"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-hub.report.html",
+    "summary": {
+      "performance": 0.92,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.54,
+      "agentic-browsing": 1
+    },
+    "page": "play-hub"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/shop",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-shop.report.html",
+    "summary": {
+      "performance": 0.91,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.58,
+      "agentic-browsing": 1
+    },
+    "page": "play-shop"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/shop/packs",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-shop-packs.report.html",
+    "summary": {
+      "performance": 0.92,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.58,
+      "agentic-browsing": 1
+    },
+    "page": "play-shop-packs"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/shop/shards",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-shop-shards.report.html",
+    "summary": {
+      "performance": 0.9,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.58,
+      "agentic-browsing": 1
+    },
+    "page": "play-shop-shards"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/shop/openings/394",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-shop-opening.report.html",
+    "summary": {
+      "performance": 0.86,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.58,
+      "agentic-browsing": 1
+    },
+    "page": "play-shop-opening"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/shop/history",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-shop-history.report.html",
+    "summary": {
+      "performance": 0.89,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.58,
+      "agentic-browsing": 0.99
+    },
+    "page": "play-shop-history"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/ship",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-ship.report.html",
+    "summary": {
+      "performance": 0.91,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.58,
+      "agentic-browsing": 1
+    },
+    "page": "play-ship"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/ship/cards",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-ship-cards.report.html",
+    "summary": {
+      "performance": 0.86,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.58,
+      "agentic-browsing": 1
+    },
+    "page": "play-ship-cards"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/ship/cards/2",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-ship-card.report.html",
+    "summary": {
+      "performance": 0.87,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.58,
+      "agentic-browsing": 1
+    },
+    "page": "play-ship-card"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/ship/decks",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-ship-decks.report.html",
+    "summary": {
+      "performance": 0.92,
+      "accessibility": 0.96,
+      "best-practices": 1,
+      "seo": 0.58,
+      "agentic-browsing": 1
+    },
+    "page": "play-ship-decks"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/ship/decks/new",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-ship-deck-new.report.html",
+    "summary": {
+      "performance": 0.88,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.58,
+      "agentic-browsing": 1
+    },
+    "page": "play-ship-deck-new"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/ship/decks/15",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-ship-deck.report.html",
+    "summary": {
+      "performance": 0.86,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.58,
+      "agentic-browsing": 1
+    },
+    "page": "play-ship-deck"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/ship/trades",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-ship-trades.report.html",
+    "summary": {
+      "performance": 0.87,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.58,
+      "agentic-browsing": 1
+    },
+    "page": "play-ship-trades"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/ship/trades/new",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-ship-trade-new.report.html",
+    "summary": {
+      "performance": 0.92,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.54,
+      "agentic-browsing": 1
+    },
+    "page": "play-ship-trade-new"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/ship/trades/5",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-ship-trade.report.html",
+    "summary": {
+      "performance": 0.93,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.58,
+      "agentic-browsing": 1
+    },
+    "page": "play-ship-trade"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/arena",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-arena.report.html",
+    "summary": {
+      "performance": 0.87,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.58,
+      "agentic-browsing": 1
+    },
+    "page": "play-arena"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/arena/fight",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-arena-fight.report.html",
+    "summary": {
+      "performance": 0.91,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.58,
+      "agentic-browsing": 1
+    },
+    "page": "play-arena-fight"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/arena/fight/quick",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-arena-quick.report.html",
+    "summary": {
+      "performance": 0.89,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.58,
+      "agentic-browsing": 1
+    },
+    "page": "play-arena-quick"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/arena/fight/ranked",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-arena-ranked.report.html",
+    "summary": {
+      "performance": 0.91,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.58,
+      "agentic-browsing": 1
+    },
+    "page": "play-arena-ranked"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/arena/fight/friend",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-arena-friend.report.html",
+    "summary": {
+      "performance": 0.88,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.58,
+      "agentic-browsing": 1
+    },
+    "page": "play-arena-friend"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/arena/fight/challenges",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-arena-challenges.report.html",
+    "summary": {
+      "performance": 0.85,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.58,
+      "agentic-browsing": 1
+    },
+    "page": "play-arena-challenges"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/arena/battles/92",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-arena-battle.report.html",
+    "summary": {
+      "performance": 0.88,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.58,
+      "agentic-browsing": 1
+    },
+    "page": "play-arena-battle"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/arena/battles/92/replay",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-arena-replay.report.html",
+    "summary": {
+      "performance": 0.86,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.58,
+      "agentic-browsing": 1
+    },
+    "page": "play-arena-replay"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/arena/history",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-arena-history.report.html",
+    "summary": {
+      "performance": 0.88,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.58,
+      "agentic-browsing": 1
+    },
+    "page": "play-arena-history"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/arena/leaderboard",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-arena-leaderboard.report.html",
+    "summary": {
+      "performance": 0.91,
+      "accessibility": 0.96,
+      "best-practices": 1,
+      "seo": 0.58,
+      "agentic-browsing": 1
+    },
+    "page": "play-arena-leaderboard"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/profile",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-profile.report.html",
+    "summary": {
+      "performance": 0.91,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.54,
+      "agentic-browsing": 1
+    },
+    "page": "play-profile"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/profile/friends",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-profile-friends.report.html",
+    "summary": {
+      "performance": 0.86,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.54,
+      "agentic-browsing": 0.9
+    },
+    "page": "play-profile-friends"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/community",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-community.report.html",
+    "summary": {
+      "performance": 0.92,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.54,
+      "agentic-browsing": 1
+    },
+    "page": "play-community"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/summoners/miao",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-summoner.report.html",
+    "summary": {
+      "performance": 0.91,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.54,
+      "agentic-browsing": 1
+    },
+    "page": "play-summoner"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/settings",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-settings.report.html",
+    "summary": {
+      "performance": 0.9,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.54,
+      "agentic-browsing": 1
+    },
+    "page": "play-settings"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/story/1",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-story.report.html",
+    "summary": {
+      "performance": 0.92,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.58,
+      "agentic-browsing": 1
+    },
+    "page": "play-story"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/tutorial",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-tutorial.report.html",
+    "summary": {
+      "performance": 0.91,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.54,
+      "agentic-browsing": 1
+    },
+    "page": "play-tutorial"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/play/no-such-page",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/play-not-found.report.html",
+    "summary": {
+      "performance": 0.91,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.58,
+      "agentic-browsing": 1
+    },
+    "page": "play-not-found"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/admin/",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/admin-dashboard.report.html",
+    "summary": {
+      "performance": 0.94,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.54,
+      "agentic-browsing": 1
+    },
+    "page": "admin-dashboard"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/admin/cards",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/admin-cards.report.html",
+    "summary": {
+      "performance": 0.93,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.58,
+      "agentic-browsing": 1
+    },
+    "page": "admin-cards"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/admin/cards/new",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/admin-card-new.report.html",
+    "summary": {
+      "performance": 0.91,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.54,
+      "agentic-browsing": 1
+    },
+    "page": "admin-card-new"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/admin/cards/1",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/admin-card.report.html",
+    "summary": {
+      "performance": 0.91,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.58,
+      "agentic-browsing": 1
+    },
+    "page": "admin-card"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/admin/packs",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/admin-packs.report.html",
+    "summary": {
+      "performance": 0.93,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.54,
+      "agentic-browsing": 1
+    },
+    "page": "admin-packs"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/admin/events",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/admin-events.report.html",
+    "summary": {
+      "performance": 0.94,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.54,
+      "agentic-browsing": 1
+    },
+    "page": "admin-events"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/admin/events/new",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/admin-event-new.report.html",
+    "summary": {
+      "performance": 0.93,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.58,
+      "agentic-browsing": 1
+    },
+    "page": "admin-event-new"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/admin/shards",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/admin-shards.report.html",
+    "summary": {
+      "performance": 0.92,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.54,
+      "agentic-browsing": 1
+    },
+    "page": "admin-shards"
+  },
+  {
+    "url": "https://willofthevoid.horizonglitchstudio.workers.dev/admin/no-such-page",
+    "isRepresentativeRun": true,
+    "htmlPath": "docs/reports/lighthouse/mobile/admin-not-found.report.html",
+    "summary": {
+      "performance": 0.93,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 0.54,
+      "agentic-browsing": 1
+    },
+    "page": "admin-not-found"
+  }
+]
