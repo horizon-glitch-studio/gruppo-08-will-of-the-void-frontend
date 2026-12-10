@@ -18,7 +18,7 @@ interface Source {
 
 /** Ways to earn Shards, from the economy rules of the backend (ShardService, GET /game-data). */
 const sources: Source[] = [
-  { title: 'Daily bonus', amount: (economy) => economy.daily, condition: () => 'The first time you log in each day, in your time zone.' },
+  { title: 'Daily bonus', amount: (economy) => economy.daily, condition: () => 'The first time you are on the platform each day, in your time zone.' },
   {
     title: 'Comeback bonus',
     amount: (economy) => economy.comeback,
@@ -33,7 +33,7 @@ const sources: Source[] = [
       `When a Summoner who joined with your invite code verifies their email and battles ${economy ? `${economy.inviteRequiredOpponents} different opponents` : 'different opponents'}.`,
   },
   { title: 'Orbits', amount: (economy) => economy.orbit, condition: () => 'For each Orbit, the first time you reach it in a season.' },
-  { title: 'End of season', condition: () => 'A reward for the Orbit you hold when the season resets, if you played during it.', orbits: true },
+  { title: 'End of season', condition: () => 'A reward for the Orbit you hold when the season resets, if you played at least one Ranked match.', orbits: true },
 ]
 
 /** End of season reward of each Orbit, from the lowest. */
