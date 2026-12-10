@@ -44,10 +44,10 @@ export function DevCardsPage() {
 
   return (
     <main className={`container column gap-l ${styles.page}`}>
-      <title>Cards preview – Will of the Void</title>
+      <title>Will of the Void – Cards</title>
       <header className={styles.cover}>
         <h1>Will of the Void – Cards</h1>
-        <CardBack className={styles.coverCard} sizes="400px" />
+        <CardBack className={`${styles.coverCard} ${print.flat}`} sizes="400px" />
       </header>
       <label className={`row gap-s ${print.hidden}`}>
         Card width: {width === null ? '--card-min' : `${width}px`}
