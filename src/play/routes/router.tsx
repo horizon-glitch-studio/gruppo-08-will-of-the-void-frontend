@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { LoadingStatus } from '@/shared/components/Loading'
 import { AuthLayout } from '../layouts/AuthLayout'
@@ -44,25 +44,24 @@ import { StoryPage } from '../pages/StoryPage'
 import { TutorialPage } from '../pages/TutorialPage'
 import { meta } from './meta'
 
-/** Development only: card preview with the catalog API, no session needed. Left out of the production build. */
+/** Development only: card preview and brand book with the catalog API, no session needed. Left out of the production build. */
 const devRoutes: RouteObject[] = []
 
 if (import.meta.env.DEV) {
   const DevCardsPage = lazy(() => import('../pages/DevCardsPage').then((module) => ({ default: module.DevCardsPage })))
-  devRoutes.push({
-    path: 'dev/cards',
-    element: (
-      <Suspense
-        fallback={
-          <main className="container">
-            <LoadingStatus label="Opening the card preview…" />
-          </main>
-        }
-      >
-        <DevCardsPage />
-      </Suspense>
-    ),
-  })
+  const DevBrandPage = lazy(() => import('../pages/DevBrandPage').then((module) => ({ default: module.DevBrandPage })))
+  const devPage = (page: ReactNode, label: string) => (
+    <Suspense
+      fallback={
+        <main className="container">
+          <LoadingStatus label={label} />
+        </main>
+      }
+    >
+      {page}
+    </Suspense>
+  )
+  devRoutes.push({ path: 'dev/cards', element: devPage(<DevCardsPage />, 'Opening the card preview…') }, { path: 'dev/brand', element: devPage(<DevBrandPage />, 'Opening the brand book…') })
 }
 
 /**

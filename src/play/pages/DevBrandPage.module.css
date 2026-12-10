@@ -1,0 +1,126 @@
+.page {
+  padding-block: var(--space-l);
+}
+
+.tiles,
+.swatches,
+.scale,
+.cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Logos, fonts, factions, rarities and boxes: side by side, wrapping */
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-m);
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2xs);
+}
+
+.symbol {
+  inline-size: 8rem;
+  block-size: auto;
+}
+
+/* Horizontal wordmark, as in the menu (drawer.css) */
+.wordmark {
+  block-size: 3rem;
+  aspect-ratio: 2944 / 512;
+  mask-image: var(--logo-wordmark);
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: var(--space-s);
+}
+
+.swatch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+}
+
+.chip {
+  inline-size: var(--space-2xl);
+  aspect-ratio: 1;
+  border: 1px solid var(--color-text);
+  border-radius: var(--radius-m);
+}
+
+/* Captions: logo, hex value, font and faction names */
+.label {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Color names, and the points of the rarities in the card footer style (uppercase, spaced) reset to the same look */
+.name {
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.font {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+}
+
+.fontSample {
+  font-size: var(--text-h3);
+}
+
+.scale {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.scale > li {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  align-items: baseline;
+  gap: var(--space-s);
+}
+
+/* Rarity block of the card footer (card.css) outside a card: points on the left, rarity on the right, as wide as a card. Its sizes follow this box, the pips take the text color */
+.rarity {
+  --_from: var(--color-text);
+
+  container-type: inline-size;
+  inline-size: var(--card-min);
+}
+
+.box {
+  min-inline-size: 12rem;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--card-min));
+  gap: var(--space-m);
+}
+
+@media print {
+  .page {
+    padding-block: 0;
+  }
+
+  /* The palette alone on its page: logo and typography before it, factions and components after it */
+  .palette {
+    break-before: page;
+    break-after: page;
+  }
+}

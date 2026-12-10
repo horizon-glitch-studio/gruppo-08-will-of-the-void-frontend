@@ -1,0 +1,35 @@
+/*
+ * Print rules of the development pages (dev/cards, dev/brand): A4, dark backgrounds and glows printed as on screen.
+ * Each page adds the classes below to its own elements.
+ */
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+    background: var(--color-bg);
+  }
+
+  /*
+   * Backgrounds, gradients and glows are printed without the browser option for background graphics.
+   * Smaller rem: every size in rem shrinks, so the text fits the page
+   */
+  :global(html) {
+    font-size: 14px;
+    print-color-adjust: exact;
+  }
+
+  /* Left out of the printout: controls and previews that are not part of the document */
+  .hidden {
+    display: none;
+  }
+
+  /* Never split across two pages: a card, a swatch, a whole section when it fits */
+  .keep {
+    break-inside: avoid;
+  }
+
+  /* Each chapter after the first starts on a new page */
+  .chapter + .chapter {
+    break-before: page;
+  }
+}
