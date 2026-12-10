@@ -16,28 +16,34 @@ cp .env.example .env
 npm run dev            # development server on http://localhost:5173
 ```
 
-| Script                 | What it does                                                                   |
-| ---------------------- | ------------------------------------------------------------------------------ |
-| `npm run dev`          | Development server with hot reload                                             |
-| `npm run build`        | Type-check and production build in `dist/`                                     |
-| `npm run preview`      | Serves `dist/` locally                                                         |
-| `npm run lint`         | oxlint                                                                         |
-| `npm run typecheck`    | TypeScript check, no output                                                    |
-| `npm run format`       | Prettier, writes the changes                                                   |
-| `npm run format:check` | Prettier, only checks                                                          |
-| `npm run images`       | Lore and area images: WebP crops and widths ([docs/images.md](docs/images.md)) |
-| `npm run favicons`     | `favicon.ico` and `apple-touch-icon.png` in `public/` from the colored logo    |
-| `npm run og-image`     | Link preview image `public/og-image.jpg`                                       |
-| `npm run cards-json`   | Home page card data `src/static/cards.json` from the API catalog               |
+| Script                       | What it does                                                                   |
+| ---------------------------- | ------------------------------------------------------------------------------ |
+| `npm run dev`                | Development server with hot reload                                             |
+| `npm run build`              | Type-check and production build in `dist/`                                     |
+| `npm run preview`            | Serves `dist/` locally                                                         |
+| `npm run lint`               | oxlint                                                                         |
+| `npm run typecheck`          | TypeScript check, no output                                                    |
+| `npm run format`             | Prettier, writes the changes                                                   |
+| `npm run format:check`       | Prettier, only checks                                                          |
+| `npm run images`             | Lore and area images: WebP crops and widths ([docs/images.md](docs/images.md)) |
+| `npm run favicons`           | `favicon.ico` and `apple-touch-icon.png` in `public/` from the colored logo    |
+| `npm run og-image`           | Link preview image `public/og-image.jpg`                                       |
+| `npm run cards-json`         | Home page card data `src/static/cards.json` from the API catalog               |
+| `npm run report:screenshots` | Full-page screenshots of every page, desktop and mobile, in `docs/reports/`    |
+| `npm run report:lighthouse`  | Lighthouse reports of every page, mobile and desktop, in `docs/reports/`       |
+| `npm run report`             | Both reports, one after the other                                              |
 
 Environment variables (`.env.example`):
 
-| Variable               | Description                                                                              |
-| ---------------------- | ---------------------------------------------------------------------------------------- |
-| `VITE_API_BASE_URL`    | Backend API base URL, `/api/v1` included, no trailing slash                              |
-| `VITE_GTM_ID`          | Google Tag Manager container (`GTM-XXXXXXX`). Empty: GTM is not loaded                   |
-| `VITE_SITE_URL`        | Published site address, no trailing slash (canonical links, link previews, sitemap)      |
-| `VITE_ASSETS_BASE_URL` | Host of the card images, no trailing slash. Empty: `VITE_API_BASE_URL` without `/api/v1` |
+| Variable                                   | Description                                                                              |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `VITE_API_BASE_URL`                        | Backend API base URL, `/api/v1` included, no trailing slash                              |
+| `VITE_GTM_ID`                              | Google Tag Manager container (`GTM-XXXXXXX`). Empty: GTM is not loaded                   |
+| `VITE_SITE_URL`                            | Published site address, no trailing slash (canonical links, link previews, sitemap)      |
+| `VITE_ASSETS_BASE_URL`                     | Host of the card images, no trailing slash. Empty: `VITE_API_BASE_URL` without `/api/v1` |
+| `WOTV_TEST_USERNAME`, `WOTV_TEST_PASSWORD` | Test account of the reports (`npm run report`), used only by `scripts/reports`           |
+| `WOTV_REPORT_URL`, `WOTV_API_URL`          | Site and API the reports run on. Empty: the production site and its backend              |
+| `CHROME_PATH`                              | Google Chrome executable for the reports. Empty: the macOS path                          |
 
 The backend builds the links in verification and password-reset emails from its `APP_FRONTEND_URL`, which must end with `/play` (for example `http://localhost:5173/play`).
 
@@ -53,7 +59,7 @@ admin/            entry page of the back office
 docs/             project documentation
 play/             entry page of the game
 public/           files served as they are: favicons, link preview image, _redirects
-scripts/          image, favicon and card data generators
+scripts/          image, favicon and card data generators; reports/: screenshots and Lighthouse reports
 src/
   admin/          back office app (React)
   assets/         brand files and generated images

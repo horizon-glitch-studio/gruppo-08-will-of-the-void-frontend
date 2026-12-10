@@ -4,3 +4,4 @@ package-lock.json
 public
 *.svg
 docs/*.md
+docs/reports
