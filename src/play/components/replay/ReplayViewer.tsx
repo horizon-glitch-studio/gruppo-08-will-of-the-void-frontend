@@ -11,12 +11,14 @@ import { ReplayPiles } from './ReplayPiles'
 import { ReplayResult } from './ReplayResult'
 import type { CardCatalog } from './replayCards'
 import { useReplayPlayback } from './useReplayPlayback'
+import { useReplaySound } from './useReplaySound'
 import styles from './ReplayViewer.module.css'
 
 /**
  * The replay of one battle, as tall as the screen: Energy and position at the top, the Arena in the middle
  * (the opponent at the top left, you at the bottom right, nearer to the player; each creature with its draw and defeated piles toward the middle),
  * controls and progress in the bar at the bottom. The event log opens in a drawer, or from 76rem in a panel beside the Arena.
+ * Sound (useReplaySound) is off until the player turns it on.
  * The effects of the replay last --replay-duration (--duration-slow at 1×, shorter at higher speeds), so they end within a step.
  */
 export function ReplayViewer({ doc, catalog, battleId }: { doc: BattleViewer; catalog: CardCatalog; battleId: string }) {
@@ -25,6 +27,7 @@ export function ReplayViewer({ doc, catalog, battleId }: { doc: BattleViewer; ca
   const theirs: Side = mine === 'A' ? 'B' : 'A'
   const events = useMemo(() => playbackEvents(doc, mine), [doc, mine])
   const playback = useReplayPlayback(events)
+  const sound = useReplaySound(playback, mine)
   const { shown, stepEvents, announced } = playback
   const state = stateAt(doc, events.slice(0, shown))
   const deckSize = (side: Side) => doc.players.find((player) => player.side === side)?.deckSnapshot.cards.length ?? 0
@@ -94,7 +97,7 @@ export function ReplayViewer({ doc, catalog, battleId }: { doc: BattleViewer; ca
         </aside>
       </div>
 
-      <ReplayControls playback={playback} log={log} logPanel={{ id: logPanelId, open: logOpen, onToggle: () => setLogOpen((open) => !open) }} />
+      <ReplayControls playback={playback} sound={sound} log={log} logPanel={{ id: logPanelId, open: logOpen, onToggle: () => setLogOpen((open) => !open) }} />
     </section>
   )
 }

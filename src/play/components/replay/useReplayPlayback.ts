@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { usePrefersReducedMotion } from '@/shared/hooks/usePrefersReducedMotion'
 import type { PlaybackEvent } from '../../replay'
+import { soundSaved } from './replayAudio'
 
 export const SPEEDS = [1, 2, 4] as const
 export type Speed = (typeof SPEEDS)[number]
@@ -27,13 +28,14 @@ function stepEnds(events: PlaybackEvent[]) {
 /**
  * Playback of a replay (the events of playbackEvents): the current step, play and pause, speed, the events shown, and the events for the live region.
  * Space plays and pauses, the arrow keys step (ReplayControls). With reduced motion (system or account setting, updated live) the replay starts paused and Restart does not start it.
+ * With sound on (useReplaySound) it also starts paused: audio needs a press, and Play opens the replay with the voice of the Void.
  */
 export function useReplayPlayback(events: PlaybackEvent[]) {
   const ends = useMemo(() => stepEnds(events), [events])
   const total = ends.length - 1
   const reduceMotion = usePrefersReducedMotion()
   const [step, setStep] = useState(0)
-  const [playing, setPlaying] = useState(!reduceMotion)
+  const [playing, setPlaying] = useState(() => !reduceMotion && !soundSaved())
   // Step where autoplay last started: during autoplay only the events after it are announced, not one from before
   const [playedFrom, setPlayedFrom] = useState(0)
   const [speed, setSpeed] = useState<Speed>(1)
