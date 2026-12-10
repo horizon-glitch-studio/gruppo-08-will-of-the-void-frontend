@@ -11,3 +11,40 @@
   padding: var(--space-m) 0;
   list-style: none;
 }
+
+.faction {
+  text-align: center;
+}
+
+/* Cover of the printout: the title and the card back, alone on the first page. On screen only the title */
+.coverCard {
+  display: none;
+}
+
+/* A4 printout: the cover, then four cards of --card-min in a row, scaled down so each faction fits on one page */
+@media print {
+  .page {
+    padding-block: 0;
+  }
+
+  .cover {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: var(--space-l);
+    block-size: 100vh;
+    break-after: page;
+  }
+
+  .coverCard {
+    display: block;
+    inline-size: 155mm;
+  }
+
+  .grid {
+    grid-template-columns: repeat(4, var(--card-min));
+    gap: var(--space-s);
+    padding-block: 0;
+    zoom: 0.68;
+  }
+}
