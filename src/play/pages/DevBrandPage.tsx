@@ -135,7 +135,7 @@ export function DevBrandPage() {
 
   return (
     <main className={`container column gap-xl ${styles.page}`}>
-      <title>Brand book – Will of the Void</title>
+      <title>Will of the Void – Brand</title>
       <h1>Will of the Void – Brand</h1>
       {query.status === 'error' && (
         <div className={print.hidden}>
